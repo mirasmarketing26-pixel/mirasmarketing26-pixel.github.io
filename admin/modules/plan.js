@@ -36,6 +36,8 @@
       'plan.noone': 'No one', 'plan.none': 'None', 'plan.badge': { one: '1 overdue', other: '{n} overdue' },
       'plan.col.title': 'Title', 'plan.col.kind': 'Kind', 'plan.col.date': 'Date', 'plan.col.people': 'People', 'plan.col.status': 'Status', 'plan.col.tent': 'Tentative', 'plan.col.actions': 'Actions',
       'plan.csv.time': 'Time', 'plan.csv.people': 'Assignees', 'plan.csv.notes': 'Notes',
+      'plan.fl.priority': 'Priority', 'plan.p.low': 'Low', 'plan.p.normal': 'Normal', 'plan.p.high': 'High', 'plan.p.urgent': 'Urgent', 'plan.f.priority': 'Priority', 'plan.col.priority': 'Priority', 'plan.prioritySet': 'Priority: {p}.',
+      'plan.fl.details': 'Details', 'plan.fl.detailsPh': 'What needs doing, who to call, what to bring…', 'plan.fl.check': 'Checklist', 'plan.fl.addStep': 'Add a step', 'plan.fl.step': 'Step', 'plan.fl.removeStep': 'Remove step', 'plan.checkN': '{done} of {n} done',
       'plan.sort': 'Sort by {name}', 'plan.itemMenu': 'Actions for {name}',
       'team.p.plan.edit': 'Edit the plan', 'team.pd.plan.edit': 'Add, move and change any item in the Plan.',
     },
@@ -63,6 +65,8 @@
       'plan.noone': 'لا أحد', 'plan.none': 'لا شيء', 'plan.badge': 'متأخرة: {n}',
       'plan.col.title': 'العنوان', 'plan.col.kind': 'النوع', 'plan.col.date': 'التاريخ', 'plan.col.people': 'الأشخاص', 'plan.col.status': 'الحالة', 'plan.col.tent': 'مبدئي', 'plan.col.actions': 'إجراءات',
       'plan.csv.time': 'الوقت', 'plan.csv.people': 'المكلّفون', 'plan.csv.notes': 'ملاحظات',
+      'plan.fl.priority': 'الأولوية', 'plan.p.low': 'منخفضة', 'plan.p.normal': 'عادية', 'plan.p.high': 'عالية', 'plan.p.urgent': 'عاجلة', 'plan.f.priority': 'الأولوية', 'plan.col.priority': 'الأولوية', 'plan.prioritySet': 'الأولوية: {p}.',
+      'plan.fl.details': 'التفاصيل', 'plan.fl.detailsPh': 'ما المطلوب، ومن نتصل به، وماذا نُحضر…', 'plan.fl.check': 'قائمة الخطوات', 'plan.fl.addStep': 'أضف خطوة', 'plan.fl.step': 'خطوة', 'plan.fl.removeStep': 'إزالة الخطوة', 'plan.checkN': '{done} من {n} منجزة',
       'plan.sort': 'رتّب حسب {name}', 'plan.itemMenu': 'إجراءات {name}',
       'team.p.plan.edit': 'تعديل الخطة', 'team.pd.plan.edit': 'إضافة أي عنصر في الخطة ونقله وتغييره.',
     },
@@ -90,6 +94,8 @@
       'plan.noone': 'هیچ‌کس', 'plan.none': 'هیچ', 'plan.badge': '{n} عقب‌افتاده',
       'plan.col.title': 'عنوان', 'plan.col.kind': 'نوع', 'plan.col.date': 'تاریخ', 'plan.col.people': 'افراد', 'plan.col.status': 'وضعیت', 'plan.col.tent': 'احتمالی', 'plan.col.actions': 'کارها',
       'plan.csv.time': 'ساعت', 'plan.csv.people': 'مسئولان', 'plan.csv.notes': 'یادداشت',
+      'plan.fl.priority': 'اولویت', 'plan.p.low': 'کم', 'plan.p.normal': 'عادی', 'plan.p.high': 'بالا', 'plan.p.urgent': 'فوری', 'plan.f.priority': 'اولویت', 'plan.col.priority': 'اولویت', 'plan.prioritySet': 'اولویت: {p}.',
+      'plan.fl.details': 'جزئیات', 'plan.fl.detailsPh': 'چه کاری باید انجام شود، با چه کسی تماس بگیریم، چه چیزی بیاوریم…', 'plan.fl.check': 'چک‌لیست', 'plan.fl.addStep': 'افزودن مرحله', 'plan.fl.step': 'مرحله', 'plan.fl.removeStep': 'برداشتن مرحله', 'plan.checkN': '{done} از {n} انجام شد',
       'plan.sort': 'مرتب‌سازی بر اساس {name}', 'plan.itemMenu': 'کارهای {name}',
       'team.p.plan.edit': 'ویرایش برنامه', 'team.pd.plan.edit': 'افزودن، جابه‌جایی و تغییر هر مورد در برنامه.',
     },
@@ -108,6 +114,8 @@
   const WORK = ['planned', 'progress', 'review', 'done', 'hold'];
   const STATUS = { post: ['idea', 'writing', 'production', 'editing', 'review', 'scheduled', 'published'], shoot: WORK, task: WORK, campaign: WORK };
   const DONE = new Set(['done', 'published']);
+  const PRIORITIES = ['urgent', 'high', 'normal', 'low'], PRI_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
+  const PRI_ICON = { urgent: 'warn', high: 'flag' };
   const CHANNELS = ['instagram', 'tiktok', 'linkedin', 'x', 'youtube', 'website', 'other'];
   const CH_NAME = { instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', x: 'X', youtube: 'YouTube' };
   const KIND_ICON = { post: 'pl-post', shoot: 'pl-shoot', task: 'pl-task', campaign: 'pl-campaign' };
@@ -140,7 +148,9 @@
       date: DATE_RE.test(x.date) ? x.date : '', time: TIME_RE.test(x.time) ? x.time : '', end: DATE_RE.test(x.end) ? x.end : '',
       location: str(x.location, 200), channel: CHANNELS.includes(x.channel) ? x.channel : '',
       assignees: Array.isArray(x.assignees) ? [...new Set(x.assignees.filter(a => typeof a === 'string' && a))] : [],
-      dept: str(x.dept, 80), client: normClient(x.client), tentative: !!x.tentative, notes: str(x.notes, 4000),
+      dept: str(x.dept, 80), client: normClient(x.client), tentative: !!x.tentative, notes: str(x.notes, 10000),
+      priority: PRIORITIES.includes(x.priority) ? x.priority : 'normal',
+      checklist: Array.isArray(x.checklist) ? x.checklist.filter(c => MA.isObj(c) && str(c.text, 300)).slice(0, 50).map((c, i) => ({ id: str(c.id, 40) || 'c' + i, text: str(c.text, 300), done: !!c.done })) : [],
       links: Array.isArray(x.links) ? x.links.map(s => String(s || '').trim()).filter(okUrl).slice(0, 20) : [],
       createdBy: str(x.createdBy, 80), createdAt: str(x.createdAt, 40), updatedAt: str(x.updatedAt, 40),
     };
@@ -178,25 +188,25 @@
   const visible = () => { ensureSamples(); return raw().filter(x => !x.sample || sampleOn()); };
   const dueOf = it => (it.kind === 'campaign' && it.end) || it.date;
   const isOverdue = (it, today = qToday()) => { const d = dueOf(it); return !!d && d < today && !DONE.has(it.status); };
-  const byDate = (a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || String(a.date).localeCompare(String(b.date)) || String(a.time || '99').localeCompare(String(b.time || '99')) || a.title.localeCompare(b.title);
+  const byDate = (a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || String(a.date).localeCompare(String(b.date)) || String(a.time || '99').localeCompare(String(b.time || '99')) || (PRI_RANK[a.priority] ?? 2) - (PRI_RANK[b.priority] ?? 2) || a.title.localeCompare(b.title);
 
   const P = MA.plan = {
-    KINDS, STATUS, DONE: [...DONE], CHANNELS, strings: () => Object.keys(DICT.en),
-    /** filter: { kind | kinds: [], person: 'me'|member id, dept, status, overdue: bool, q, from, to (dates, inclusive), dated: true|false } */
+    KINDS, STATUS, DONE: [...DONE], CHANNELS, PRIORITIES, strings: () => Object.keys(DICT.en),
+    /** filter: { kind | kinds: [], person: 'me'|member id, dept, status, priority, overdue: bool, q, from, to (dates, inclusive), dated: true|false } */
     list(f = {}) {
       const kinds = f.kinds?.length ? f.kinds : f.kind ? [f.kind] : null, me = myId(), today = qToday(), q = MA.fold(f.q || '').trim();
       return visible().filter(it => (!kinds || kinds.includes(it.kind))
         && (!f.person || it.assignees.includes(f.person === 'me' ? me : f.person))
-        && (!f.dept || it.dept === f.dept) && (!f.status || it.status === f.status)
+        && (!f.dept || it.dept === f.dept) && (!f.status || it.status === f.status) && (!f.priority || it.priority === f.priority)
         && (!f.overdue || isOverdue(it, today))
         && (f.dated == null || !!it.date === !!f.dated)
         && (!f.from || (it.date && it.date >= f.from)) && (!f.to || (it.date && it.date <= f.to))
-        && (!q || [it.title, it.notes, it.location, it.client?.label, ...it.assignees.map(a => MA.team.name(a))].some(s => MA.fold(s || '').includes(q)))).sort(byDate);
+        && (!q || [it.title, it.notes, it.location, it.client?.label, ...it.checklist.map(c => c.text), ...it.assignees.map(a => MA.team.name(a))].some(s => MA.fold(s || '').includes(q)))).sort(byDate);
     },
     get: id => visible().find(x => x.id === id) || null,
     /**
      * Add (no id, or an id that isn't stored: a restore) or change an item. A change merges into what is stored, so a patch can be partial.
-     * Needs a title. 'plan.edit' may change anything; others may change only status and notes of items assigned to them.
+     * Needs a title. 'plan.edit' may change anything; others may change only status, notes and checklist of items assigned to them.
      * → the saved item, or null (no title, or not allowed). Emits 'plan'.
      */
     save(input) {
@@ -205,11 +215,11 @@
       let next;
       if (before) {
         if (canEdit()) next = { ...before, ...input };
-        else if (isMine(before)) next = { ...before, ...('status' in input ? { status: input.status } : {}), ...('notes' in input ? { notes: input.notes } : {}) };
+        else if (isMine(before)) next = { ...before, ...('status' in input ? { status: input.status } : {}), ...('notes' in input ? { notes: input.notes } : {}), ...('checklist' in input ? { checklist: input.checklist } : {}) };
         else return null;
       } else {
         if (!canEdit()) return null;
-        next = { tentative: true, createdBy: myId(), createdAt: now, ...input, id: input.id || MA.uid('pl-') };
+        next = { tentative: false, createdBy: myId(), createdAt: now, ...input, id: input.id || MA.uid('pl-') };
       }
       if (!str(next.title, 200)) return null;
       next = norm({ ...next, updatedAt: now });
@@ -231,7 +241,7 @@
     /** Items assigned to the current person. */
     mine: () => { const me = myId(); return visible().filter(it => it.assignees.includes(me)).sort(byDate); },
     canEdit, canPatch, isMine, today: qToday,
-    statusName: s => t('s.' + s), kindName: k => t('k.' + k),
+    statusName: s => t('s.' + s), kindName: k => t('k.' + k), priorityName: p => t('p.' + (PRIORITIES.includes(p) ? p : 'normal')),
     channelName: c => CH_NAME[c] || (c ? t('ch.' + c) : ''),
     depts() { const v = MA.db.get(DEPT_KEY, null); return Array.isArray(v) && v.every(d => MA.isObj(d) && typeof d.id === 'string') ? v : MA.clone(DEFAULT_DEPTS); },
     deptName(id) { const d = P.depts().find(x => x.id === id); return d ? MA.L(d.name) : ''; },
@@ -244,7 +254,7 @@
     /** CSV of items (UTF-8 with a byte order mark, so Excel shows Arabic and Persian). */
     csv(items) {
       return MA.csv.stringify(items, [
-        { label: t('col.title'), key: 'title' }, { label: t('col.kind'), get: it => t('k.' + it.kind) }, { label: t('col.status'), get: it => t('s.' + it.status) },
+        { label: t('col.title'), key: 'title' }, { label: t('col.kind'), get: it => t('k.' + it.kind) }, { label: t('col.status'), get: it => t('s.' + it.status) }, { label: t('col.priority'), get: it => t('p.' + it.priority) },
         { label: t('col.date'), key: 'date' }, { label: t('csv.time'), key: 'time' }, { label: t('csv.people'), get: it => it.assignees.map(a => MA.team.name(a)).filter(Boolean).join('; ') },
         { label: t('fl.dept'), get: it => P.deptName(it.dept) }, { label: t('col.tent'), get: it => MA.t(it.tentative ? 'yes' : 'no') }, { label: t('csv.notes'), key: 'notes' },
       ]);
@@ -271,10 +281,10 @@
   /* ================= page state (kept while the admin is open) ================= */
   const VIEWS = ['month', 'week', 'list'];
   const ST = { view: VIEWS.includes(MA.db.get(VIEW_KEY, 'month')) ? MA.db.get(VIEW_KEY, 'month') : 'month', anchor: qToday(), q: '', sort: { k: 'date', d: 1 }, tray: true,
-    f: { mine: false, overdue: false, kinds: [], person: '', dept: '', status: '' }, role: null };
+    f: { mine: false, overdue: false, kinds: [], person: '', dept: '', status: '', priority: '' }, role: null };
   /** "Mine" is where someone who can't edit starts; set again whenever the role changes. */
-  const initFilters = () => { const r = MA.role(); if (ST.role === r) return; ST.role = r; ST.f = { mine: !canEdit(), overdue: false, kinds: [], person: '', dept: '', status: '' }; };
-  const filterObj = () => ({ kinds: ST.f.kinds, person: ST.f.mine ? 'me' : ST.f.person, dept: ST.f.dept, status: ST.f.status, overdue: ST.f.overdue, q: ST.q });
+  const initFilters = () => { const r = MA.role(); if (ST.role === r) return; ST.role = r; ST.f = { mine: !canEdit(), overdue: false, kinds: [], person: '', dept: '', status: '', priority: '' }; };
+  const filterObj = () => ({ kinds: ST.f.kinds, person: ST.f.mine ? 'me' : ST.f.person, dept: ST.f.dept, status: ST.f.status, priority: ST.f.priority, overdue: ST.f.overdue, q: ST.q });
   function period() {
     if (ST.view === 'week') { const s = add(ST.anchor, -wd(ST.anchor)); return { from: s, to: add(s, 6), ms: s, me: add(s, 6) }; }
     const ms = calStart(ST.anchor), me = calEnd(ST.anchor);
@@ -321,7 +331,7 @@
   function handleQuery(ctx) {
     const q = ctx.query;
     if (VIEWS.includes(q.get('view')) && q.get('view') !== ST.view) { ST.view = q.get('view'); MA.db.set(VIEW_KEY, ST.view); S?.root.querySelector('.pl-views')?.set(ST.view); draw(); }
-    if (q.get('f') === 'overdue') { ST.f = { mine: q.get('mine') === '1', overdue: true, kinds: [], person: '', dept: '', status: '' }; draw(); }
+    if (q.get('f') === 'overdue') { ST.f = { mine: q.get('mine') === '1', overdue: true, kinds: [], person: '', dept: '', status: '', priority: '' }; draw(); }
     const id = q.get('item');
     if (id) { const it = P.get(id); if (it) setTimeout(() => openForm(it), 30); }
     else if (q.has('new') && canEdit()) setTimeout(() => openForm(null, { date: q.get('date') || '' }), 30);
@@ -355,8 +365,9 @@
     if (F.person) extra.push(['person', memberName(F.person) || F.person]);
     if (F.dept) extra.push(['dept', P.deptName(F.dept) || F.dept]);
     if (F.status) extra.push(['status', t('s.' + F.status)]);
+    if (F.priority) extra.push(['priority', t('fl.priority') + ': ' + t('p.' + F.priority)]);
     for (const [k, name] of extra) el.append(h('span.tag.on.pl-xchip', h('span', name), h('button', { type: 'button', 'aria-label': t('f.remove', { name }), dataset: { fk: 'fx:' + k }, html: MA.icon('close', 'sm'), onclick: () => { F[k] = ''; draw(); S?.filters.querySelector('[data-fk="f:more"]')?.focus(); } })));
-    if (F.mine || F.overdue || F.kinds.length || extra.length) el.append(ui.btn(t('f.clear'), { size: 'sm', kind: 'ghost', onclick: () => { ST.f = { mine: false, overdue: false, kinds: [], person: '', dept: '', status: '' }; draw(); S?.filters.querySelector('[data-fk="f:mine"]')?.focus(); } }));
+    if (F.mine || F.overdue || F.kinds.length || extra.length) el.append(ui.btn(t('f.clear'), { size: 'sm', kind: 'ghost', onclick: () => { ST.f = { mine: false, overdue: false, kinds: [], person: '', dept: '', status: '', priority: '' }; draw(); S?.filters.querySelector('[data-fk="f:mine"]')?.focus(); } }));
   }
   function filterMenu(anchor) {
     const F = ST.f, items = [{ heading: t('f.person') }];
@@ -367,6 +378,8 @@
     items.push('-', { heading: t('f.status') });
     const sts = [...new Set((F.kinds.length ? F.kinds : KINDS).flatMap(k => STATUS[k]))];
     for (const s of sts) items.push({ label: t('s.' + s), checked: F.status === s, run: () => { F.status = F.status === s ? '' : s; draw(); } });
+    items.push('-', { heading: t('f.priority') });
+    for (const pr of PRIORITIES) items.push({ label: t('p.' + pr), checked: F.priority === pr, run: () => { F.priority = F.priority === pr ? '' : pr; draw(); } });
     ui.menu(anchor, items, { label: t('f.filter') });
   }
 
@@ -395,13 +408,17 @@
   function chip(it, long = false) {
     const over = isOverdue(it), done = DONE.has(it.status);
     const parts = [it.title, t('k.' + it.kind), t('s.' + it.status)];
-    if (it.time) parts.push(fmtTime(it.time)); if (it.tentative) parts.push(t('tentative')); if (over) parts.push(t('overdue'));
-    const b = h('button.pl-chip', { type: 'button', class: [it.tentative && 'tent', over && 'over', done && 'done'].filter(Boolean).join(' ') || null,
+    if (it.time) parts.push(fmtTime(it.time)); if (it.priority !== 'normal') parts.push(t('fl.priority') + ': ' + t('p.' + it.priority)); if (it.tentative) parts.push(t('tentative')); if (over) parts.push(t('overdue'));
+    const cl = it.checklist.length, cd = it.checklist.filter(c => c.done).length; if (cl) parts.push(t('checkN', { done: MA.num(cd), n: MA.num(cl) }));
+    const b = h('button.pl-chip', { type: 'button', class: [it.tentative && 'tent', over && 'over', done && 'done', 'pri-' + it.priority].filter(Boolean).join(' ') || null,
       dataset: { id: it.id, kind: it.kind, fk: 'chip:' + it.id }, 'aria-label': parts.join(', '), title: parts.join(' · '), 'aria-haspopup': 'menu', 'aria-expanded': 'false',
       onclick: e => itemMenu(e.currentTarget, it) });
     b.append(h('span.pl-ki', { html: MA.icon(KIND_ICON[it.kind], 'sm') }));
     if (long && it.time) b.append(h('span.pl-time', fmtTime(it.time)));
+    if (PRI_ICON[it.priority] && !done) b.append(h('span.pl-pri', { dataset: { pri: it.priority }, html: MA.icon(PRI_ICON[it.priority], 'sm') }));
     b.append(MA.siteText(it.title, 'auto', { cls: 'pl-ct' }));
+    if (long && cl) b.append(h('span.pl-ck', { class: cd === cl ? 'all' : null, html: MA.icon('check', 'sm') }, h('span', `${MA.num(cd)}/${MA.num(cl)}`)));
+    if (long && it.assignees.length) { const ms = it.assignees.map(id => MA.team.get(id)).filter(Boolean).slice(0, 3); if (ms.length) b.append(h('span.avatars.pl-av', ms.map(m => ui.avatar(m, 'xs')))); }
     if (over) b.append(h('span.pl-over', { html: MA.icon('warn', 'sm') }, long ? h('span', t('overdue')) : null));
     if (long && it.tentative) b.append(h('span.pl-tw', t('tentative')));
     if (done) b.append(h('span.pl-dn', { html: MA.icon('check', 'sm') }));
@@ -483,7 +500,7 @@
   }
 
   /* ---- list ---- */
-  const SORTS = { title: it => MA.fold(it.title), kind: it => KINDS.indexOf(it.kind), date: it => it.date ? it.date + (it.time || '99') : '9999', status: it => STATUS[it.kind].indexOf(it.status) + (DONE.has(it.status) ? 100 : 0), tent: it => it.tentative ? 0 : 1, people: it => it.assignees.map(memberName).join() };
+  const SORTS = { title: it => MA.fold(it.title), kind: it => KINDS.indexOf(it.kind), date: it => it.date ? it.date + (it.time || '99') : '9999', status: it => STATUS[it.kind].indexOf(it.status) + (DONE.has(it.status) ? 100 : 0), tent: it => it.tentative ? 0 : 1, priority: it => PRI_RANK[it.priority] ?? 2, people: it => it.assignees.map(memberName).join() };
   function sortList(items) {
     const k = ST.sort.k, f = SORTS[k] || SORTS.date, d = ST.sort.d;
     return [...items].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * d || byDate(a, b); });
@@ -492,13 +509,14 @@
     const th = (k, label) => { const on = ST.sort.k === k; return h('th', { 'aria-sort': on ? (ST.sort.d > 0 ? 'ascending' : 'descending') : null, scope: 'col' },
       h('button', { type: 'button', dataset: { fk: 'sort:' + k }, 'aria-label': t('sort', { name: label }), onclick: () => { ST.sort = { k, d: on ? -ST.sort.d : 1 }; draw(); },
         html: `<span>${esc(label)}</span>` + (on ? MA.icon(ST.sort.d > 0 ? 'chevUp' : 'chevDown', 'sm') : '') })); };
-    const table = h('table.table.pl-table', h('thead', h('tr', th('title', t('col.title')), th('kind', t('col.kind')), th('date', t('col.date')), th('people', t('col.people')), th('status', t('col.status')), th('tent', t('col.tent')), h('th.shrink', h('span.sr-only', t('col.actions'))))));
+    const table = h('table.table.pl-table', h('thead', h('tr', th('title', t('col.title')), th('kind', t('col.kind')), th('priority', t('col.priority')), th('date', t('col.date')), th('people', t('col.people')), th('status', t('col.status')), th('tent', t('col.tent')), h('th.shrink', h('span.sr-only', t('col.actions'))))));
     const tb = h('tbody');
     for (const it of items) {
       const over = isOverdue(it), people = it.assignees.map(id => MA.team.get(id)).filter(Boolean);
       tb.append(h('tr', { dataset: { id: it.id, kind: it.kind }, class: it.tentative ? 'tent' : null },
         h('td.pl-tt', { dataset: { label: t('col.title') } }, h('button.pl-rowtitle', { type: 'button', dataset: { fk: 'row:' + it.id }, onclick: () => openForm(it) }, MA.siteText(it.title, 'auto')), it.sample ? ui.sample() : null),
         h('td', { dataset: { label: t('col.kind') } }, h('span.pl-kind', { dataset: { kind: it.kind }, html: MA.icon(KIND_ICON[it.kind], 'sm') }, h('span', t('k.' + it.kind)))),
+        h('td', { dataset: { label: t('col.priority') } }, h('span.pl-prib', { dataset: { pri: it.priority }, html: PRI_ICON[it.priority] ? MA.icon(PRI_ICON[it.priority], 'sm') : '' }, h('span', t('p.' + it.priority)))),
         h('td.num', { dataset: { label: t('col.date') } }, it.date ? h('span', shortDate(it.date) + (it.time ? ' · ' + fmtTime(it.time) : '') + (it.kind === 'campaign' && it.end ? ' – ' + shortDate(it.end) : '')) : h('span.faint', t('nodate')),
           over ? h('span.pl-over', { html: MA.icon('warn', 'sm') }, h('span', t('overdue'))) : null),
         h('td', { dataset: { label: t('col.people') } }, people.length ? h('span.avatars', people.map(m => ui.avatar(m, 'sm'))) : h('span.faint', '—'), people.length ? h('span.sr-only', people.map(m => MA.team.display(m)).join(', ')) : null),
@@ -517,6 +535,7 @@
     it = P.get(it.id) || it;
     const edit = canEdit(), items = [{ label: edit ? MA.t('edit') : t('open'), icon: edit ? 'edit' : 'eye', run: () => openForm(it) }];
     if (canPatch(it)) { items.push('-', { heading: t('fl.status') }); STATUS[it.kind].forEach(s => items.push({ label: t('s.' + s), checked: it.status === s, run: () => setStatus(it, s) })); }
+    if (edit) { items.push('-', { heading: t('fl.priority') }); PRIORITIES.forEach(pr => items.push({ label: t('p.' + pr), checked: it.priority === pr, run: () => setPriority(it, pr) })); }
     if (edit) items.push('-', { label: t('moveTo'), icon: 'calendar', run: () => moveDialog(it) },
       { label: it.tentative ? t('markConfirmed') : t('markTentative'), icon: it.tentative ? 'check' : 'flag', run: () => { const was = it.tentative; P.save({ id: it.id, title: it.title, tentative: !was }); MA.toast(esc(t('saved')), { undo: () => P.save({ id: it.id, title: it.title, tentative: was }) }); } },
       { label: MA.t('delete'), icon: 'trash', danger: true, run: () => del(it) });
@@ -527,6 +546,12 @@
     const was = it.status, res = P.save({ id: it.id, title: it.title, status: s });
     if (!res) { MA.toast(esc(t('err.denied')), { tone: 'bad' }); return; }
     MA.toast(esc(t('statusSet', { status: t('s.' + s) })), { undo: () => P.save({ id: it.id, title: it.title, status: was }) });
+  }
+  function setPriority(it, pr) {
+    if (it.priority === pr) return;
+    const was = it.priority, res = P.save({ id: it.id, title: it.title, priority: pr });
+    if (!res) { MA.toast(esc(t('err.denied')), { tone: 'bad' }); return; }
+    MA.toast(esc(t('prioritySet', { p: t('p.' + pr) })), { undo: () => P.save({ id: it.id, title: it.title, priority: was }) });
   }
   function del(it) {
     const gone = P.remove(it.id); if (!gone) { MA.toast(esc(t('err.denied')), { tone: 'bad' }); return; }
@@ -598,8 +623,25 @@
       sel.id = clientText.id; clientText.replaceWith(sel);
       clientVal = () => { if (!sel.value) return null; if (sel.value === '__text') return cur; const p = list.find(x => x.projectId === sel.value); return p ? { ...p } : null; };
     });
-    const tent = ui.switch(it ? it.tentative : true, () => {}, esc(t('tentative')), { disabled: dis });
-    const notes = h('textarea.textarea', { rows: 3, disabled: !patch, maxlength: 4000 }); notes.value = it?.notes || '';
+    const tent = ui.switch(it ? it.tentative : false, () => {}, esc(t('tentative')), { disabled: dis });
+    const notes = h('textarea.textarea.pl-details', { rows: 5, disabled: !patch, maxlength: 10000, placeholder: patch ? t('fl.detailsPh') : '' }); notes.value = it?.notes || '';
+    // priority: four buttons; who can't edit sees it but can't change it
+    let pri = it?.priority || 'normal';
+    const priSeg = ui.seg(PRIORITIES.map(pr => ({ value: pr, label: t('p.' + pr), icon: PRI_ICON[pr] })), pri, v => { pri = v; }, { label: t('fl.priority'), disabled: dis });
+    priSeg.classList.add('pl-pris');
+    // checklist: steps with a tick box. Assignees may tick; only editors add, rename or remove steps.
+    const checkBox = h('div.pl-checklist');
+    const stepRow = (c = { id: MA.uid('c'), text: '', done: false }) => {
+      const box = h('input.check', { type: 'checkbox', checked: !!c.done, disabled: !patch, 'aria-label': t('fl.step') });
+      const txt = h('input.input.sm', { value: c.text, maxlength: 300, disabled: dis, dir: 'auto', 'aria-label': t('fl.step') });
+      const row = h('div.pl-step', { dataset: { cid: c.id }, class: c.done ? 'done' : null }, box, txt, dis ? null : ui.iconBtn('close', { tip: t('fl.removeStep'), size: 'sm', onclick: () => { row.remove(); } }));
+      box.addEventListener('change', () => row.classList.toggle('done', box.checked));
+      txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!dis) { const r = stepRow(); row.after(r); r.querySelector('.input').focus(); } } });
+      return row;
+    };
+    (it?.checklist || []).forEach(c => checkBox.append(stepRow(c)));
+    const addStep = dis ? null : ui.btn(t('fl.addStep'), { icon: 'plus', size: 'sm', kind: 'ghost', onclick: () => { const r = stepRow(); checkBox.append(r); r.querySelector('.input').focus(); } });
+    const readChecklist = () => [...checkBox.querySelectorAll('.pl-step')].map(r => ({ id: r.dataset.cid, text: r.querySelector('.input').value.trim(), done: r.querySelector('.check').checked })).filter(c => c.text);
     const linksBox = h('div.pl-links');
     const linkRow = v => { const inp = h('input.input', { type: 'url', value: v || '', placeholder: 'https://', disabled: dis, 'aria-label': t('fl.link') });
       const row = h('div.pl-linkrow', inp, dis ? null : ui.iconBtn('close', { tip: t('fl.removeLink'), size: 'sm', onclick: () => { row.remove(); } })); return row; };
@@ -614,9 +656,12 @@
     const linksF = h('div.field', h('span.field-label', t('fl.links')), linksBox, addLink, errEl('links'));
     const peopleF = h('div.field', h('span.field-label', { id: MA.uid('plp') }, t('fl.people')), people); people.setAttribute('aria-labelledby', peopleF.firstChild.id);
     const moreId = MA.uid('plmore'), openMore = !!it;
+    const priF = h('div.field', h('span.field-label', { id: MA.uid('plpr') }, t('fl.priority')), priSeg); priSeg.setAttribute('aria-labelledby', priF.firstChild.id);
+    const detailsF = fld(t('fl.details'), notes);
+    const checkF = (it?.checklist?.length || !dis) ? h('div.field', h('span.field-label', t('fl.check')), checkBox, addStep) : null;
     const moreSec = h('div.pl-moresec', { id: moreId, hidden: !openMore },
-      fld(t('fl.status'), status), h('div.pl-2', timeF, endF), fld(t('fl.location'), location, { kinds: ['shoot'] }), fld(t('fl.channel'), channel, { kinds: ['post'] }),
-      peopleF, h('div.pl-2', fld(t('fl.dept'), dept), fld(t('fl.client'), clientBox)), h('div.field.pl-tentf', tent, h('p.hint', t('fl.tentHint'))), fld(t('fl.notes'), notes), linksF);
+      fld(t('fl.status'), status), endF, fld(t('fl.location'), location, { kinds: ['shoot'] }), fld(t('fl.channel'), channel, { kinds: ['post'] }),
+      h('div.pl-2', fld(t('fl.dept'), dept), fld(t('fl.client'), clientBox)), h('div.field.pl-tentf', tent, h('p.hint', t('fl.tentHint'))), linksF);
     const moreBtn = h('button.pl-morebtn', { type: 'button', 'aria-expanded': String(openMore), 'aria-controls': moreId, html: `${MA.icon('chevDown', 'sm chev')}<span>${esc(t('fl.more'))}</span>`,
       onclick: () => { const o = moreSec.hidden; moreSec.hidden = !o; moreBtn.setAttribute('aria-expanded', String(o)); } });
     function setKind(k) {
@@ -631,7 +676,7 @@
       const fail = (k, msg, focusEl) => { errs[k].textContent = msg; errs[k].hidden = false; if (k === 'title') title.setAttribute('aria-invalid', 'true'); if (moreSec.contains(errs[k]) && moreSec.hidden) moreBtn.click(); focusEl?.focus(); return false; };
       if (!full) {
         if (!it || !patch) return L.close();
-        const res = P.save({ id: it.id, title: it.title, status: status.value, notes: notes.value });
+        const res = P.save({ id: it.id, title: it.title, status: status.value, notes: notes.value, checklist: readChecklist() });
         if (!res) { MA.toast(esc(t('err.denied')), { tone: 'bad' }); return; }
         L.close(); MA.toast(esc(t('saved'))); return;
       }
@@ -641,7 +686,7 @@
       if (bad) return fail('links', t('err.link'), [...linksBox.querySelectorAll('input')].find(i => i.value.trim() === bad));
       const data = { title: ttl, kind: F.kind, date: date.value, status: status.value, time: time.value, end: F.kind === 'campaign' ? end.value : (it?.end || ''),
         location: location.value, channel: channel.value, assignees: [...people.querySelectorAll('input:checked')].map(i => i.value).concat((it?.assignees || []).filter(a => !MA.team.get(a))),
-        dept: dept.value, client: clientVal(), tentative: tent.input.checked, notes: notes.value, links: urls };
+        dept: dept.value, client: clientVal(), tentative: tent.input.checked, notes: notes.value, links: urls, priority: pri, checklist: readChecklist() };
       const res = P.save(it ? { ...data, id: it.id } : data);
       if (!res) { MA.toast(esc(t('err.denied')), { tone: 'bad' }); return; }
       if (!it) MA.activity?.log?.({ action: 'plan.add', target: res.title, module: ID, href: '#/plan?item=' + res.id });
@@ -655,7 +700,7 @@
         body.classList.add('pl-form');
         if (!full) body.append(h('p.pl-note', { html: MA.icon(patch ? 'info' : 'eye', 'sm') }, h('span', patch ? t('limited') : t('viewOnly'))));
         if (it && isOverdue(it)) body.append(h('p.pl-over.pl-overline', { html: MA.icon('warn', 'sm') }, h('span', t('overdue'))));
-        body.append(kinds, titleF, dateF, moreBtn, moreSec);
+        body.append(...[kinds, titleF, h('div.pl-2', dateF, timeF), priF, peopleF, detailsF, checkF, moreBtn, moreSec].filter(Boolean));
       },
       foot: (foot, Lr) => {
         if (it && edit) foot.append(ui.btn(MA.t('delete'), { icon: 'trash', kind: 'ghost danger', onclick: () => { Lr.close(); del(it); } }));
@@ -706,7 +751,7 @@
     update(ctx) { if (!S?.root.isConnected) return false; handleQuery(ctx); return true; },
     search(q) {
       const fq = MA.fold(q).trim(); if (!fq) return [];
-      return visible().filter(it => [it.title, it.notes, it.location, it.client?.label].some(s => MA.fold(s || '').includes(fq))).slice(0, 8)
+      return visible().filter(it => [it.title, it.notes, it.location, it.client?.label, ...it.checklist.map(c => c.text)].some(s => MA.fold(s || '').includes(fq))).slice(0, 8)
         .map(it => ({ title: it.title, sub: [t('k.' + it.kind), it.date ? shortDate(it.date) : t('nodate'), t('s.' + it.status)].join(' · '), icon: KIND_ICON[it.kind], key: 'plan:' + it.id, run: () => MA.go('#/plan?item=' + encodeURIComponent(it.id)) }));
     },
     exportCsv, viewItems,

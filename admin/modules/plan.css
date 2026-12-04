@@ -164,3 +164,34 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
   .pl-kinds{gap:6px}
   .pl-kindbtn{padding:10px 2px;font-size:var(--fs-min)}
 }
+
+/* ---- priority, details, checklist ----
+   Priority: Urgent = --bad warn icon, High = --warn flag; Normal and Low show nothing on the calendar (quiet by default). */
+.pl-pri{display:inline-flex;flex:none}
+.pl-pri .i{width:14px;height:14px}
+.pl-pri[data-pri=urgent]{color:var(--bad)}
+.pl-pri[data-pri=high]{color:var(--warn)}
+.pl-chip.pri-urgent:not(.done){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent)}
+.pl-ck{display:inline-flex;align-items:center;gap:2px;flex:none;font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600}
+.pl-ck .i{width:12px;height:12px}
+.pl-ck.all{color:var(--good)}
+.pl-av{flex:none;margin-inline-start:auto}
+.avatar.xs{width:18px;height:18px;font-size:.62rem}
+.pl-av .avatar + .avatar{margin-inline-start:-6px}
+.pl-prib{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:600}
+.pl-prib .i{width:15px;height:15px}
+.pl-prib[data-pri=urgent]{color:var(--bad)}
+.pl-prib[data-pri=high]{color:var(--warn)}
+.pl-prib[data-pri=low]{color:var(--ink2);font-weight:500}
+.pl-pris{display:flex;width:100%}
+.pl-pris button{flex:1 1 0;min-width:0;justify-content:center}
+.pl-pris button[data-value=urgent] .i{color:var(--bad)}
+.pl-pris button[data-value=high] .i{color:var(--warn)}
+.pl-pris button[aria-pressed=true] .i{color:inherit}
+.pl-details{min-height:110px;resize:vertical;line-height:1.5}
+.pl-checklist{display:flex;flex-direction:column;gap:6px}
+.pl-checklist:empty{display:none}
+.pl-step{display:flex;align-items:center;gap:8px}
+.pl-step .input{flex:1 1 auto;min-width:0}
+.pl-step.done .input{text-decoration:line-through;color:var(--ink2)}
+.pl-form > .field > .btn.ghost{align-self:flex-start}
