@@ -573,13 +573,15 @@
   /* ================= permissions ================= */
   MA.ROLES = {
     owner: ['*'],
-    admin: ['content.edit', 'content.publish', 'leads.view', 'leads.edit', 'analytics.view', 'media.edit', 'settings.edit', 'team.manage', 'plan.edit'],
-    editor: ['content.edit', 'media.edit', 'analytics.view', 'leads.view', 'plan.edit'],
-    sales: ['leads.view', 'leads.edit', 'analytics.view'],
-    viewer: ['leads.view', 'analytics.view'],
+    admin: ['admin.view', 'content.edit', 'content.publish', 'leads.view', 'leads.edit', 'analytics.view', 'media.edit', 'settings.edit', 'team.manage', 'plan.edit'],
+    editor: ['admin.view', 'content.edit', 'media.edit', 'analytics.view', 'leads.view', 'plan.edit'],
+    sales: ['admin.view', 'leads.view', 'leads.edit', 'analytics.view'],
+    viewer: [], // the Plan (their own items) and a safe Overview, nothing else
   };
   // plan.edit: add, move and change any Plan item. Without it, people see the whole plan and change only status and notes of items assigned to them (modules/plan.js).
-  MA.PERMS = ['content.edit', 'content.publish', 'leads.view', 'leads.edit', 'analytics.view', 'media.edit', 'settings.edit', 'team.manage', 'plan.edit'];
+  // admin.view: the website pages, publish history, the team, settings and the site preview/publish buttons. Without it a person
+  // sees only the Overview (no confidential tiles) and the Plan; pages they can't open are left out of the sidebar, search and the bell.
+  MA.PERMS = ['admin.view', 'content.edit', 'content.publish', 'leads.view', 'leads.edit', 'analytics.view', 'media.edit', 'settings.edit', 'team.manage', 'plan.edit'];
   MA.role = () => prefs.viewAs || MA.team?.me?.()?.role || 'owner';
   MA.can = perm => { if (!perm) return true; const p = MA.ROLES[MA.role()] || []; return p.includes('*') || p.includes(perm); };
 
@@ -592,7 +594,9 @@
    *   navItems?() → [{key, title: {en, ar, fa}, icon, href, match(ctx) → bool, badge?()}] (one sidebar link per item instead of the page's own) }
    * ctx = { sub: string[], query: URLSearchParams, path: string }
    */
+  const ADMIN_VIEW_PAGES = ['pages', 'services', 'process', 'faq', 'media', 'brand', 'seo', 'history', 'settings', 'team'];
   MA.module = def => {
+    if (!def.perm && ADMIN_VIEW_PAGES.includes(def.id)) def.perm = 'admin.view';
     const i = MODS.findIndex(m => m.id === def.id); if (i >= 0) MODS.splice(i, 1, def); else MODS.push(def);
     MODS.sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
     for (let k = KEYS.length - 1; k >= 0; k--) if (KEYS[k].module === def.id) KEYS.splice(k, 1); // registering again replaces its go-to key
@@ -1957,7 +1961,9 @@
   };
   MA.notify = {
     list: () => MA.db.get('notifications', []),
-    unread: () => MA.notify.list().filter(n => !n.read).length,
+    /** The ones this role may see: a notification that links to a page the role can't open is left out. */
+    visible: () => MA.notify.list().filter(n => { const id = String(n.href || '').replace(/^#\/?/, '').split(/[/?]/)[0]; const m = id && MODS.find(x => x.id === id); return !(m && m.perm && !MA.can(m.perm)); }),
+    unread: () => MA.notify.visible().filter(n => !n.read).length,
     /** { key, vars, textKey, textVars } (translated when shown, so they follow the admin language) or plain { title, text }; plus icon, href, tone */
     push(n) { const list = MA.notify.list(); list.unshift({ id: MA.uid('n'), at: new Date().toISOString(), read: false, ...n }); MA.db.set('notifications', list.slice(0, 120)); MA.emit('notify'); },
     read(id) { MA.db.set('notifications', MA.notify.list().map(n => (!id || n.id === id) ? { ...n, read: true } : n)); MA.emit('notify'); },
@@ -2228,6 +2234,10 @@
 
   /* ================= command palette ================= */
   const COMMANDS = [], SEARCHERS = [];
+  /** A command is offered when its when() allows it, the role has its perm, and the page it belongs to ('inbox.new', 'media-upload') can be opened. */
+  const SITE_CMDS = ['preview', 'publish', 'checkpoint', 'site', 'undo', 'conflicts']; // the site's own commands (pages may register them again)
+  const cmdOk = c => { if (c.when && !c.when()) return false; if (c.perm && !MA.can(c.perm)) return false; if (SITE_CMDS.includes(c.id) && !MA.can('admin.view')) return false;
+    const m = MODS.find(x => x.id === String(c.id).split(/[.-]/)[0]); return !(m && m.perm && !MA.can(m.perm)); };
   MA.commands = { add(c) { const i = COMMANDS.findIndex(x => x.id === c.id); i >= 0 ? COMMANDS.splice(i, 1, c) : COMMANDS.push(c); }, list: () => COMMANDS };
   /** fn(q) → [{title, sub, icon, run, group, score?}] (sync) */
   MA.search = { add: fn => SEARCHERS.push(fn) };
@@ -2258,17 +2268,17 @@
   const GROUP_RANK = { nav: 3, cmd: 2, found: 1 };
   /** One ranked list for a query: exact and prefix matches beat loose ones, whatever kind they are; duplicates go. */
   function paletteResults(q) {
-    const navs = MODS.map(m => ({ kind: 'nav', title: MA.L(m.title), sub: MA.t('grp.' + m.group), icon: m.icon, meta: m.shortcut ? MA.keys.label(MA.keys.effective(m.shortcut)) : '', run: () => MA.go('#/' + m.id), group: MA.t('pal.nav'),
+    const navs = MODS.filter(m => !lockedMod(m)).map(m => ({ kind: 'nav', title: MA.L(m.title), sub: MA.t('grp.' + m.group), icon: m.icon, meta: m.shortcut ? MA.keys.label(MA.keys.effective(m.shortcut)) : '', run: () => MA.go('#/' + m.id), group: MA.t('pal.nav'),
       s: Math.max(score(q, MA.L(m.title)), score(q, m.keywords || '', { fuzzy: false }) * .6) }));
-    const cmds = COMMANDS.filter(c => !c.when || c.when()).map(c => ({ kind: 'cmd', title: MA.L(c.title), sub: MA.L(c.sub || ''), icon: c.icon || 'bolt', meta: c.shortcut ? MA.keys.label(MA.keys.effective(c.shortcut)) : '', run: c.run, group: MA.t('pal.actions'),
+    const cmds = COMMANDS.filter(cmdOk).map(c => ({ kind: 'cmd', title: MA.L(c.title), sub: MA.L(c.sub || ''), icon: c.icon || 'bolt', meta: c.shortcut ? MA.keys.label(MA.keys.effective(c.shortcut)) : '', run: c.run, group: MA.t('pal.actions'),
       s: Math.max(score(q, MA.L(c.title)), score(q, c.keywords || '', { fuzzy: false }) * .6) }));
     const found = [];
     if (MA.fold(q).trim().length > 1) {
       // a module's own search already decided its rows match (e.g. by email); never rank them out completely
       const rate = r => r.score ?? Math.max(score(q, r.title), score(q, r.sub || '', { fuzzy: false }) * .5, 300);
       for (const fn of SEARCHERS) try { found.push(...(fn(q) || []).map(r => ({ ...r, kind: 'found', group: r.group || MA.t('pal.results'), s: rate(r) }))); } catch (e) { console.error(e); }
-      for (const m of MODS) try { if (m.search) found.push(...(m.search(q) || []).map(r => ({ ...r, kind: 'found', group: r.group || MA.L(m.title), s: rate(r) }))); } catch (e) { console.error(e); }
-      found.push(...contentSearch(q).map(r => ({ ...r, kind: 'found' })));
+      for (const m of MODS) try { if (m.search && !lockedMod(m)) found.push(...(m.search(q) || []).map(r => ({ ...r, kind: 'found', group: r.group || MA.L(m.title), s: rate(r) }))); } catch (e) { console.error(e); }
+      if (MA.can('admin.view')) found.push(...contentSearch(q).map(r => ({ ...r, kind: 'found' })));
     }
     let all = [...navs, ...cmds, ...found].filter(x => x.s > 0);
     if (all.some(x => x.s >= 300)) all = all.filter(x => x.s >= 160); // loose letter matches are noise once real matches exist
@@ -2310,8 +2320,8 @@
           const res = paletteResults(q);
           if (res.length) list.append(group(MA.t('pal.results'), res.map(it => row(it, q, true))));
         } else {
-          const navs = orderedMods().filter(m => !prefs.navHidden.includes(m.id)).slice(0, 13).map(m => ({ title: MA.L(m.title), sub: MA.t('grp.' + m.group), icon: m.icon, meta: keyLabel(m.shortcut), run: () => MA.go('#/' + m.id) }));
-          const cmds = COMMANDS.filter(c => !c.when || c.when()).slice(0, 8).map(c => ({ title: MA.L(c.title), sub: MA.L(c.sub || ''), icon: c.icon || 'bolt', meta: keyLabel(c.shortcut), run: c.run }));
+          const navs = orderedMods().filter(m => !prefs.navHidden.includes(m.id) && !lockedMod(m)).slice(0, 13).map(m => ({ title: MA.L(m.title), sub: MA.t('grp.' + m.group), icon: m.icon, meta: keyLabel(m.shortcut), run: () => MA.go('#/' + m.id) }));
+          const cmds = COMMANDS.filter(cmdOk).slice(0, 8).map(c => ({ title: MA.L(c.title), sub: MA.L(c.sub || ''), icon: c.icon || 'bolt', meta: keyLabel(c.shortcut), run: c.run }));
           for (const [g, arr] of [[MA.t('pal.nav'), navs], [MA.t('pal.actions'), cmds]]) if (arr.length) list.append(group(g, arr.map(it => row(it, '', false))));
         }
         if (!items.length) list.append(MA.h('div.empty', { style: 'padding:36px', role: 'presentation' }, MA.h('p', { role: 'status' }, MA.t('pal.empty', { q }))));
@@ -2376,14 +2386,14 @@
       MA.h('nav.crumbs#crumbs', { 'aria-label': MA.L({ en: 'Breadcrumb', ar: 'مسار التنقل', fa: 'مسیر صفحه' }) }), MA.h('div.spacer'),
       MA.h('button.search-btn', { type: 'button', 'aria-keyshortcuts': MA.keys.aria(MA.keys.effective('mod+k')), onclick: () => MA.palette.open(), html: `${MA.icon('search', 'sm')}<span>${MA.t('search')}</span><kbd>${MA.keys.label(MA.keys.effective('mod+k'))}</kbd>` }),
       MA.h('button.status-pill#statusPill', { type: 'button', onclick: () => openPublish() }),
-      ui.iconBtn('eye', { tip: MA.t('previewSite'), tipPos: 'bottom', onclick: () => MA.preview.toggle() }),
+      Object.assign(ui.iconBtn('eye', { tip: MA.t('previewSite'), tipPos: 'bottom', onclick: () => MA.preview.toggle() }), { id: 'previewBtn' }),
       MA.h('button.icon-btn#bellBtn', { type: 'button', 'aria-label': MA.t('notifications'), 'aria-haspopup': 'dialog', 'data-tip': MA.t('notifications'), 'data-tip-pos': 'bottom', html: MA.icon('bell'), onclick: e => openBell(e.currentTarget) }),
       ui.iconBtn('sliders', { tip: MA.t('customize'), tipPos: 'bottom', onclick: () => MA.customize() }),
       // filled (primary) only while there is something to publish; a quiet outline otherwise (updateStatus decides)
       MA.h('button.btn#publishBtn', { type: 'button', 'aria-label': MA.t('publish'), 'aria-keyshortcuts': MA.keys.aria(MA.keys.effective('shift+mod+p')), onclick: () => openPublish(), html: `${MA.icon('publish')}<span>${MA.t('publish')}</span>` }));
     const main = MA.h('div.main', MA.h('div#ribbon'), top, MA.h('main.view#view', { tabindex: '-1' }));
     app.append(skip, MA.h('div.app', side, main));
-    navSig = ''; renderNav(); renderMe(); updateStatus(); updateBell(); renderRibbon();
+    navSig = ''; renderNav(); renderMe(); updateStatus(); updateBell(); renderRibbon(); roleChrome();
     MA.siteSea?.destroy?.();
     MA.siteSea = MA.sea($('#sideSea'), { lines: 9, rough: .25, alpha: .55, width: 1 });
     $('#nav').addEventListener('click', e => { if (e.target.closest('.nav-item')) document.documentElement.classList.remove('nav-open'); });
@@ -2476,10 +2486,10 @@
     if (simple) for (const hub of HUBS) {
       const { all, shown } = hubMembers(hub);
       all.forEach(m => hubbed.add(m.id)); // a member is never its own link in Simple view, even when it is hidden
-      if (shown.length) slots.push({ at: Math.min(...shown.map(at)), g: hub.more ? 'more' : hub.group, es: [hubEntry(hub)] });
+      if (shown.length && hubMembers(hub).open.length) slots.push({ at: Math.min(...shown.map(at)), g: hub.more ? 'more' : hub.group, es: [hubEntry(hub)] });
     }
     for (const m of ord) {
-      if (prefs.navHidden.includes(m.id) || hubbed.has(m.id)) continue;
+      if (prefs.navHidden.includes(m.id) || hubbed.has(m.id) || lockedMod(m)) continue;
       slots.push({ at: at(m), g: simple && MORE_PAGES.includes(m.id) ? 'more' : m.group, es: navEntries(m) });
     }
     return NAV_GROUPS.map(g => ({ g, es: slots.filter(s => s.g === g).sort((a, b) => a.at - b.at).flatMap(s => s.es) })).filter(x => x.es.length)
@@ -2493,8 +2503,11 @@
     navBusy = true;
     try { for (let pass = 0; pass < 3; pass++) { navAgain = false; drawNav(); if (!navAgain) break; } } finally { navBusy = false; }
   }
+  /** The top bar's site controls (status, preview, publish) follow the role. */
+  function roleChrome() { const off = !MA.can('admin.view'); ['#statusPill', '#previewBtn', '#publishBtn'].forEach(s => { const el = $(s); if (el) el.hidden = off; }); updateBell(); }
   function drawNav() {
     const nav = $('#nav'); if (!nav) return;
+    roleChrome();
     const groups = navPlan();
     navNow = groups.flatMap(x => x.es);
     const sig = prefs.lang + '|' + MA.role() + '|' + mode() + '|' + groups.map(x => x.g + ':' + x.es.map(e => e.key).join(',')).join('|');
@@ -2704,12 +2717,12 @@
     if (pb) { pb.disabled = off || !MA.can('content.publish'); pb.classList.toggle('has-edits', n > 0); pb.classList.toggle('primary', n > 0); pb.querySelector('.tl')?.remove(); if (n > 0) pb.insertAdjacentHTML('beforeend', tlSvg('edited')); }
   }
   MA.updateStatus = updateStatus;
-  function openPublish() { if (MA.publish?.open) MA.publish.open(); else MA.go('#/history?tab=publish'); }
+  function openPublish() { if (!MA.can('admin.view')) return; if (MA.publish?.open) MA.publish.open(); else MA.go('#/history?tab=publish'); }
   MA.openPublish = openPublish;
   function updateBell() { const b = $('#bellBtn'); if (!b) return; b.querySelector('.pip')?.remove(); const n = MA.notify.unread(); if (n) b.append(MA.h('span', { class: 'pip n' }, n > 9 ? MA.num(9) + '+' : MA.num(n))); }
   MA.on('notify', updateBell);
   function openBell(anchor) {
-    const list = MA.notify.list().slice(0, 30);
+    const list = MA.notify.visible().slice(0, 30);
     const box = MA.h('div', { style: 'width:360px' },
       MA.h('div.row.between', { style: 'padding:6px 8px 8px' }, MA.h('b.h4', MA.t('notifications')), list.some(n => !n.read) ? MA.h('button.btn.sm.ghost', { type: 'button', onclick: () => { MA.notify.read(); L.close(); } }, MA.t('markAllRead')) : null),
       list.length ? MA.h('div.list', list.map(n => { const tx = MA.notify.text(n); return MA.h(n.href ? 'a' : 'div', { class: 'list-item', href: n.href, style: 'align-items:flex-start', onclick: () => { MA.notify.read(n.id); L.close(); },
@@ -2723,6 +2736,7 @@
     L: null,
     toggle() { if (MA.preview.L) { MA.preview.L.close(); return; } MA.preview.open(); },
     open(opts = {}) {
+      if (!MA.can('admin.view')) return null;
       if (MA.preview.L) return MA.preview.L;
       let fr;
       const L = ui.drawer({ title: MA.t('previewSite'), width: Math.min(1100, Math.round(innerWidth * .62)), modal: false, onClose: () => { fr?.destroy(); MA.preview.L = null; },
@@ -2774,7 +2788,7 @@
       const moveHint = MA.uid('czm');
       const drawNe = () => {
         ne.innerHTML = '';
-        orderedMods().forEach(m => {
+        orderedMods().filter(m => !lockedMod(m)).forEach(m => {
           const off = prefs.navHidden.includes(m.id), name = MA.L(m.title);
           const handle = MA.h('button.drag-handle', { type: 'button', 'aria-label': MA.t('cz.move', { name }), 'aria-describedby': moveHint, html: MA.icon('drag', 'sm'),
             onkeydown: e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); moveNav(m.id, e.key === 'ArrowUp' ? -1 : 1); } } });
@@ -2874,12 +2888,12 @@
   const modeTitle = k => ({ en: DICT.en[k], ar: DICT.ar[k], fa: DICT.fa[k] });
   MA.commands.add({ id: 'mode-simple', title: modeTitle('mode.toSimple'), icon: 'list', keywords: 'simple view mode sidebar basic fewer more بسيط عرض ساده نما', run: () => setMode('simple') });
   MA.commands.add({ id: 'mode-full', title: modeTitle('mode.toFull'), icon: 'grid', keywords: 'full view mode sidebar every page all كامل عرض کامل نما', run: () => setMode('full') });
-  MA.commands.add({ id: 'preview', title: { en: 'Preview the site', ar: 'معاينة الموقع', fa: 'پیش‌نمایش سایت' }, icon: 'eye', shortcut: 'p', run: () => MA.preview.open() });
-  MA.commands.add({ id: 'publish', title: { en: 'Publish changes', ar: 'نشر التعديلات', fa: 'انتشار تغییرات' }, icon: 'publish', shortcut: 'shift+mod+p', run: () => openPublish() });
+  MA.commands.add({ id: 'preview', title: { en: 'Preview the site', ar: 'معاينة الموقع', fa: 'پیش‌نمایش سایت' }, icon: 'eye', shortcut: 'p', perm: 'admin.view', run: () => MA.preview.open() });
+  MA.commands.add({ id: 'publish', title: { en: 'Publish changes', ar: 'نشر التعديلات', fa: 'انتشار تغییرات' }, icon: 'publish', shortcut: 'shift+mod+p', perm: 'admin.view', run: () => openPublish() });
   MA.commands.add({ id: 'checkpoint', title: { en: 'Save a checkpoint', ar: 'حفظ نقطة استرجاع', fa: 'ذخیرهٔ نقطهٔ بازگشت' }, icon: 'flag', shortcut: 'mod+s', when: () => MA.can('content.edit') && !!C.draft, run: () => { checkpoint(); } });
   MA.LANGS.forEach(L => MA.commands.add({ id: 'lang-' + L.id, title: { en: `Admin language: ${L.name}`, ar: `لغة لوحة الإدارة: ${L.name}`, fa: `زبان پنل: ${L.name}` }, icon: 'language', keywords: 'language english arabic persian farsi rtl عربي فارسی', when: () => MA.lang() !== L.id, run: () => setAdminLang(L.id) }));
   MA.commands.add({ id: 'shortcuts', title: { en: 'Keyboard shortcuts', ar: 'اختصارات لوحة المفاتيح', fa: 'میان‌برهای صفحه‌کلید' }, icon: 'keyboard', shortcut: '?', run: () => showShortcuts() });
-  MA.commands.add({ id: 'site', title: { en: 'Open the live site', ar: 'فتح الموقع', fa: 'باز کردن سایت' }, icon: 'external', run: () => open(SITE_URL, '_blank') });
+  MA.commands.add({ id: 'site', title: { en: 'Open the live site', ar: 'فتح الموقع', fa: 'باز کردن سایت' }, icon: 'external', perm: 'admin.view', run: () => open(SITE_URL, '_blank') });
   MA.commands.add({ id: 'undo', title: { en: 'Undo last site edit', ar: 'التراجع عن آخر تعديل', fa: 'واگرد آخرین ویرایش سایت' }, icon: 'undo', shortcut: 'mod+z', when: () => C.canUndo(), run: () => C.undo() });
 
   /* ================= tiny test helpers (used by tests/*.test.js, run headless) ================= */

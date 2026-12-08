@@ -834,7 +834,7 @@
     b.append(h('div.ov-warn', { dataset: { state: 'notSaved' } }, MA.ui.tideMark('bad'), h('div.grow', h('b', MA.t('save.notSaved')), h('p.ov-cap', MA.t('save.full')), h('div.ov-foot', free))));
     return true;
   }
-  widget({ id: 'changes', cat: 'content', icon: 'publish', sizes: ['S', 'M', 'L'], size: 'S', on: ['content:change', 'content:published', 'versions', 'content:saveError'], link: 'history',
+  widget({ id: 'changes', cat: 'content', icon: 'publish', perm: 'admin.view', sizes: ['S', 'M', 'L'], size: 'S', on: ['content:change', 'content:published', 'versions', 'content:saveError'], link: 'history',
     title: { en: 'Unpublished changes', ar: 'تعديلات غير منشورة', fa: 'تغییرات منتشرنشده' },
     desc: { en: 'Edits waiting to go live, and a way to publish them.', ar: 'تعديلات تنتظر النشر، مع زر لنشرها.', fa: 'ویرایش‌هایی که منتظر انتشارند، با دکمه‌ای برای انتشارشان.' },
     render(b, x) {
@@ -863,7 +863,7 @@
       return {};
     } });
 
-  widget({ id: 'arabic', cat: 'content', icon: 'type', sizes: ['M', 'L', 'S'], size: 'M', on: ['content:change'], opts: [optRows(5)],
+  widget({ id: 'arabic', cat: 'content', icon: 'type', perm: 'admin.view', sizes: ['M', 'L', 'S'], size: 'M', on: ['content:change'], opts: [optRows(5)],
     title: { en: 'Missing Arabic', ar: 'نصوص عربية ناقصة', fa: 'عربیِ جاافتاده' },
     desc: { en: 'Fields where the Arabic is empty or still the English.', ar: 'حقول عربيتها فارغة أو ما زالت بالإنجليزية.', fa: 'فیلدهایی که عربی‌شان خالی است یا هنوز همان انگلیسی است.' },
     render(b, x) {
@@ -894,7 +894,7 @@
     } });
 
   const actLabel = a => COPY['act.' + a] ? tt('act.' + a) : tt('act.other');
-  widget({ id: 'activity', cat: 'studio', icon: 'history', sizes: ['M', 'L', 'S'], size: 'M', on: ['activity', 'team'], opts: [optRows(5, [4, 5, 8])], link: 'history',
+  widget({ id: 'activity', cat: 'studio', icon: 'history', perm: 'admin.view', sizes: ['M', 'L', 'S'], size: 'M', on: ['activity', 'team'], opts: [optRows(5, [4, 5, 8])], link: 'history',
     title: { en: 'Recent activity', ar: 'آخر النشاطات', fa: 'فعالیت‌های اخیر' },
     desc: { en: 'Edits, publishes and brief updates from the team.', ar: 'تعديلات الفريق وعمليات النشر وتحديثات الطلبات.', fa: 'ویرایش‌ها، انتشارها و به‌روزرسانی درخواست‌ها از سوی تیم.' },
     render(b, x) {
@@ -907,7 +907,7 @@
       return {};
     } });
 
-  widget({ id: 'team', cat: 'studio', icon: 'team', sizes: ['S', 'M'], size: 'S', on: ['team'], link: 'team',
+  widget({ id: 'team', cat: 'studio', icon: 'team', perm: 'admin.view', sizes: ['S', 'M'], size: 'S', on: ['team'], link: 'team',
     title: { en: 'Team', ar: 'الفريق', fa: 'تیم' },
     desc: { en: 'Who has access, and their roles.', ar: 'من لديه صلاحية الدخول، وأدوارهم.', fa: 'چه کسانی دسترسی دارند و نقششان چیست.' },
     render(b, x) {
@@ -953,7 +953,7 @@
       return {};
     } });
 
-  widget({ id: 'quick', cat: 'studio', icon: 'command', sizes: ['M', 'S', 'W'], size: 'M', on: ['content:change', 'content:published'],
+  widget({ id: 'quick', cat: 'studio', icon: 'command', perm: 'admin.view', sizes: ['M', 'S', 'W'], size: 'M', on: ['content:change', 'content:published'],
     title: { en: 'Quick actions', ar: 'إجراءات سريعة', fa: 'کارهای سریع' },
     desc: { en: 'Preview, publish, add a brief and more, one click away.', ar: 'المعاينة والنشر وإضافة طلب وغيرها، بنقرة واحدة.', fa: 'پیش‌نمایش، انتشار، افزودن درخواست و بیشتر، با یک کلیک.' },
     render(b, x) {
@@ -1083,12 +1083,14 @@
     producer: { en: 'Producer', ar: 'المنتج', fa: 'تهیه‌کننده', tiles: [['changes', 'M'], ['clock', 'S'], ['quick', 'S'], ['arabic', 'L'], ['activity', 'M'], ['notes', 'M'], ['newest', 'M'], ['swells', 'M']] },
     content: { en: 'Content editor', ar: 'محرّر المحتوى', fa: 'ویراستار محتوا', tiles: [['changes', 'M'], ['arabic', 'M'], ['activity', 'L'], ['reach', 'M'], ['quick', 'M'], ['notes', 'M'], ['languages', 'S'], ['clock', 'S']] },
     sales: { en: 'Sales', ar: 'المبيعات', fa: 'فروش', tiles: [['waiting', 'W'], ['pipeline', 'M'], ['won', 'S'], ['live', 'S'], ['newest', 'L'], ['channels', 'M'], ['funnel', 'M'], ['swells', 'S'], ['services', 'M'], ['notes', 'M'], ['quick', 'M']] },
+    // a team member without the website and settings (the Viewer role): their day, their week, the clock and a notepad
+    crew: { en: 'Team member', ar: 'عضو الفريق', fa: 'عضو تیم', tiles: [['today', 'W'], ['plan', 'W'], ['clock', 'S'], ['notes', 'M']] },
     blank: { en: 'Blank', ar: 'لوحة فارغة', fa: 'تابلوی خالی', tiles: [] },
   };
   const presetLayout = id => ({ v: 1, preset: id, tiles: PRESETS[id].tiles.map(([w, size]) => ({ id: w, w, size, s: {} })) });
   function loadLayout() {
     const raw = MA.db.get(KEY(), null);
-    if (!raw || !Array.isArray(raw.tiles)) return presetLayout('simple');   // nothing saved yet: the Simple layout (a saved layout is never touched)
+    if (!raw || !Array.isArray(raw.tiles)) return presetLayout(MA.can('admin.view') ? 'simple' : 'crew');   // nothing saved yet: the Simple layout, or Team member for a Viewer (a saved layout is never touched)
     const seen = new Set();
     return { v: 1, preset: raw.preset || '', tiles: raw.tiles.filter(t => t && W[t.w] && t.id && !seen.has(t.id) && seen.add(t.id))
       .map(t => ({ id: String(t.id), w: t.w, size: W[t.w].sizes.includes(t.size) ? t.size : W[t.w].size, s: MA.isObj(t.s) ? t.s : {} })) };

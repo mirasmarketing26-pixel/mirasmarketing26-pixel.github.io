@@ -4,7 +4,9 @@
    so the Settings backup carries it. A server can replace the store later: the page only talks to MA.plan.
    Events: 'plan' { type: 'add'|'update'|'remove'|'depts', item, before } after every change.
    Roles: 'plan.edit' (owner, admin, editor) adds, moves and changes anything. Everyone else sees the whole plan, starts on "Mine",
-   and may change only the status and notes of items they are assigned to.
+   and may change only the status, details, checklist and links of items they are assigned to.
+   Colour on the calendar = priority (Urgent red, High orange, Normal blue, Low grey); the kind is the icon. A small icon shows Working on it,
+   On hold or Done. Clients: a saved list ('plan.clients') plus the Clients page; a new name typed on an item is saved for next time.
    Dates are Qatar calendar days ('YYYY-MM-DD'); times are Doha wall-clock 'HH:MM'. An item is overdue when its date (a campaign's
    end date, if it has one) is before today in Qatar and its status is not Done or Published. Weeks start on Sunday. */
 (() => {
@@ -22,7 +24,7 @@
       'plan.search': 'Search the plan', 'plan.nodate': 'No date', 'plan.overdue': 'Overdue', 'plan.tentative': 'Tentative', 'plan.confirmed': 'Confirmed',
       'plan.markConfirmed': 'Mark confirmed', 'plan.markTentative': 'Mark tentative',
       'plan.fl.title': 'Title', 'plan.fl.date': 'Date', 'plan.fl.time': 'Time', 'plan.fl.doha': 'Doha', 'plan.fl.end': 'End date', 'plan.fl.location': 'Location', 'plan.fl.channel': 'Channel', 'plan.fl.people': 'People',
-      'plan.fl.dept': 'Department', 'plan.fl.client': 'Client or project', 'plan.fl.notes': 'Notes', 'plan.fl.links': 'Links', 'plan.fl.addLink': 'Add link', 'plan.fl.status': 'Status', 'plan.fl.kind': 'Kind', 'plan.fl.more': 'More details',
+      'plan.fl.dept': 'Department', 'plan.fl.client': 'Client', 'plan.fl.notes': 'Notes', 'plan.fl.links': 'Links and references', 'plan.fl.addLink': 'Add link', 'plan.fl.status': 'Status', 'plan.fl.kind': 'Kind', 'plan.fl.more': 'More details',
       'plan.fl.tentHint': 'Not confirmed yet.', 'plan.fl.cal': 'In your calendar: {date}', 'plan.fl.removeLink': 'Remove link', 'plan.fl.link': 'Link',
       'plan.ch.website': 'Website', 'plan.ch.other': 'Other',
       'plan.moveTo': 'Move to date', 'plan.moveTitle': 'Move to which date?', 'plan.move': 'Move', 'plan.moved': 'Moved to {date}.', 'plan.unscheduled': 'Moved to No date.',
@@ -32,12 +34,15 @@
       'plan.depts': 'Departments', 'plan.deptAdd': 'Add department', 'plan.deptName': 'Department name', 'plan.deptRemove': 'Remove {name}', 'plan.deptSaved': 'Departments saved.',
       'plan.empty': 'Nothing planned yet.', 'plan.emptyText': 'Add a post, shoot, task or campaign.', 'plan.noMatch': 'Nothing matches.', 'plan.noMatchText': 'Try fewer filters.',
       'plan.addOn': 'Add on {date}', 'plan.moreN': '+{n}', 'plan.moreDay': '{n} more on {date}',
-      'plan.limited': 'You can change the status and notes of your own items.', 'plan.viewOnly': 'View only',
+      'plan.limited': 'You can change the status, details, checklist and links of your own items.', 'plan.viewOnly': 'View only',
       'plan.noone': 'No one', 'plan.none': 'None', 'plan.badge': { one: '1 overdue', other: '{n} overdue' },
       'plan.col.title': 'Title', 'plan.col.kind': 'Kind', 'plan.col.date': 'Date', 'plan.col.people': 'People', 'plan.col.status': 'Status', 'plan.col.tent': 'Tentative', 'plan.col.actions': 'Actions',
       'plan.csv.time': 'Time', 'plan.csv.people': 'Assignees', 'plan.csv.notes': 'Notes',
       'plan.fl.priority': 'Priority', 'plan.p.low': 'Low', 'plan.p.normal': 'Normal', 'plan.p.high': 'High', 'plan.p.urgent': 'Urgent', 'plan.f.priority': 'Priority', 'plan.col.priority': 'Priority', 'plan.prioritySet': 'Priority: {p}.',
       'plan.fl.details': 'Details', 'plan.fl.detailsPh': 'What needs doing, who to call, what to bring…', 'plan.fl.check': 'Checklist', 'plan.fl.addStep': 'Add a step', 'plan.fl.step': 'Step', 'plan.fl.removeStep': 'Remove step', 'plan.checkN': '{done} of {n} done',
+      'plan.fl.linksHint': 'Briefs, moodboards, Drive folders, anything the team should look at.', 'plan.fl.openLink': 'Open link', 'plan.fl.newClient': 'New client…', 'plan.fl.clientName': 'Client name', 'plan.fl.noClient': 'No client',
+      'plan.clients': 'Clients', 'plan.clientAdd': 'Add client', 'plan.clientRemove': 'Remove {name}', 'plan.clientsSaved': 'Clients saved.', 'plan.clientsHint': 'Saved clients show up in the Client list of every item. Clients from the Clients page are listed too.', 'plan.listsTip': 'Departments and clients',
+      'plan.markDone': 'Mark as done', 'plan.st.by': 'Last change by {name}, {when}', 'plan.st.when': 'Last change {when}', 'plan.lg.working': 'Working on it', 'plan.lg.label': 'Colour key', 'plan.col.client': 'Client', 'plan.csv.links': 'Links',
       'plan.sort': 'Sort by {name}', 'plan.itemMenu': 'Actions for {name}',
       'team.p.plan.edit': 'Edit the plan', 'team.pd.plan.edit': 'Add, move and change any item in the Plan.',
     },
@@ -51,7 +56,7 @@
       'plan.search': 'ابحث في الخطة', 'plan.nodate': 'بلا تاريخ', 'plan.overdue': 'متأخر', 'plan.tentative': 'مبدئي', 'plan.confirmed': 'مؤكد',
       'plan.markConfirmed': 'اجعله مؤكداً', 'plan.markTentative': 'اجعله مبدئياً',
       'plan.fl.title': 'العنوان', 'plan.fl.date': 'التاريخ', 'plan.fl.time': 'الوقت', 'plan.fl.doha': 'الدوحة', 'plan.fl.end': 'تاريخ الانتهاء', 'plan.fl.location': 'الموقع', 'plan.fl.channel': 'القناة', 'plan.fl.people': 'الأشخاص',
-      'plan.fl.dept': 'القسم', 'plan.fl.client': 'العميل أو المشروع', 'plan.fl.notes': 'ملاحظات', 'plan.fl.links': 'روابط', 'plan.fl.addLink': 'أضف رابطاً', 'plan.fl.status': 'الحالة', 'plan.fl.kind': 'النوع', 'plan.fl.more': 'تفاصيل أكثر',
+      'plan.fl.dept': 'القسم', 'plan.fl.client': 'العميل', 'plan.fl.notes': 'ملاحظات', 'plan.fl.links': 'روابط ومراجع', 'plan.fl.addLink': 'أضف رابطاً', 'plan.fl.status': 'الحالة', 'plan.fl.kind': 'النوع', 'plan.fl.more': 'تفاصيل أكثر',
       'plan.fl.tentHint': 'لم يتأكد بعد.', 'plan.fl.cal': 'في تقويمك: {date}', 'plan.fl.removeLink': 'إزالة الرابط', 'plan.fl.link': 'رابط',
       'plan.ch.website': 'الموقع الإلكتروني', 'plan.ch.other': 'أخرى',
       'plan.moveTo': 'انقل إلى تاريخ', 'plan.moveTitle': 'إلى أي تاريخ؟', 'plan.move': 'انقل', 'plan.moved': 'نُقل إلى {date}.', 'plan.unscheduled': 'نُقل إلى «بلا تاريخ».',
@@ -61,12 +66,15 @@
       'plan.depts': 'الأقسام', 'plan.deptAdd': 'أضف قسماً', 'plan.deptName': 'اسم القسم', 'plan.deptRemove': 'إزالة {name}', 'plan.deptSaved': 'حُفظت الأقسام.',
       'plan.empty': 'لا شيء في الخطة بعد.', 'plan.emptyText': 'أضف منشوراً أو تصويراً أو مهمة أو حملة.', 'plan.noMatch': 'لا نتائج مطابقة.', 'plan.noMatchText': 'جرّب تصفية أقل.',
       'plan.addOn': 'أضف في {date}', 'plan.moreN': '+{n}', 'plan.moreDay': 'المزيد في {date}: {n}',
-      'plan.limited': 'يمكنك تغيير الحالة والملاحظات لعناصرك فقط.', 'plan.viewOnly': 'للعرض فقط',
+      'plan.limited': 'يمكنك تغيير الحالة والتفاصيل وقائمة المهام والروابط لعناصرك فقط.', 'plan.viewOnly': 'للعرض فقط',
       'plan.noone': 'لا أحد', 'plan.none': 'لا شيء', 'plan.badge': 'متأخرة: {n}',
       'plan.col.title': 'العنوان', 'plan.col.kind': 'النوع', 'plan.col.date': 'التاريخ', 'plan.col.people': 'الأشخاص', 'plan.col.status': 'الحالة', 'plan.col.tent': 'مبدئي', 'plan.col.actions': 'إجراءات',
       'plan.csv.time': 'الوقت', 'plan.csv.people': 'المكلّفون', 'plan.csv.notes': 'ملاحظات',
       'plan.fl.priority': 'الأولوية', 'plan.p.low': 'منخفضة', 'plan.p.normal': 'عادية', 'plan.p.high': 'عالية', 'plan.p.urgent': 'عاجلة', 'plan.f.priority': 'الأولوية', 'plan.col.priority': 'الأولوية', 'plan.prioritySet': 'الأولوية: {p}.',
       'plan.fl.details': 'التفاصيل', 'plan.fl.detailsPh': 'ما المطلوب، ومن نتصل به، وماذا نُحضر…', 'plan.fl.check': 'قائمة الخطوات', 'plan.fl.addStep': 'أضف خطوة', 'plan.fl.step': 'خطوة', 'plan.fl.removeStep': 'إزالة الخطوة', 'plan.checkN': '{done} من {n} منجزة',
+      'plan.fl.linksHint': 'الموجزات ولوحات الإلهام ومجلدات Drive وكل ما يجب أن يراه الفريق.', 'plan.fl.openLink': 'افتح الرابط', 'plan.fl.newClient': 'عميل جديد…', 'plan.fl.clientName': 'اسم العميل', 'plan.fl.noClient': 'بدون عميل',
+      'plan.clients': 'العملاء', 'plan.clientAdd': 'أضف عميلاً', 'plan.clientRemove': 'إزالة {name}', 'plan.clientsSaved': 'حُفظ العملاء.', 'plan.clientsHint': 'يظهر العملاء المحفوظون في قائمة العميل لكل عنصر. ويظهر أيضاً عملاء صفحة العملاء.', 'plan.listsTip': 'الأقسام والعملاء',
+      'plan.markDone': 'تحديد كمنجز', 'plan.st.by': 'آخر تغيير: {name}، {when}', 'plan.st.when': 'آخر تغيير {when}', 'plan.lg.working': 'قيد العمل', 'plan.lg.label': 'دليل الألوان', 'plan.col.client': 'العميل', 'plan.csv.links': 'الروابط',
       'plan.sort': 'رتّب حسب {name}', 'plan.itemMenu': 'إجراءات {name}',
       'team.p.plan.edit': 'تعديل الخطة', 'team.pd.plan.edit': 'إضافة أي عنصر في الخطة ونقله وتغييره.',
     },
@@ -80,7 +88,7 @@
       'plan.search': 'جست‌وجو در برنامه', 'plan.nodate': 'بدون تاریخ', 'plan.overdue': 'عقب‌افتاده', 'plan.tentative': 'احتمالی', 'plan.confirmed': 'قطعی',
       'plan.markConfirmed': 'قطعی کن', 'plan.markTentative': 'احتمالی کن',
       'plan.fl.title': 'عنوان', 'plan.fl.date': 'تاریخ', 'plan.fl.time': 'ساعت', 'plan.fl.doha': 'دوحه', 'plan.fl.end': 'تاریخ پایان', 'plan.fl.location': 'مکان', 'plan.fl.channel': 'کانال', 'plan.fl.people': 'افراد',
-      'plan.fl.dept': 'بخش', 'plan.fl.client': 'مشتری یا پروژه', 'plan.fl.notes': 'یادداشت', 'plan.fl.links': 'پیوندها', 'plan.fl.addLink': 'افزودن پیوند', 'plan.fl.status': 'وضعیت', 'plan.fl.kind': 'نوع', 'plan.fl.more': 'جزئیات بیشتر',
+      'plan.fl.dept': 'بخش', 'plan.fl.client': 'مشتری', 'plan.fl.notes': 'یادداشت', 'plan.fl.links': 'پیوندها و مرجع‌ها', 'plan.fl.addLink': 'افزودن پیوند', 'plan.fl.status': 'وضعیت', 'plan.fl.kind': 'نوع', 'plan.fl.more': 'جزئیات بیشتر',
       'plan.fl.tentHint': 'هنوز قطعی نشده.', 'plan.fl.cal': 'در تقویم شما: {date}', 'plan.fl.removeLink': 'برداشتن پیوند', 'plan.fl.link': 'پیوند',
       'plan.ch.website': 'وب‌سایت', 'plan.ch.other': 'سایر',
       'plan.moveTo': 'انتقال به تاریخ', 'plan.moveTitle': 'به چه تاریخی؟', 'plan.move': 'انتقال', 'plan.moved': 'به {date} منتقل شد.', 'plan.unscheduled': 'به «بدون تاریخ» منتقل شد.',
@@ -90,12 +98,15 @@
       'plan.depts': 'بخش‌ها', 'plan.deptAdd': 'افزودن بخش', 'plan.deptName': 'نام بخش', 'plan.deptRemove': 'برداشتن {name}', 'plan.deptSaved': 'بخش‌ها ذخیره شد.',
       'plan.empty': 'هنوز چیزی برنامه‌ریزی نشده.', 'plan.emptyText': 'یک پست، فیلم‌برداری، کار یا کمپین اضافه کنید.', 'plan.noMatch': 'موردی پیدا نشد.', 'plan.noMatchText': 'فیلترهای کمتری را امتحان کنید.',
       'plan.addOn': 'افزودن در {date}', 'plan.moreN': '+{n}', 'plan.moreDay': '{n} مورد دیگر در {date}',
-      'plan.limited': 'فقط وضعیت و یادداشتِ موردهای خودتان را می‌توانید تغییر دهید.', 'plan.viewOnly': 'فقط مشاهده',
+      'plan.limited': 'فقط وضعیت، جزئیات، چک‌لیست و پیوندهای موردهای خودتان را می‌توانید تغییر دهید.', 'plan.viewOnly': 'فقط مشاهده',
       'plan.noone': 'هیچ‌کس', 'plan.none': 'هیچ', 'plan.badge': '{n} عقب‌افتاده',
       'plan.col.title': 'عنوان', 'plan.col.kind': 'نوع', 'plan.col.date': 'تاریخ', 'plan.col.people': 'افراد', 'plan.col.status': 'وضعیت', 'plan.col.tent': 'احتمالی', 'plan.col.actions': 'کارها',
       'plan.csv.time': 'ساعت', 'plan.csv.people': 'مسئولان', 'plan.csv.notes': 'یادداشت',
       'plan.fl.priority': 'اولویت', 'plan.p.low': 'کم', 'plan.p.normal': 'عادی', 'plan.p.high': 'بالا', 'plan.p.urgent': 'فوری', 'plan.f.priority': 'اولویت', 'plan.col.priority': 'اولویت', 'plan.prioritySet': 'اولویت: {p}.',
       'plan.fl.details': 'جزئیات', 'plan.fl.detailsPh': 'چه کاری باید انجام شود، با چه کسی تماس بگیریم، چه چیزی بیاوریم…', 'plan.fl.check': 'چک‌لیست', 'plan.fl.addStep': 'افزودن مرحله', 'plan.fl.step': 'مرحله', 'plan.fl.removeStep': 'برداشتن مرحله', 'plan.checkN': '{done} از {n} انجام شد',
+      'plan.fl.linksHint': 'بریف‌ها، مودبوردها، پوشه‌های Drive و هر چیزی که تیم باید ببیند.', 'plan.fl.openLink': 'باز کردن پیوند', 'plan.fl.newClient': 'مشتری تازه…', 'plan.fl.clientName': 'نام مشتری', 'plan.fl.noClient': 'بدون مشتری',
+      'plan.clients': 'مشتری‌ها', 'plan.clientAdd': 'افزودن مشتری', 'plan.clientRemove': 'برداشتن {name}', 'plan.clientsSaved': 'مشتری‌ها ذخیره شدند.', 'plan.clientsHint': 'مشتری‌های ذخیره‌شده در فهرست مشتریِ هر مورد می‌آیند. مشتری‌های صفحهٔ مشتری‌ها هم می‌آیند.', 'plan.listsTip': 'بخش‌ها و مشتری‌ها',
+      'plan.markDone': 'علامت انجام‌شده', 'plan.st.by': 'آخرین تغییر: {name}، {when}', 'plan.st.when': 'آخرین تغییر {when}', 'plan.lg.working': 'در حال انجام', 'plan.lg.label': 'راهنمای رنگ‌ها', 'plan.col.client': 'مشتری', 'plan.csv.links': 'پیوندها',
       'plan.sort': 'مرتب‌سازی بر اساس {name}', 'plan.itemMenu': 'کارهای {name}',
       'team.p.plan.edit': 'ویرایش برنامه', 'team.pd.plan.edit': 'افزودن، جابه‌جایی و تغییر هر مورد در برنامه.',
     },
@@ -103,6 +114,7 @@
   MA.i18n.add(DICT);
 
   Object.assign(MA.icons, {
+    'pl-working': '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
     'pl-post': '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M4.5 15.5l4-3.6 3.6 3 2.6-2.2 4.8 4"/><circle cx="15.3" cy="8.7" r="1.4"/>',
     'pl-shoot': '<path d="M3.5 8.8a2 2 0 0 1 2-2h2.2l1.6-2.3h5.4l1.6 2.3h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13.2" r="3.6"/>',
     'pl-task': '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>',
@@ -123,7 +135,7 @@
     { id: 'mkt', name: { en: 'MIRAS Marketing', ar: 'ميراس للتسويق', fa: 'میراس مارکتینگ' } },
     { id: 're', name: { en: 'MIRAS Real Estate', ar: 'ميراس العقارية', fa: 'میراس املاک' } },
   ];
-  const KEY = 'plan', DEPT_KEY = 'plan.depts', VIEW_KEY = 'plan.view';
+  const KEY = 'plan', DEPT_KEY = 'plan.depts', CLIENT_KEY = 'plan.clients', VIEW_KEY = 'plan.view';
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   const str = (v, max = 400) => typeof v === 'string' ? v.trim().slice(0, max) : '';
   const okUrl = s => { try { const u = new URL(String(s || '').trim()); return (u.protocol === 'https:' || u.protocol === 'http:') && !!u.hostname; } catch (e) { return false; } };
@@ -152,7 +164,7 @@
       priority: PRIORITIES.includes(x.priority) ? x.priority : 'normal',
       checklist: Array.isArray(x.checklist) ? x.checklist.filter(c => MA.isObj(c) && str(c.text, 300)).slice(0, 50).map((c, i) => ({ id: str(c.id, 40) || 'c' + i, text: str(c.text, 300), done: !!c.done })) : [],
       links: Array.isArray(x.links) ? x.links.map(s => String(s || '').trim()).filter(okUrl).slice(0, 20) : [],
-      createdBy: str(x.createdBy, 80), createdAt: str(x.createdAt, 40), updatedAt: str(x.updatedAt, 40),
+      createdBy: str(x.createdBy, 80), createdAt: str(x.createdAt, 40), updatedAt: str(x.updatedAt, 40), statusBy: str(x.statusBy, 80), statusAt: str(x.statusAt, 40),
     };
     if (x.sample) out.sample = true;
     return { ...x, ...out };
@@ -188,6 +200,9 @@
   const visible = () => { ensureSamples(); return raw().filter(x => !x.sample || sampleOn()); };
   const dueOf = it => (it.kind === 'campaign' && it.end) || it.date;
   const isOverdue = (it, today = qToday()) => { const d = dueOf(it); return !!d && d < today && !DONE.has(it.status); };
+  /** Where the work is: 'todo' (first status), 'working', 'hold' or 'done'. */
+  const stageOf = it => DONE.has(it.status) ? 'done' : it.status === 'hold' ? 'hold' : it.status === STATUS[it.kind][0] ? 'todo' : 'working';
+  const finalStatus = it => it.kind === 'post' ? 'published' : 'done';
   const byDate = (a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || String(a.date).localeCompare(String(b.date)) || String(a.time || '99').localeCompare(String(b.time || '99')) || (PRI_RANK[a.priority] ?? 2) - (PRI_RANK[b.priority] ?? 2) || a.title.localeCompare(b.title);
 
   const P = MA.plan = {
@@ -206,7 +221,8 @@
     get: id => visible().find(x => x.id === id) || null,
     /**
      * Add (no id, or an id that isn't stored: a restore) or change an item. A change merges into what is stored, so a patch can be partial.
-     * Needs a title. 'plan.edit' may change anything; others may change only status, notes and checklist of items assigned to them.
+     * Needs a title. 'plan.edit' may change anything; others may change only status, notes, checklist and links of items assigned to them.
+     * A change of status records who and when (statusBy, statusAt).
      * → the saved item, or null (no title, or not allowed). Emits 'plan'.
      */
     save(input) {
@@ -215,7 +231,7 @@
       let next;
       if (before) {
         if (canEdit()) next = { ...before, ...input };
-        else if (isMine(before)) next = { ...before, ...('status' in input ? { status: input.status } : {}), ...('notes' in input ? { notes: input.notes } : {}), ...('checklist' in input ? { checklist: input.checklist } : {}) };
+        else if (isMine(before)) next = { ...before, ...('status' in input ? { status: input.status } : {}), ...('notes' in input ? { notes: input.notes } : {}), ...('checklist' in input ? { checklist: input.checklist } : {}), ...('links' in input ? { links: input.links } : {}) };
         else return null;
       } else {
         if (!canEdit()) return null;
@@ -223,6 +239,7 @@
       }
       if (!str(next.title, 200)) return null;
       next = norm({ ...next, updatedAt: now });
+      if (before && next.status !== before.status) { next.statusBy = myId(); next.statusAt = now; }
       if (before) { const strip = o => { const { updatedAt, ...r } = o; return r; }; if (MA.eq(strip(before), strip(next))) return before; }
       if (before) list[i] = next; else list.push(next);
       if (!write(list)) return null;
@@ -251,12 +268,27 @@
       const clean = list.map(d => ({ id: str(d.id, 80) || MA.uid('d-'), name: MA.isObj(d.name) ? d.name : str(d.name, 80) })).filter(d => MA.isObj(d.name) || d.name);
       MA.db.set(DEPT_KEY, clean); MA.emit('plan', { type: 'depts' }); return true;
     },
+    /** Saved client names, A to Z. Until the list is first saved, the names already used on items. */
+    clients() {
+      const v = MA.db.get(CLIENT_KEY, null), seen = new Map();
+      for (const n of (Array.isArray(v) ? v : raw().map(it => it.client?.label))) { const s = str(n, 200); if (s && !seen.has(MA.fold(s))) seen.set(MA.fold(s), s); }
+      return [...seen.values()].sort((a, b) => a.localeCompare(b, MA.locale()));
+    },
+    /** Replace the saved client names. Needs 'plan.edit'. */
+    saveClients(list) {
+      if (!canEdit() || !Array.isArray(list)) return false;
+      const seen = new Map(); list.forEach(n => { const s = str(n, 200); if (s && !seen.has(MA.fold(s))) seen.set(MA.fold(s), s); });
+      MA.db.set(CLIENT_KEY, [...seen.values()]); MA.emit('plan', { type: 'clients' }); return true;
+    },
+    /** Add one name to the saved clients (no-op when it is there already). */
+    rememberClient(name) { const s = str(name, 200); if (!s || !canEdit()) return false; const cur = P.clients(); return cur.some(n => MA.fold(n) === MA.fold(s)) || P.saveClients([...cur, s]); },
+    stageOf,
     /** CSV of items (UTF-8 with a byte order mark, so Excel shows Arabic and Persian). */
     csv(items) {
       return MA.csv.stringify(items, [
         { label: t('col.title'), key: 'title' }, { label: t('col.kind'), get: it => t('k.' + it.kind) }, { label: t('col.status'), get: it => t('s.' + it.status) }, { label: t('col.priority'), get: it => t('p.' + it.priority) },
         { label: t('col.date'), key: 'date' }, { label: t('csv.time'), key: 'time' }, { label: t('csv.people'), get: it => it.assignees.map(a => MA.team.name(a)).filter(Boolean).join('; ') },
-        { label: t('fl.dept'), get: it => P.deptName(it.dept) }, { label: t('col.tent'), get: it => MA.t(it.tentative ? 'yes' : 'no') }, { label: t('csv.notes'), key: 'notes' },
+        { label: t('col.client'), get: it => it.client?.label || '' }, { label: t('fl.dept'), get: it => P.deptName(it.dept) }, { label: t('csv.links'), get: it => it.links.join(' ') }, { label: t('col.tent'), get: it => MA.t(it.tentative ? 'yes' : 'no') }, { label: t('csv.notes'), key: 'notes' },
       ]);
     },
   };
@@ -306,7 +338,7 @@
     const root = h('div.m-plan');
     view.append(root);
     const actions = [ui.iconBtn('download', { tip: t('csv'), onclick: () => exportCsv() })];
-    if (canEdit()) actions.push(ui.iconBtn('settings', { tip: t('depts'), onclick: () => deptsModal() }), ui.btn(t('add'), { icon: 'plus', kind: 'primary', onclick: () => openForm(null, { date: '' }) }));
+    if (canEdit()) actions.push(ui.iconBtn('settings', { tip: t('listsTip'), menu: true, onclick: e => ui.menu(e.currentTarget, [{ label: t('depts'), icon: 'columns', run: () => deptsModal() }, { label: t('clients'), icon: 'user', run: () => clientsModal() }], { label: t('listsTip') }) }), ui.btn(t('add'), { icon: 'plus', kind: 'primary', onclick: () => openForm(null, { date: '' }) }));
     root.append(ui.pageHead({ title: esc(t('title')), actions }));
     if (!canEdit()) root.append(h('p.pl-note', { html: MA.icon('info', 'sm') }, h('span', t('limited'))));
 
@@ -397,21 +429,27 @@
     const p = period();
     S.label.textContent = ST.view === 'week' ? `${fmt(p.from, { day: 'numeric', month: 'short' })} – ${fmt(p.to, { day: 'numeric', month: 'short', year: 'numeric' })}` : monthYear(p.ms);
     const dated = all.filter(it => it.date && it.date >= p.from && it.date <= p.to), undated = all.filter(it => !it.date);
-    body.append(calendar(p, dated));
+    body.append(legend(), calendar(p, dated));
     body.append(tray(undated));
     if (!any) body.append(h('div.pl-empty-note', h('b', t('empty')), ' ', h('span', t('emptyText'))));
   }
   const emptyState = any => ui.empty({ title: esc(t(any ? 'noMatch' : 'empty')), text: esc(t(any ? 'noMatchText' : 'emptyText')), icon: 'calendar', compact: true,
     actions: !any && canEdit() ? [ui.btn(t('add'), { icon: 'plus', onclick: () => openForm(null, { date: '' }) })] : [] });
 
+  /** What the colours and small icons mean. */
+  function legend() {
+    const st = (s, icon, label) => h('span.pl-lgi', h('span.pl-sti', { dataset: { st: s }, html: MA.icon(icon, 'sm') }), h('span', label));
+    return h('div.pl-legend', { role: 'note', 'aria-label': t('lg.label') }, ...PRIORITIES.map(pr => h('span.pl-lgi', h('span.pl-dot', { dataset: { pri: pr } }), h('span', t('p.' + pr)))),
+      h('span.pl-lgsep'), st('working', 'pl-working', t('lg.working')), st('hold', 'pause', t('s.hold')), st('done', 'check', t('s.done')));
+  }
   /** An item on the calendar: kind icon + title (+ time, Overdue, Tentative in the week view). Click → its menu. Drag → another day. */
   function chip(it, long = false) {
-    const over = isOverdue(it), done = DONE.has(it.status);
+    const over = isOverdue(it), done = DONE.has(it.status), stg = stageOf(it);
     const parts = [it.title, t('k.' + it.kind), t('s.' + it.status)];
     if (it.time) parts.push(fmtTime(it.time)); if (it.priority !== 'normal') parts.push(t('fl.priority') + ': ' + t('p.' + it.priority)); if (it.tentative) parts.push(t('tentative')); if (over) parts.push(t('overdue'));
-    const cl = it.checklist.length, cd = it.checklist.filter(c => c.done).length; if (cl) parts.push(t('checkN', { done: MA.num(cd), n: MA.num(cl) }));
+    const cl = it.checklist.length, cd = it.checklist.filter(c => c.done).length; if (cl) parts.push(t('checkN', { done: MA.num(cd), n: MA.num(cl) })); if (it.client?.label) parts.push(it.client.label); if (it.links.length) parts.push(t('fl.links') + ': ' + MA.num(it.links.length));
     const b = h('button.pl-chip', { type: 'button', class: [it.tentative && 'tent', over && 'over', done && 'done', 'pri-' + it.priority].filter(Boolean).join(' ') || null,
-      dataset: { id: it.id, kind: it.kind, fk: 'chip:' + it.id }, 'aria-label': parts.join(', '), title: parts.join(' · '), 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      dataset: { id: it.id, kind: it.kind, pri: it.priority, fk: 'chip:' + it.id }, 'aria-label': parts.join(', '), title: parts.join(' · '), 'aria-haspopup': 'menu', 'aria-expanded': 'false',
       onclick: e => itemMenu(e.currentTarget, it) });
     b.append(h('span.pl-ki', { html: MA.icon(KIND_ICON[it.kind], 'sm') }));
     if (long && it.time) b.append(h('span.pl-time', fmtTime(it.time)));
@@ -421,6 +459,8 @@
     if (long && it.assignees.length) { const ms = it.assignees.map(id => MA.team.get(id)).filter(Boolean).slice(0, 3); if (ms.length) b.append(h('span.avatars.pl-av', ms.map(m => ui.avatar(m, 'xs')))); }
     if (over) b.append(h('span.pl-over', { html: MA.icon('warn', 'sm') }, long ? h('span', t('overdue')) : null));
     if (long && it.tentative) b.append(h('span.pl-tw', t('tentative')));
+    if (long && it.links.length) b.append(h('span.pl-lk', { html: MA.icon('link', 'sm') }));
+    if (stg === 'working' || stg === 'hold') b.append(h('span.pl-sti', { dataset: { st: stg }, html: MA.icon(stg === 'hold' ? 'pause' : 'pl-working', 'sm') }, long ? h('span', t('s.' + it.status)) : null));
     if (done) b.append(h('span.pl-dn', { html: MA.icon('check', 'sm') }));
     return b;
   }
@@ -500,7 +540,7 @@
   }
 
   /* ---- list ---- */
-  const SORTS = { title: it => MA.fold(it.title), kind: it => KINDS.indexOf(it.kind), date: it => it.date ? it.date + (it.time || '99') : '9999', status: it => STATUS[it.kind].indexOf(it.status) + (DONE.has(it.status) ? 100 : 0), tent: it => it.tentative ? 0 : 1, priority: it => PRI_RANK[it.priority] ?? 2, people: it => it.assignees.map(memberName).join() };
+  const SORTS = { title: it => MA.fold(it.title), kind: it => KINDS.indexOf(it.kind), date: it => it.date ? it.date + (it.time || '99') : '9999', status: it => STATUS[it.kind].indexOf(it.status) + (DONE.has(it.status) ? 100 : 0), tent: it => it.tentative ? 0 : 1, priority: it => PRI_RANK[it.priority] ?? 2, people: it => it.assignees.map(memberName).join(), client: it => it.client?.label ? MA.fold(it.client.label) : '\uffff' };
   function sortList(items) {
     const k = ST.sort.k, f = SORTS[k] || SORTS.date, d = ST.sort.d;
     return [...items].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * d || byDate(a, b); });
@@ -509,14 +549,15 @@
     const th = (k, label) => { const on = ST.sort.k === k; return h('th', { 'aria-sort': on ? (ST.sort.d > 0 ? 'ascending' : 'descending') : null, scope: 'col' },
       h('button', { type: 'button', dataset: { fk: 'sort:' + k }, 'aria-label': t('sort', { name: label }), onclick: () => { ST.sort = { k, d: on ? -ST.sort.d : 1 }; draw(); },
         html: `<span>${esc(label)}</span>` + (on ? MA.icon(ST.sort.d > 0 ? 'chevUp' : 'chevDown', 'sm') : '') })); };
-    const table = h('table.table.pl-table', h('thead', h('tr', th('title', t('col.title')), th('kind', t('col.kind')), th('priority', t('col.priority')), th('date', t('col.date')), th('people', t('col.people')), th('status', t('col.status')), th('tent', t('col.tent')), h('th.shrink', h('span.sr-only', t('col.actions'))))));
+    const table = h('table.table.pl-table', h('thead', h('tr', th('title', t('col.title')), th('client', t('col.client')), th('kind', t('col.kind')), th('priority', t('col.priority')), th('date', t('col.date')), th('people', t('col.people')), th('status', t('col.status')), th('tent', t('col.tent')), h('th.shrink', h('span.sr-only', t('col.actions'))))));
     const tb = h('tbody');
     for (const it of items) {
       const over = isOverdue(it), people = it.assignees.map(id => MA.team.get(id)).filter(Boolean);
       tb.append(h('tr', { dataset: { id: it.id, kind: it.kind }, class: it.tentative ? 'tent' : null },
         h('td.pl-tt', { dataset: { label: t('col.title') } }, h('button.pl-rowtitle', { type: 'button', dataset: { fk: 'row:' + it.id }, onclick: () => openForm(it) }, MA.siteText(it.title, 'auto')), it.sample ? ui.sample() : null),
+        h('td', { dataset: { label: t('col.client') } }, it.client?.label ? h('span', { dir: 'auto' }, it.client.label) : h('span.faint', '—')),
         h('td', { dataset: { label: t('col.kind') } }, h('span.pl-kind', { dataset: { kind: it.kind }, html: MA.icon(KIND_ICON[it.kind], 'sm') }, h('span', t('k.' + it.kind)))),
-        h('td', { dataset: { label: t('col.priority') } }, h('span.pl-prib', { dataset: { pri: it.priority }, html: PRI_ICON[it.priority] ? MA.icon(PRI_ICON[it.priority], 'sm') : '' }, h('span', t('p.' + it.priority)))),
+        h('td', { dataset: { label: t('col.priority') } }, h('span.pl-prib', { dataset: { pri: it.priority } }, h('span.pl-dot', { dataset: { pri: it.priority } }), h('span', t('p.' + it.priority)))),
         h('td.num', { dataset: { label: t('col.date') } }, it.date ? h('span', shortDate(it.date) + (it.time ? ' · ' + fmtTime(it.time) : '') + (it.kind === 'campaign' && it.end ? ' – ' + shortDate(it.end) : '')) : h('span.faint', t('nodate')),
           over ? h('span.pl-over', { html: MA.icon('warn', 'sm') }, h('span', t('overdue'))) : null),
         h('td', { dataset: { label: t('col.people') } }, people.length ? h('span.avatars', people.map(m => ui.avatar(m, 'sm'))) : h('span.faint', '—'), people.length ? h('span.sr-only', people.map(m => MA.team.display(m)).join(', ')) : null),
@@ -534,6 +575,7 @@
     if (Date.now() - dragEndAt < 400) return;
     it = P.get(it.id) || it;
     const edit = canEdit(), items = [{ label: edit ? MA.t('edit') : t('open'), icon: edit ? 'edit' : 'eye', run: () => openForm(it) }];
+    if (canPatch(it) && !DONE.has(it.status)) items.push({ label: t('markDone'), icon: 'check', run: () => setStatus(it, finalStatus(it)) });
     if (canPatch(it)) { items.push('-', { heading: t('fl.status') }); STATUS[it.kind].forEach(s => items.push({ label: t('s.' + s), checked: it.status === s, run: () => setStatus(it, s) })); }
     if (edit) { items.push('-', { heading: t('fl.priority') }); PRIORITIES.forEach(pr => items.push({ label: t('p.' + pr), checked: it.priority === pr, run: () => setPriority(it, pr) })); }
     if (edit) items.push('-', { label: t('moveTo'), icon: 'calendar', run: () => moveDialog(it) },
@@ -566,17 +608,17 @@
   }
 
   /* ---- add / edit panel ---- */
-  let projCache = null;
-  async function projects() {
-    const api = window.PortalAPI?.admin; if (!api?.listProjects) return null;
-    if (projCache) return projCache;
+  let pcCache = null;
+  /** Clients from the Clients page (PortalAPI), as [{ id, label }]; [] when there are none or it is slow. */
+  async function portalClients() {
+    const api = window.PortalAPI?.admin; if (!api?.listClients) return [];
+    if (pcCache) return pcCache;
     try {
-      const [ps, cs] = await Promise.race([Promise.all([api.listProjects(), api.listClients ? api.listClients() : []]), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))]);
-      const cname = id => { const c = (cs || []).find(x => x.id === id); return c ? (c.company || c.name || '') : ''; };
-      projCache = (ps || []).map(p => ({ projectId: p.id, clientId: p.clientId || '', label: [p.title, cname(p.clientId)].filter(Boolean).join(' · ') }));
-      setTimeout(() => { projCache = null; }, 30000);
-      return projCache;
-    } catch (e) { return null; }
+      const cs = await Promise.race([api.listClients(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))]);
+      pcCache = (cs || []).map(c => ({ id: String(c.id || ''), label: str(c.company || c.name || '', 200) })).filter(c => c.id && c.label);
+      setTimeout(() => { pcCache = null; }, 30000);
+      return pcCache;
+    } catch (e) { return []; }
   }
   function openForm(it, preset = {}) {
     it = it ? (P.get(it.id) || it) : null;
@@ -610,24 +652,38 @@
     const chosen = new Set(it?.assignees || []);
     for (const m of MA.team.all()) people.append(h('label.pl-person', h('input.check', { type: 'checkbox', value: m.id, checked: chosen.has(m.id), disabled: dis }), ui.avatar(m, 'sm'), h('span', MA.team.display(m))));
     const dept = ui.select([{ value: '', label: t('none') }, ...P.depts().map(d => ({ value: d.id, label: MA.L(d.name) }))], it?.dept || (it ? '' : P.depts()[0]?.id || ''), () => {}); dept.disabled = dis;
-    const clientBox = h('div.pl-client');
-    let clientVal = () => normClient(it?.client || null);
-    const clientText = h('input.input', { value: it?.client?.label || '', maxlength: 200, disabled: dis });
-    clientBox.append(clientText); clientVal = () => normClient(clientText.value);
-    if (full) projects().then(list => {
-      if (!list?.length || !clientBox.isConnected) return;
-      const cur = it?.client;
-      const opts = [{ value: '', label: t('none') }, ...list.map(p => ({ value: p.projectId, label: p.label }))];
-      if (cur?.label && !list.some(p => p.projectId === cur.projectId)) opts.push({ value: '__text', label: cur.label });
-      const sel = ui.select(opts, cur?.projectId || (cur?.label ? '__text' : ''), () => {});
-      sel.id = clientText.id; clientText.replaceWith(sel);
-      clientVal = () => { if (!sel.value) return null; if (sel.value === '__text') return cur; const p = list.find(x => x.projectId === sel.value); return p ? { ...p } : null; };
-    });
+    // client: pick one from the saved list (and the Clients page), or "New client…" and type it: it is saved for next time
+    const curClient = it?.client || null;
+    const clientSel = h('select.select', { disabled: dis, 'aria-label': t('fl.client') });
+    const clientNew = h('input.input', { maxlength: 200, dir: 'auto', placeholder: t('fl.clientName'), 'aria-label': t('fl.clientName'), hidden: true });
+    let clientOpts = [];
+    const fillClients = (portal = []) => {
+      const keep = clientSel.value, seen = new Map();
+      const add = (value, label, client) => { const k = MA.fold(label); if (label && !seen.has(k)) seen.set(k, { value, label, client }); };
+      portal.forEach(c => add('c:' + c.id, c.label, { label: c.label, clientId: c.id }));
+      P.clients().forEach(n => add('n:' + n, n, { label: n }));
+      if (curClient?.label) add('cur', curClient.label, curClient);
+      clientOpts = [...seen.values()].sort((a, b) => a.label.localeCompare(b.label, MA.locale()));
+      const match = curClient?.label ? seen.get(MA.fold(curClient.label)) : null;
+      clientSel.innerHTML = '';
+      clientSel.append(h('option', { value: '' }, t('fl.noClient')), ...(dis ? [] : [h('option', { value: '__new' }, '+ ' + t('fl.newClient'))]), ...clientOpts.map(o => h('option', { value: o.value }, o.label)));
+      clientSel.value = keep && [...clientSel.options].some(o => o.value === keep) ? keep : (match ? match.value : '');
+    };
+    clientSel.addEventListener('change', () => { clientNew.hidden = clientSel.value !== '__new'; if (!clientNew.hidden) clientNew.focus(); });
+    fillClients();
+    if (full) portalClients().then(list => { if (list.length && clientSel.isConnected) fillClients(list); });
+    const clientVal = () => {
+      const v = clientSel.value; if (!v) return null;
+      if (v === '__new') return normClient(clientNew.value);
+      const o = clientOpts.find(x => x.value === v); if (!o) return null;
+      return curClient && MA.fold(o.label) === MA.fold(curClient.label) ? curClient : { ...o.client };
+    };
+    const clientBox = h('div.pl-client', clientSel, clientNew);
     const tent = ui.switch(it ? it.tentative : false, () => {}, esc(t('tentative')), { disabled: dis });
     const notes = h('textarea.textarea.pl-details', { rows: 5, disabled: !patch, maxlength: 10000, placeholder: patch ? t('fl.detailsPh') : '' }); notes.value = it?.notes || '';
     // priority: four buttons; who can't edit sees it but can't change it
     let pri = it?.priority || 'normal';
-    const priSeg = ui.seg(PRIORITIES.map(pr => ({ value: pr, label: t('p.' + pr), icon: PRI_ICON[pr] })), pri, v => { pri = v; }, { label: t('fl.priority'), disabled: dis });
+    const priSeg = ui.seg(PRIORITIES.map(pr => ({ value: pr, label: t('p.' + pr) })), pri, v => { pri = v; }, { label: t('fl.priority'), disabled: dis });
     priSeg.classList.add('pl-pris');
     // checklist: steps with a tick box. Assignees may tick; only editors add, rename or remove steps.
     const checkBox = h('div.pl-checklist');
@@ -643,25 +699,30 @@
     const addStep = dis ? null : ui.btn(t('fl.addStep'), { icon: 'plus', size: 'sm', kind: 'ghost', onclick: () => { const r = stepRow(); checkBox.append(r); r.querySelector('.input').focus(); } });
     const readChecklist = () => [...checkBox.querySelectorAll('.pl-step')].map(r => ({ id: r.dataset.cid, text: r.querySelector('.input').value.trim(), done: r.querySelector('.check').checked })).filter(c => c.text);
     const linksBox = h('div.pl-links');
-    const linkRow = v => { const inp = h('input.input', { type: 'url', value: v || '', placeholder: 'https://', disabled: dis, 'aria-label': t('fl.link') });
-      const row = h('div.pl-linkrow', inp, dis ? null : ui.iconBtn('close', { tip: t('fl.removeLink'), size: 'sm', onclick: () => { row.remove(); } })); return row; };
-    (it?.links || []).forEach(u => linksBox.append(dis ? h('a.pl-linkout.ltr', { href: u, target: '_blank', rel: 'noopener noreferrer' }, u) : linkRow(u)));
-    const addLink = dis ? null : ui.btn(t('fl.addLink'), { icon: 'link', size: 'sm', kind: 'ghost', onclick: () => { const r = linkRow(''); linksBox.append(r); r.querySelector('input').focus(); } });
+    const canLink = patch; // editors, and the people it is assigned to
+    const linkRow = v => { const inp = h('input.input', { type: 'url', value: v || '', placeholder: 'https://', dir: 'ltr', 'aria-label': t('fl.link') });
+      const open = ui.iconBtn('external', { tip: t('fl.openLink'), size: 'sm', onclick: () => { const u = inp.value.trim(); if (okUrl(u)) window.open(u, '_blank', 'noopener,noreferrer'); else inp.focus(); } });
+      const row = h('div.pl-linkrow', inp, open, ui.iconBtn('close', { tip: t('fl.removeLink'), size: 'sm', onclick: () => { row.remove(); } })); return row; };
+    (it?.links || []).forEach(u => linksBox.append(canLink ? linkRow(u) : h('a.pl-linkout.ltr', { href: u, target: '_blank', rel: 'noopener noreferrer' }, u)));
+    const addLink = !canLink ? null : ui.btn(t('fl.addLink'), { icon: 'link', size: 'sm', kind: 'ghost', onclick: () => { const r = linkRow(''); linksBox.append(r); r.querySelector('input').focus(); } });
 
     const fld = (label, ctl, opts = {}) => { const f = ui.field(esc(label), ctl, opts); if (opts.kinds) f.dataset.kinds = opts.kinds.join(' '); return f; };
     const titleF = fld(t('fl.title'), title); titleF.append(errEl('title')); title.setAttribute('aria-describedby', errs.title.id);
     const dateF = fld(t('fl.date'), date); dateF.append(calHint);
     const endF = fld(t('fl.end'), end, { kinds: ['campaign'] }); endF.append(errEl('end'));
     const timeF = fld(t('fl.time'), h('div.input-group', time, h('span.addon', t('fl.doha'))));
-    const linksF = h('div.field', h('span.field-label', t('fl.links')), linksBox, addLink, errEl('links'));
+    const linksF = h('div.field', h('span.field-label', t('fl.links')), canLink ? h('p.hint', t('fl.linksHint')) : null, linksBox, addLink, errEl('links'));
+    const statusF = fld(t('fl.status'), status);
+    if (it?.statusAt) { const who = MA.team.name(it.statusBy); statusF.append(h('p.hint', who ? t('st.by', { name: who, when: MA.ago(it.statusAt) }) : t('st.when', { when: MA.ago(it.statusAt) }))); }
+    const clientF = full || curClient ? fld(t('fl.client'), clientBox) : null;
     const peopleF = h('div.field', h('span.field-label', { id: MA.uid('plp') }, t('fl.people')), people); people.setAttribute('aria-labelledby', peopleF.firstChild.id);
     const moreId = MA.uid('plmore'), openMore = !!it;
     const priF = h('div.field', h('span.field-label', { id: MA.uid('plpr') }, t('fl.priority')), priSeg); priSeg.setAttribute('aria-labelledby', priF.firstChild.id);
     const detailsF = fld(t('fl.details'), notes);
     const checkF = (it?.checklist?.length || !dis) ? h('div.field', h('span.field-label', t('fl.check')), checkBox, addStep) : null;
     const moreSec = h('div.pl-moresec', { id: moreId, hidden: !openMore },
-      fld(t('fl.status'), status), endF, fld(t('fl.location'), location, { kinds: ['shoot'] }), fld(t('fl.channel'), channel, { kinds: ['post'] }),
-      h('div.pl-2', fld(t('fl.dept'), dept), fld(t('fl.client'), clientBox)), h('div.field.pl-tentf', tent, h('p.hint', t('fl.tentHint'))), linksF);
+      endF, fld(t('fl.location'), location, { kinds: ['shoot'] }), fld(t('fl.channel'), channel, { kinds: ['post'] }),
+      fld(t('fl.dept'), dept), h('div.field.pl-tentf', tent, h('p.hint', t('fl.tentHint'))));
     const moreBtn = h('button.pl-morebtn', { type: 'button', 'aria-expanded': String(openMore), 'aria-controls': moreId, html: `${MA.icon('chevDown', 'sm chev')}<span>${esc(t('fl.more'))}</span>`,
       onclick: () => { const o = moreSec.hidden; moreSec.hidden = !o; moreBtn.setAttribute('aria-expanded', String(o)); } });
     function setKind(k) {
@@ -674,21 +735,24 @@
     const submit = L => {
       Object.values(errs).forEach(e => { e.hidden = true; e.textContent = ''; }); title.removeAttribute('aria-invalid');
       const fail = (k, msg, focusEl) => { errs[k].textContent = msg; errs[k].hidden = false; if (k === 'title') title.setAttribute('aria-invalid', 'true'); if (moreSec.contains(errs[k]) && moreSec.hidden) moreBtn.click(); focusEl?.focus(); return false; };
+      const readLinks = () => { const ins = [...linksBox.querySelectorAll('input')], urls = ins.map(i => i.value.trim()).filter(Boolean), bad = urls.find(u => !okUrl(u));
+        if (bad) { fail('links', t('err.link'), ins.find(i => i.value.trim() === bad)); return null; } return urls; };
       if (!full) {
         if (!it || !patch) return L.close();
-        const res = P.save({ id: it.id, title: it.title, status: status.value, notes: notes.value, checklist: readChecklist() });
+        const links = readLinks(); if (!links) return false;
+        const res = P.save({ id: it.id, title: it.title, status: status.value, notes: notes.value, checklist: readChecklist(), links });
         if (!res) { MA.toast(esc(t('err.denied')), { tone: 'bad' }); return; }
         L.close(); MA.toast(esc(t('saved'))); return;
       }
       const ttl = title.value.trim(); if (!ttl) return fail('title', t('err.title'), title);
       if (F.kind === 'campaign' && end.value && date.value && end.value < date.value) return fail('end', t('err.end'), end);
-      const urls = [...linksBox.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean), bad = urls.find(u => !okUrl(u));
-      if (bad) return fail('links', t('err.link'), [...linksBox.querySelectorAll('input')].find(i => i.value.trim() === bad));
+      const urls = readLinks(); if (!urls) return false;
       const data = { title: ttl, kind: F.kind, date: date.value, status: status.value, time: time.value, end: F.kind === 'campaign' ? end.value : (it?.end || ''),
         location: location.value, channel: channel.value, assignees: [...people.querySelectorAll('input:checked')].map(i => i.value).concat((it?.assignees || []).filter(a => !MA.team.get(a))),
         dept: dept.value, client: clientVal(), tentative: tent.input.checked, notes: notes.value, links: urls, priority: pri, checklist: readChecklist() };
       const res = P.save(it ? { ...data, id: it.id } : data);
       if (!res) { MA.toast(esc(t('err.denied')), { tone: 'bad' }); return; }
+      if (res.client?.label && !res.client.clientId && !res.client.projectId) P.rememberClient(res.client.label);
       if (!it) MA.activity?.log?.({ action: 'plan.add', target: res.title, module: ID, href: '#/plan?item=' + res.id });
       L.close(); MA.toast(esc(t(it ? 'saved' : 'added')));
       if (res.date && ST.view !== 'list') { const p = period(); if (res.date < p.from || res.date > p.to) { ST.anchor = res.date; draw(); } }
@@ -700,7 +764,7 @@
         body.classList.add('pl-form');
         if (!full) body.append(h('p.pl-note', { html: MA.icon(patch ? 'info' : 'eye', 'sm') }, h('span', patch ? t('limited') : t('viewOnly'))));
         if (it && isOverdue(it)) body.append(h('p.pl-over.pl-overline', { html: MA.icon('warn', 'sm') }, h('span', t('overdue'))));
-        body.append(...[kinds, titleF, h('div.pl-2', dateF, timeF), priF, peopleF, detailsF, checkF, moreBtn, moreSec].filter(Boolean));
+        body.append(...[kinds, titleF, h('div.pl-2', dateF, timeF), priF, peopleF, statusF, clientF, detailsF, checkF, (it?.links?.length || canLink) ? linksF : null, moreBtn, moreSec].filter(Boolean));
       },
       foot: (foot, Lr) => {
         if (it && edit) foot.append(ui.btn(MA.t('delete'), { icon: 'trash', kind: 'ghost danger', onclick: () => { Lr.close(); del(it); } }));
@@ -731,6 +795,23 @@
         const clean = rows.map(r => ({ id: r.id, name: r.orig && r.name.trim() === MA.L(r.orig) ? r.orig : r.name.trim() })).filter(r => MA.isObj(r.name) || r.name);
         P.saveDepts(clean); MA.toast(esc(t('deptSaved')));
       } }] });
+  }
+
+  /* ---- saved clients ---- */
+  function clientsModal() {
+    if (!canEdit()) return;
+    const rows = P.clients().map(name => ({ name })), list = h('div.pl-depts');
+    const drawRows = () => {
+      list.innerHTML = '';
+      rows.forEach((r, i) => {
+        const inp = h('input.input', { value: r.name, maxlength: 200, dir: 'auto', 'aria-label': t('fl.clientName'), oninput: e => { r.name = e.target.value; } });
+        list.append(h('div.pl-deptrow', inp, ui.iconBtn('trash', { tip: t('clientRemove', { name: r.name || '…' }), size: 'sm', onclick: () => { rows.splice(i, 1); drawRows(); list.querySelector('input')?.focus(); } })));
+      });
+    };
+    drawRows();
+    const addBtn = ui.btn(t('clientAdd'), { icon: 'plus', size: 'sm', kind: 'ghost', onclick: () => { rows.push({ name: '' }); drawRows(); [...list.querySelectorAll('input')].pop()?.focus(); } });
+    ui.modal({ title: esc(t('clients')), body: h('div.pl-deptbox', h('p.hint', t('clientsHint')), list, addBtn),
+      actions: [{ label: MA.t('cancel'), kind: 'ghost' }, { label: MA.t('save'), kind: 'primary', run: () => { P.saveClients(rows.map(r => r.name)); MA.toast(esc(t('clientsSaved'))); } }] });
   }
 
   /* ---- CSV of what is on screen ---- */

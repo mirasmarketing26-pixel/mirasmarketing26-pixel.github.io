@@ -195,3 +195,45 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
 .pl-step .input{flex:1 1 auto;min-width:0}
 .pl-step.done .input{text-decoration:line-through;color:var(--ink2)}
 .pl-form > .field > .btn.ghost{align-self:flex-start}
+
+/* ---- colour = priority; small icons = where the work is ----
+   Chips are filled with their priority colour (text stays --ink). The kind is the icon only, in a quiet tone, so colour means one thing.
+   Done items turn grey with a green edge and a check. Working on it = half-filled circle, On hold = pause. */
+html{--pr-urgent:#D11F35;--pr-urgent-bg:#FDE5E8;--pr-high:#D46B00;--pr-high-bg:#FFEDD9;--pr-normal:#2B3BF0;--pr-normal-bg:#E8EAFE;--pr-low:#878CA0;--pr-low-bg:#EFF0F4}
+html[data-theme=dark]{--pr-urgent:#FF6E7E;--pr-urgent-bg:#4B2028;--pr-high:#FFA85C;--pr-high-bg:#4A321C;--pr-normal:#8098FD;--pr-normal-bg:#2B3058;--pr-low:#A4A9BD;--pr-low-bg:#33353F}
+:is(.m-plan,.pl-drawer,.pop) [data-kind]{--plk:var(--ink2);--plkb:var(--panel2)}
+:is(.m-plan,.pl-drawer,.pop) [data-pri=urgent]{--plp:var(--pr-urgent);--plpb:var(--pr-urgent-bg)}
+:is(.m-plan,.pl-drawer,.pop) [data-pri=high]{--plp:var(--pr-high);--plpb:var(--pr-high-bg)}
+:is(.m-plan,.pl-drawer,.pop) [data-pri=normal]{--plp:var(--pr-normal);--plpb:var(--pr-normal-bg)}
+:is(.m-plan,.pl-drawer,.pop) [data-pri=low]{--plp:var(--pr-low);--plpb:var(--pr-low-bg)}
+.pl-chip[data-pri]{background:var(--plpb);border-inline-start-color:var(--plp)}
+.pl-chip.tent[data-pri]{border-inline-start:3px dashed var(--plp)}
+.pl-chip.done[data-pri]{background:var(--panel2);border-inline-start-color:var(--good)}
+.pl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--plp);flex:none}
+.pl-prib[data-pri]{color:var(--ink)}
+.pl-sti{display:inline-flex;align-items:center;gap:3px;flex:none;font-size:var(--fs-min);font-weight:600}
+.pl-sti .i{width:14px;height:14px}
+.pl-sti span{color:var(--ink)}
+.pl-sti[data-st=working]{color:var(--accent-text)}
+.pl-sti[data-st=hold]{color:var(--warn)}
+.pl-sti[data-st=done]{color:var(--good)}
+.pl-lk{display:inline-flex;color:var(--ink2);flex:none}
+.pl-lk .i{width:13px;height:13px}
+.pl-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;font-size:var(--fs-min);color:var(--ink2);font-weight:600}
+.pl-lgi{display:inline-flex;align-items:center;gap:6px}
+.pl-lgi .pl-sti span{color:inherit}
+.pl-lgsep{width:1px;height:14px;background:var(--line3)}
+/* priority buttons in the panel: a colour dot each; the chosen one takes its colour */
+.pl-pris button::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--plp);flex:none}
+.pl-pris button[data-value=urgent]{--plp:var(--pr-urgent);--plpb:var(--pr-urgent-bg)}
+.pl-pris button[data-value=high]{--plp:var(--pr-high);--plpb:var(--pr-high-bg)}
+.pl-pris button[data-value=normal]{--plp:var(--pr-normal);--plpb:var(--pr-normal-bg)}
+.pl-pris button[data-value=low]{--plp:var(--pr-low);--plpb:var(--pr-low-bg)}
+.seg.pl-pris button[aria-pressed=true]{background:var(--plpb);color:var(--ink);font-weight:650;box-shadow:inset 0 0 0 1.5px var(--plp)}
+.pl-client{display:flex;flex-direction:column;gap:6px}
+.pl-linkrow .input{flex:1 1 auto;min-width:0}
+.pl-links:empty{display:none}
+.pl-form .field > .hint{margin:0}
+@media (max-width:760px){
+  .pl-cal.month .pl-chip .pl-sti,.pl-cal.month .pl-chip .pl-lk{display:none}
+}
