@@ -22,7 +22,7 @@
   /* saved appearance before the first paint */
   try { const p = JSON.parse(localStorage.getItem('miras.hub.prefs') || '{}'), d = document.documentElement;
     const dark = p.theme === 'dark' || ((p.theme || 'system') === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-    d.dataset.theme = dark ? 'dark' : 'light'; d.dataset.sidebar = p.sidebar || 'expanded'; if (p.lang === 'ar') { d.lang = 'ar'; d.dir = 'rtl'; }
+    d.dataset.theme = dark ? 'dark' : 'light'; d.dataset.sidebar = p.sidebar || 'expanded'; if (p.lang === 'ar' || p.lang === 'fa') { d.lang = p.lang; d.dir = 'rtl'; }
   } catch (e) {}
   /* the Clients pages use the same online database as the clients' own page, reached through /hub/api/ with the person's sign-in */
   if (/^((www\.)?mirasmarketing\.com|miras-website-delta\.vercel\.app)$/.test(location.hostname)) window.PORTAL_API_BASE = location.origin + '/hub';

@@ -8,7 +8,6 @@ html[data-theme=dark]{--pl-post:#8098FD;--pl-post-bg:#2B3058;--pl-shoot:#FF8A5E;
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=task]{--plk:var(--pl-task);--plkb:var(--pl-task-bg)}
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=campaign]{--plk:var(--pl-campaign);--plkb:var(--pl-campaign-bg)}
 
-.m-plan{max-width:1280px;min-width:0}
 .pl-note{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:var(--r2);background:var(--info-bg);color:var(--ink);margin-bottom:var(--gap);font-size:.93rem}
 .pl-note .i{flex:none}
 

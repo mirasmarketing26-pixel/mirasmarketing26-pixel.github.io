@@ -1,22 +1,29 @@
-/* MIRAS Hub: Bookings (#/bookings). Real estate agents book a photographer on /book; every booking lands here as pending.
+/* MIRAS Hub: Bookings (#/bookings). Real estate agents book on a private link, /book/<random name>, one for each photographer; every booking lands here as pending.
    An owner approves or declines. Everybody else with Bookings only sees them, and a linked photographer sees only their own (the server decides both). */
 (() => {
   'use strict';
   const MA = window.MA, h = MA.h, esc = MA.esc, ui = MA.ui;
   MA.i18n.add({
     en: {
-      'bk.wait': 'Waiting for approval', 'bk.next': 'Coming up', 'bk.old': 'Past and closed', 'bk.none': 'No bookings yet', 'bk.noneT': 'Send agents a photographer’s booking link.', 'bk.noneWait': 'Nothing is waiting.', 'bk.noneNext': 'No approved bookings ahead.', 'bk.all': 'All', 'bk.who': 'Photographer',
+      'bk.wait': 'Waiting for approval', 'bk.next': 'Coming up', 'bk.old': 'Past and closed', 'bk.none': 'No bookings yet', 'bk.noneT': 'Send one of your booking links.', 'bk.noneWait': 'Nothing is waiting.', 'bk.noneNext': 'No approved bookings ahead.', 'bk.all': 'All', 'bk.who': 'Photographer',
       'bk.pending': 'Pending', 'bk.approved': 'Approved', 'bk.declined': 'Declined', 'bk.cancelled': 'Cancelled', 'bk.approve': 'Approve', 'bk.decline': 'Decline', 'bk.cancel': 'Cancel booking', 'bk.home': { one: '1 booking waiting for approval', other: '{n} bookings waiting for approval' },
       'bk.declineQ': 'Decline this booking?', 'bk.cancelQ': 'Cancel this booking?', 'bk.freeT': 'The time becomes free again. The agent sees your reason.', 'bk.reason': 'Reason', 'bk.optional': 'optional', 'bk.didApprove': 'Booking approved.', 'bk.didDecline': 'Booking declined.', 'bk.didCancel': 'Booking cancelled.', 'bk.ownerOnly': 'Only an owner can approve or decline.',
       'bk.company': 'Real estate', 'bk.agent': 'Name', 'bk.owner': 'Owner number', 'bk.client': 'Client number to call', 'bk.location': 'Location', 'bk.map': 'Open map', 'bk.details': 'Property details', 'bk.form': 'Listing form', 'bk.photos': 'Photos and videos', 'bk.comments': 'Comments', 'bk.ref': 'Booking {ref}', 'bk.sent': 'Sent {ago}', 'bk.byAgent': 'Cancelled by the agent', 'bk.by': 'By {name}', 'bk.download': 'Download', 'bk.failed': 'The bookings could not load.', 'bk.retry': 'Try again',
-      'bk.copy': 'Copy link', 'bk.copied': 'Booking link copied.', 'bk.edit': 'Edit {name}', 'bk.off': 'Off', 'bk.add': 'Add photographer', 'bk.name': 'Name', 'bk.slug': 'Link name', 'bk.first': 'First start', 'bk.last': 'Last start', 'bk.gap': 'Time between bookings', 'bk.hours': '{n} h', 'bk.daysOff': 'Days off every week', 'bk.datesOff': 'Dates off', 'bk.addDate': 'Add date', 'bk.removeDate': 'Remove {date}', 'bk.member': 'Team member', 'bk.nobody': 'Nobody', 'bk.memberHint': 'They see only their own bookings. Also turn on Bookings for them in Team.', 'bk.active': 'Takes bookings', 'bk.saved': 'Saved.',
+      'bk.copy': 'Copy link', 'bk.copied': 'Booking link copied.', 'bk.edit': 'Edit {name}', 'bk.off': 'Off', 'bk.add': 'Add booking link', 'bk.name': 'Name', 'bk.nameHint': 'Only your team sees this name. Clients never see it.', 'bk.first': 'First start', 'bk.last': 'Last start', 'bk.gap': 'Time between bookings', 'bk.hours': '{n} h', 'bk.daysOff': 'Days off every week', 'bk.datesOff': 'Dates off', 'bk.addDate': 'Add date', 'bk.removeDate': 'Remove {date}', 'bk.member': 'Team member', 'bk.nobody': 'Nobody', 'bk.memberHint': 'They see only their own bookings. Also turn on Bookings for them in Team.', 'bk.active': 'Takes bookings', 'bk.saved': 'Saved.',
     },
     ar: {
-      'bk.wait': 'بانتظار الموافقة', 'bk.next': 'القادمة', 'bk.old': 'السابقة والمغلقة', 'bk.none': 'لا حجوزات بعد', 'bk.noneT': 'أرسل رابط حجز المصوّر إلى الوسطاء.', 'bk.noneWait': 'لا شيء بالانتظار.', 'bk.noneNext': 'لا حجوزات مؤكدة قادمة.', 'bk.all': 'الكل', 'bk.who': 'المصوّر',
+      'bk.wait': 'بانتظار الموافقة', 'bk.next': 'القادمة', 'bk.old': 'السابقة والمغلقة', 'bk.none': 'لا حجوزات بعد', 'bk.noneT': 'أرسل أحد روابط الحجز.', 'bk.noneWait': 'لا شيء بالانتظار.', 'bk.noneNext': 'لا حجوزات مؤكدة قادمة.', 'bk.all': 'الكل', 'bk.who': 'المصوّر',
       'bk.pending': 'بالانتظار', 'bk.approved': 'تمت الموافقة', 'bk.declined': 'مرفوض', 'bk.cancelled': 'ملغى', 'bk.approve': 'موافقة', 'bk.decline': 'رفض', 'bk.cancel': 'إلغاء الحجز', 'bk.home': 'حجوزات بانتظار الموافقة: {n}',
       'bk.declineQ': 'هل تريد رفض هذا الحجز؟', 'bk.cancelQ': 'هل تريد إلغاء هذا الحجز؟', 'bk.freeT': 'سيصبح الوقت متاحاً من جديد، ويرى الوسيط السبب.', 'bk.reason': 'السبب', 'bk.optional': 'اختياري', 'bk.didApprove': 'تمت الموافقة على الحجز.', 'bk.didDecline': 'رُفض الحجز.', 'bk.didCancel': 'أُلغي الحجز.', 'bk.ownerOnly': 'المالك فقط يوافق أو يرفض.',
       'bk.company': 'شركة العقارات', 'bk.agent': 'الاسم', 'bk.owner': 'رقم المالك', 'bk.client': 'رقم العميل للاتصال', 'bk.location': 'الموقع', 'bk.map': 'افتح الخريطة', 'bk.details': 'تفاصيل العقار', 'bk.form': 'نموذج الإدراج', 'bk.photos': 'الصور والفيديو', 'bk.comments': 'التعليقات', 'bk.ref': 'حجز {ref}', 'bk.sent': 'أُرسل {ago}', 'bk.byAgent': 'ألغاه الوسيط', 'bk.by': 'بواسطة {name}', 'bk.download': 'تنزيل', 'bk.failed': 'تعذّر تحميل الحجوزات.', 'bk.retry': 'حاول مرة أخرى',
-      'bk.copy': 'نسخ الرابط', 'bk.copied': 'تم نسخ رابط الحجز.', 'bk.edit': 'تعديل {name}', 'bk.off': 'متوقف', 'bk.add': 'أضف مصوّراً', 'bk.name': 'الاسم', 'bk.slug': 'اسم الرابط', 'bk.first': 'أول وقت بدء', 'bk.last': 'آخر وقت بدء', 'bk.gap': 'المدة بين الحجوزات', 'bk.hours': '{n} ساعة', 'bk.daysOff': 'أيام الإجازة الأسبوعية', 'bk.datesOff': 'تواريخ الإجازة', 'bk.addDate': 'أضف تاريخاً', 'bk.removeDate': 'إزالة {date}', 'bk.member': 'عضو الفريق', 'bk.nobody': 'لا أحد', 'bk.memberHint': 'يرى حجوزاته فقط. فعّل له «الحجوزات» في صفحة الفريق أيضاً.', 'bk.active': 'يستقبل الحجوزات', 'bk.saved': 'تم الحفظ.',
+      'bk.copy': 'نسخ الرابط', 'bk.copied': 'تم نسخ رابط الحجز.', 'bk.edit': 'تعديل {name}', 'bk.off': 'متوقف', 'bk.add': 'أضف رابط حجز', 'bk.name': 'الاسم', 'bk.nameHint': 'يرى فريقك فقط هذا الاسم. لا يظهر للعملاء أبداً.', 'bk.first': 'أول وقت بدء', 'bk.last': 'آخر وقت بدء', 'bk.gap': 'المدة بين الحجوزات', 'bk.hours': '{n} ساعة', 'bk.daysOff': 'أيام الإجازة الأسبوعية', 'bk.datesOff': 'تواريخ الإجازة', 'bk.addDate': 'أضف تاريخاً', 'bk.removeDate': 'إزالة {date}', 'bk.member': 'عضو الفريق', 'bk.nobody': 'لا أحد', 'bk.memberHint': 'يرى حجوزاته فقط. فعّل له «الحجوزات» في صفحة الفريق أيضاً.', 'bk.active': 'يستقبل الحجوزات', 'bk.saved': 'تم الحفظ.',
+    },
+    fa: {
+      'bk.wait': 'منتظر تأیید', 'bk.next': 'پیش رو', 'bk.old': 'گذشته و بسته‌شده', 'bk.none': 'هنوز رزروی نیست', 'bk.noneT': 'یکی از لینک‌های رزرو را بفرستید.', 'bk.noneWait': 'چیزی منتظر تأیید نیست.', 'bk.noneNext': 'رزرو تأییدشده‌ای در پیش نیست.', 'bk.all': 'همه', 'bk.who': 'عکاس',
+      'bk.pending': 'در انتظار', 'bk.approved': 'تأییدشده', 'bk.declined': 'ردشده', 'bk.cancelled': 'لغوشده', 'bk.approve': 'تأیید', 'bk.decline': 'رد کردن', 'bk.cancel': 'لغو رزرو', 'bk.home': '{n} رزرو منتظر تأیید است',
+      'bk.declineQ': 'این رزرو رد شود؟', 'bk.cancelQ': 'این رزرو لغو شود؟', 'bk.freeT': 'این زمان دوباره آزاد می‌شود. مشاور دلیل شما را می‌بیند.', 'bk.reason': 'دلیل', 'bk.optional': 'اختیاری', 'bk.didApprove': 'رزرو تأیید شد.', 'bk.didDecline': 'رزرو رد شد.', 'bk.didCancel': 'رزرو لغو شد.', 'bk.ownerOnly': 'فقط مالک می‌تواند تأیید یا رد کند.',
+      'bk.company': 'شرکت املاک', 'bk.agent': 'نام', 'bk.owner': 'شمارهٔ صاحب ملک', 'bk.client': 'شمارهٔ مشتری برای تماس', 'bk.location': 'محل', 'bk.map': 'باز کردن نقشه', 'bk.details': 'مشخصات ملک', 'bk.form': 'فرم ثبت ملک', 'bk.photos': 'عکس‌ها و ویدیوها', 'bk.comments': 'نظرها', 'bk.ref': 'رزرو {ref}', 'bk.sent': 'فرستاده‌شده: {ago}', 'bk.byAgent': 'مشاور آن را لغو کرد', 'bk.by': 'توسط {name}', 'bk.download': 'دانلود', 'bk.failed': 'رزروها بارگذاری نشدند.', 'bk.retry': 'دوباره تلاش کنید',
+      'bk.copy': 'کپی لینک', 'bk.copied': 'لینک رزرو کپی شد.', 'bk.edit': 'ویرایش {name}', 'bk.off': 'خاموش', 'bk.add': 'افزودن لینک رزرو', 'bk.name': 'نام', 'bk.nameHint': 'این نام را فقط تیم شما می‌بیند. مشتری‌ها هرگز آن را نمی‌بینند.', 'bk.first': 'اولین شروع', 'bk.last': 'آخرین شروع', 'bk.gap': 'فاصلهٔ بین رزروها', 'bk.hours': '{n} ساعت', 'bk.daysOff': 'روزهای تعطیل هر هفته', 'bk.datesOff': 'تاریخ‌های تعطیل', 'bk.addDate': 'افزودن تاریخ', 'bk.removeDate': 'حذف {date}', 'bk.member': 'عضو تیم', 'bk.nobody': 'هیچ‌کس', 'bk.memberHint': 'فقط رزروهای خودش را می‌بیند. در صفحهٔ تیم هم «رزروها» را برایش روشن کنید.', 'bk.active': 'رزرو می‌گیرد', 'bk.saved': 'ذخیره شد.',
     },
   });
   const t = (k, v) => MA.t('bk.' + k, v), TONE = { pending: 'warn', approved: 'good', declined: 'bad', cancelled: '' };
@@ -68,7 +75,7 @@
     h('span.bk-when', h('b', clock(b.time)), h('span', day(b.date))),
     h('span.grow', h('b', { dir: 'auto' }, b.company), h('span.small.muted', { dir: 'auto' }, b.location), h('span.small.muted', { dir: 'auto' }, person(b.photographerId)?.name || '')),
     ui.badge(t(b.status), TONE[b.status]));
-  const personCard = p => h('div.bk-person', { class: p.active ? null : 'is-off' }, h('span.hm-ti', { html: MA.icon('user') }), h('div.grow', h('b', { dir: 'auto' }, p.name), h('span.small.muted', p.active ? `${clock(p.first)} – ${clock(p.last)}` : t('off'))),
+  const personCard = p => h('div.bk-person', { class: p.active ? null : 'is-off' }, h('span.hm-ti', { html: MA.icon('user') }), h('div.grow', h('b', { dir: 'auto' }, p.name), p.active ? h('span.small.muted', { dir: 'ltr', style: 'text-align:start' }, linkOf(p).replace(/^https?:\/\/(www\.)?/, '')) : h('span.small.muted', t('off'))),
     p.active ? ui.btn(t('copy'), { icon: 'copy', size: 'sm', onclick: () => MA.copy(linkOf(p), t('copied')) }) : null, isOwner() ? ui.iconBtn('settings', { tip: t('edit', { name: p.name }), onclick: () => personForm(p) }) : null);
 
   /* ---------- one booking, in a middle window ---------- */
@@ -104,17 +111,17 @@
 
   /* ---------- a photographer: name, link, hours, days off (owners) ---------- */
   function personForm(p) {
-    const v = p ? structuredClone(p) : { name: '', slug: '', first: '11:00', last: '17:00', gap: 150, daysOff: [], datesOff: [], active: true, userId: null }; let typed = !!p;
+    const v = p ? structuredClone(p) : { name: '', first: '11:00', last: '17:00', gap: 150, daysOff: [], datesOff: [], active: true, userId: null };
     const all = [...Array(48).keys()].map(i => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).filter(x => x >= '06:00' && x <= '22:00' || x === v.first || x === v.last), hours = all.map(x => ({ value: x, label: clock(x) }));
-    const err = h('p.err', { role: 'alert', hidden: true }), slug = h('input.input', { value: v.slug, maxLength: 40, dir: 'ltr', autocapitalize: 'none', spellcheck: false, oninput: e => { typed = true; v.slug = e.target.value.trim().toLowerCase(); } });
-    const name = h('input.input', { value: v.name, maxLength: 120, oninput: e => { v.name = e.target.value; if (!typed) slug.value = v.slug = v.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); } });
+    const err = h('p.err', { role: 'alert', hidden: true });
+    const name = h('input.input', { value: v.name, maxLength: 120, oninput: e => { v.name = e.target.value; } });
     const days = h('div.bk-chips', { role: 'group', 'aria-label': t('daysOff') }, [0, 1, 2, 3, 4, 5, 6].map(d => h('button.bk-chip', { type: 'button', 'aria-pressed': String(v.daysOff.includes(d)), onclick: e => { const on = !v.daysOff.includes(d); v.daysOff = on ? [...v.daysOff, d] : v.daysOff.filter(x => x !== d); e.currentTarget.setAttribute('aria-pressed', String(on)); } }, day('2023-01-0' + (d + 1), { weekday: 'short' }))));
     const dates = h('div.bk-chips'), pick = h('input.input', { type: 'date', min: MA.addDays(new Date(Date.now() + 108e5).toISOString().slice(0, 10), 0) });
     const paintDates = () => dates.replaceChildren(...v.datesOff.map(d => h('button.bk-chip', { type: 'button', 'aria-pressed': 'true', 'aria-label': t('removeDate', { date: day(d) }), onclick: () => { v.datesOff = v.datesOff.filter(x => x !== d); paintDates(); } }, day(d), h('span', { html: MA.icon('close', 'sm') })))); paintDates();
     const addDate = () => { if (pick.value && !v.datesOff.includes(pick.value)) { v.datesOff = [...v.datesOff, pick.value].sort(); paintDates(); } pick.value = ''; };
     const gaps = [...new Set([60, 90, 120, 150, 180, 240, 300, v.gap])].sort((a, b) => a - b).map(n => ({ value: n, label: t('hours', { n: MA.num(n / 60) }) }));
     ui.modal({ title: esc(p ? t('edit', { name: p.name }) : t('add')), initial: () => name, body: h('div.stack',
-      ui.field(esc(t('name')), name), ui.field(esc(t('slug')), slug, { hint: `<span dir="ltr">${esc(location.host)}/book/…</span>` }),
+      ui.field(esc(t('name')), name, { hint: esc(t('nameHint')) }),
       h('div.bk-two', ui.field(esc(t('first')), ui.select(hours, v.first, x => { v.first = x; })), ui.field(esc(t('last')), ui.select(hours, v.last, x => { v.last = x; }))),
       ui.field(esc(t('gap')), ui.select(gaps, v.gap, x => { v.gap = +x; })),
       h('div.field', h('span.field-label', t('daysOff')), days), h('div.field', h('span.field-label', t('datesOff')), dates, h('div.row', h('div.grow', pick), ui.btn(t('addDate'), { onclick: addDate }))),
@@ -122,15 +129,15 @@
       ui.switch(v.active, x => { v.active = x; }, esc(t('active'))), err),
       actions: [{ label: MA.t('cancel'), kind: 'ghost' }, { label: MA.t('save'), kind: 'primary', run: async () => {
         addDate(); err.hidden = true;
-        const { name: n, slug: s, first, last, gap, daysOff, datesOff, active, userId } = v;
-        try { await MA.hub.call(p ? 'PATCH' : 'POST', '/photographers' + (p ? '/' + p.id : ''), { name: n, slug: s, first, last, gap, daysOff, datesOff, active, userId }); }
+        const { name: n, first, last, gap, daysOff, datesOff, active, userId } = v;
+        try { await MA.hub.call(p ? 'PATCH' : 'POST', '/photographers' + (p ? '/' + p.id : ''), { name: n, first, last, gap, daysOff, datesOff, active, userId }); }
         catch (e) { err.textContent = e.message; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); return false; }
         MA.toast(esc(t('saved'))); await load();
       } }] });
   }
 
   const mod = {
-    id: 'bookings', group: 'work', order: 40, icon: 'pl-shoot', perm: 'bookings', shortcut: 'g b', title: { en: 'Bookings', ar: 'الحجوزات' }, keywords: 'bookings photographer real estate shoot حجوزات مصور عقارات', render,
+    id: 'bookings', group: 'work', order: 40, icon: 'pl-shoot', perm: 'bookings', shortcut: 'g b', title: { en: 'Bookings', ar: 'الحجوزات', fa: 'رزروها' }, keywords: 'bookings photographer real estate shoot حجوزات مصور عقارات رزرو عکاس املاک', render,
     badge: () => { const n = waiting().length; return n ? { n, label: t('home', { n: MA.num(n), count: n }) } : null; },
     search(q) { const f = MA.fold(q).trim(); return !f ? [] : B.list.filter(b => [b.company, b.location, b.firstName + ' ' + b.lastName, b.ref, b.clientPhone, b.ownerPhone].some(s => MA.fold(s).includes(f))).slice(0, 8).map(b => ({ title: b.company, sub: [day(b.date), clock(b.time), t(b.status)].join(' · '), icon: 'pl-shoot', key: 'booking:' + b.id, run: () => open(b) })); },
   };

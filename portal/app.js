@@ -1,13 +1,11 @@
 /* MIRAS client portal: sign-in and the client's view of their projects.
  * Plain browser script, no dependencies. Needs portal/api.js first (window.PortalAPI).
  * Every piece of stored text (names, titles, notes, comments) goes through esc() before it reaches innerHTML.
- * Language: English or Arabic (RTL). Remembered in localStorage 'miras-lang'; ?lang=en|ar wins and is remembered.
+ * Language: English, Arabic or Persian (both RTL). Remembered in localStorage 'miras-lang'; ?lang=en|ar|fa wins and is remembered.
+ * Persian words and the ready step names in three languages are in words.js. Light or dark: 'miras-theme', else what the device uses.
  *
- * The client's view is light, top to bottom: the company; "What we need from you" (a card for each file waiting for a decision,
- * with the picture, Like, Dislike, Approve and Request changes); then each project: its title, a line of facts, one line per
- * step (only a step that needs the client is open; approved steps stay on one line), the files that are not waiting as small
- * thumbnails (a picture opens one), and one shared comment thread with one comment box; then the monthly numbers.
- * Type, version and file name sit in a closed "Details". Nothing here changes the data rules in api.js.
+ * A signed-in client sees a menu at the side (on a phone, a bar at the bottom) with the pages of the project: Overview, Waiting for you,
+ * Steps, Files, Comments and Numbers. The page is kept in history.state, because the address holds the client's code after the #.
  */
 (function () {
   'use strict';
@@ -26,7 +24,10 @@
   var STR = {
     en: {
       pageTitle: 'MIRAS client portal', brand: 'MIRAS', skip: 'Skip to content', signOut: 'Sign out',
-      langLabel: 'Language', footer: 'Lusail, Qatar',
+      langLabel: 'Language', footer: 'Lusail, Qatar', toDark: 'Dark mode', toLight: 'Light mode', menu: 'Sections',
+      pgHome: 'Overview', pgReview: 'Waiting for you', pgSteps: 'Steps', pgFiles: 'Files', pgMessages: 'Comments', pgNumbers: 'Numbers',
+      tileSteps: 'Steps done', tileFiles: 'Files', tileWait: 'Waiting for you', tileMsgs: 'Comments', tileOf: '{n} of {total}',
+      latestNone: 'Messages from the team show here.', writeUs: 'Write to us', filesNone: 'Your files show here.',
       welcomeTitle: 'Welcome.', welcomeLead: 'Write your name to open your projects.', yourName: 'Your name', open: 'Open', opening: 'Opening…',
       errNameEmpty: 'Write your name.', errOldLink: 'This link does not work any more. Ask us for the new one.',
       signinTitle: 'Welcome.',
@@ -102,7 +103,10 @@
     },
     ar: {
       pageTitle: 'بوابة عملاء ميراس', brand: 'ميراس', skip: 'انتقل إلى المحتوى', signOut: 'تسجيل الخروج',
-      langLabel: 'اللغة', footer: 'لوسيل، قطر',
+      langLabel: 'اللغة', footer: 'لوسيل، قطر', toDark: 'الوضع الداكن', toLight: 'الوضع الفاتح', menu: 'الأقسام',
+      pgHome: 'نظرة عامة', pgReview: 'بانتظارك', pgSteps: 'الخطوات', pgFiles: 'الملفات', pgMessages: 'التعليقات', pgNumbers: 'الأرقام',
+      tileSteps: 'خطوات اكتملت', tileFiles: 'الملفات', tileWait: 'بانتظارك', tileMsgs: 'التعليقات', tileOf: '{n} من {total}',
+      latestNone: 'رسائل الفريق تظهر هنا.', writeUs: 'اكتب لنا', filesNone: 'ملفاتك تظهر هنا.',
       welcomeTitle: 'أهلًا بك.', welcomeLead: 'اكتب اسمك لفتح مشاريعك.', yourName: 'اسمك', open: 'افتح', opening: 'جارٍ الفتح…',
       errNameEmpty: 'اكتب اسمك.', errOldLink: 'لم يعد هذا الرابط يعمل. اطلب منا الرابط الجديد.',
       signinTitle: 'أهلًا بك.',
@@ -180,7 +184,19 @@
 
   // Small line icons (24 x 24, drawn with the current text colour). They always sit next to a word or have a text label.
   var THUMB_UP = '<path d="M8 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1H8z"/><path d="M8 10.5l3.4-6.3a1.7 1.7 0 0 1 2.3.8c.2.4.3.8.3 1.2V9h5a1.7 1.7 0 0 1 1.7 2l-1.2 7a2 2 0 0 1-2 1.7H8"/>';
+  if (window.PORTAL_FA) STR.fa = window.PORTAL_FA;
+  var LANGS = ['en', 'ar', 'fa'].filter(function (l) { return STR[l]; });
+  var THEME_KEY = 'miras-theme';
+
   var ICONS = {
+    home: '<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>',
+    steps: '<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/>',
+    files: '<path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5h4"/>',
+    chart: '<path d="M4 20h16M7 16.5v-5M12 16.5v-10M17 16.5v-7"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+    moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+    out: '<path d="M10 4.5H5.5v15H10M14.5 8l4 4-4 4M18 12H9.5"/>',
     like: THUMB_UP,
     dislike: '<g transform="rotate(180 12 12)">' + THUMB_UP + '</g>',
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
@@ -220,13 +236,14 @@
     slug: '',
     key: '',               // the code inside the client's link (/portal/<slug>#<code>); with it, only a name is asked
     preview: false,        // true when the page is open as the team's preview (local mode only, no code)
-    data: null,            // the last project() response
+    data: null,            // the last project() response, with the ready step names in the page's language
+    raw: null,             // the same response as it came
+    page: 'home',          // the page of the menu: home, review, steps, files, messages, numbers
     busy: false,
     drafts: {},            // unsent comment text, by composer key
     openMore: {},          // closed "Details" the viewer opened, by key
     project: null,         // the project on the page (with several projects, the row of names at the top changes it)
     openStep: {},          // the step opened under the process line, by project id
-    allFiles: {},          // projects whose whole list of files is shown
     openFile: null,        // the file open in the window
     confirm: null,         // the file whose Approve button is asking for a Yes
     editing: null,         // the comment being corrected, or about to be deleted
@@ -249,24 +266,29 @@
     });
   }
 
+  function rtl() { return state.lang === 'ar' || state.lang === 'fa'; }
+
+  // A value inside a right-to-left sentence keeps its own direction (an English title in an Arabic line).
+  function own(v) { return rtl() && /[A-Za-z]/.test(v) ? '\u2068' + v + '\u2069' : String(v); }
+
   function t(key, vars) {
     var dict = STR[state.lang] || STR.en;
     var s = dict[key] != null ? dict[key] : STR.en[key];
     if (s == null) return key;
-    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : ''; });
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? own(vars[k]) : ''; });
     return s;
   }
 
   // Same as t(), but every value is escaped: the result is safe for innerHTML.
   function th(key, vars) {
     var safe = {};
-    Object.keys(vars || {}).forEach(function (k) { safe[k] = esc(vars[k]); });
+    Object.keys(vars || {}).forEach(function (k) { safe[k] = esc(own(vars[k])); });
     var dict = STR[state.lang] || STR.en;
     var s = dict[key] != null ? dict[key] : STR.en[key] || key;
     return s.replace(/\{(\w+)\}/g, function (m, k) { return safe[k] != null ? safe[k] : ''; });
   }
 
-  function locale() { return state.lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'; }
+  function locale() { return state.lang === 'ar' ? 'ar-u-nu-latn' : state.lang === 'fa' ? 'fa-IR-u-ca-gregory-nu-latn' : 'en-GB'; }
 
   function fmtDate(iso) {
     var d = new Date(iso);
@@ -282,7 +304,7 @@
     if (!m) return String(ymd || '');
     var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
     try {
-      return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: state.lang === 'ar' ? 'long' : 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
+      return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: rtl() ? 'long' : 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
     } catch (e) { return String(ymd); }
   }
 
@@ -355,11 +377,12 @@
   }
 
   function pickLang() {
-    var q = /[?&]lang=(en|ar)(?![\w-])/.exec(location.search);
+    var q = /[?&]lang=(en|ar|fa)(?![\w-])/.exec(location.search);
     if (q) return q[1];
     var saved = load(LANG_KEY);
-    if (saved === 'en' || saved === 'ar') return saved;
-    return /^ar\b/i.test(navigator.language || '') ? 'ar' : 'en';
+    if (LANGS.indexOf(saved) >= 0) return saved;
+    var m = /^(ar|fa)\b/i.exec(navigator.language || '');
+    return m ? m[1].toLowerCase() : 'en';
   }
 
   function langHref(lang) {
@@ -404,26 +427,106 @@
       node.setAttribute('aria-label', t(node.getAttribute('data-i18n-aria')));
     });
     updateChangesCounter();
+    applyTheme();
   }
 
   function applyLang() {
     var html = document.documentElement;
     html.setAttribute('lang', state.lang);
-    html.setAttribute('dir', state.lang === 'ar' ? 'rtl' : 'ltr');
+    html.setAttribute('dir', rtl() ? 'rtl' : 'ltr');
     document.title = t('pageTitle');
-    document.querySelectorAll('.lang a[data-lang]').forEach(function (a) {
-      var l = a.getAttribute('data-lang');
-      a.setAttribute('href', langHref(l));
-      if (l === state.lang) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
+    document.querySelectorAll('select[data-lang-pick]').forEach(function (n) { n.value = state.lang; });
     applyStatic();
   }
 
   function setLang(lang) {
-    state.lang = lang === 'ar' ? 'ar' : 'en';
+    state.lang = LANGS.indexOf(lang) >= 0 ? lang : 'en';
     store(LANG_KEY, state.lang);
     applyLang();
+  }
+
+  // ---------------------------------------------------------------- light and dark
+  function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+
+  function applyTheme() {
+    var word = t(isDark() ? 'toLight' : 'toDark');
+    document.querySelectorAll('[data-action="theme"]').forEach(function (b) {
+      b.setAttribute('aria-label', word);
+      b.innerHTML = ico(isDark() ? 'sun' : 'moon') + '<span class="theme-word">' + esc(word) + '</span>';
+    });
+  }
+
+  function flipTheme() {
+    var next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    store(THEME_KEY, next);
+    applyTheme();
+  }
+
+  // The ready step names (from the templates) in the language of the page. What the team wrote stays as it is.
+  function localize(data) {
+    var word = window.PORTAL_WORD;
+    if (!word || !data) return data;
+    function w(o, keys) { var c = Object.assign({}, o); keys.forEach(function (k) { if (c[k]) c[k] = word(c[k], state.lang); }); return c; }
+    var out = Object.assign({}, data);
+    out.projects = (data.projects || []).map(function (p) {
+      var q = w(p, ['title', 'summary']);
+      q.steps = (p.steps || []).map(function (x) { return w(x, ['title', 'description']); });
+      q.deliverables = (p.deliverables || []).map(function (x) { return w(x, ['title', 'description']); });
+      return q;
+    });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- the menu
+  function pages(p) {
+    var wait = p ? waitingItems([p]).length : 0;
+    var list = [{ id: 'home', icon: 'home', word: 'pgHome' }];
+    if (p) {
+      list.push({ id: 'review', icon: 'bell', word: 'pgReview', n: wait, hot: true });
+      list.push({ id: 'steps', icon: 'steps', word: 'pgSteps' });
+      list.push({ id: 'files', icon: 'files', word: 'pgFiles', n: allFiles(p).length });
+      list.push({ id: 'messages', icon: 'chat', word: 'pgMessages', n: (p.comments || []).length });
+    }
+    if (((state.data || {}).metrics || []).length) list.push({ id: 'numbers', icon: 'chart', word: 'pgNumbers' });
+    return list;
+  }
+
+  function renderSide() {
+    var side = el('side'), on = !!state.data;
+    document.body.classList.toggle('has-side', on);
+    side.hidden = !on;
+    if (!on) { side.innerHTML = ''; return; }
+    var client = state.data.client || {}, projects = state.data.projects || [], now = projectNow();
+    var name = state.preview ? '' : load(NAME_KEY) || '';
+    side.innerHTML =
+      '<div class="side-brand"><span class="brand-mark" aria-hidden="true"></span></div>' +
+      '<div class="side-tools"><button type="button" class="tool" data-action="theme"></button>' + el('lang-box').outerHTML.replace(' id="lang-box"', '') + '</div>' +
+      '<p class="side-client"><strong>' + esc(client.company || client.name || '') + '</strong></p>' +
+      (projects.length > 1
+        ? '<p class="side-label">' + esc(t('projectsNav')) + '</p><ul class="side-projects">' + projects.map(function (p) {
+            var n = waitingItems([p]).length;
+            return '<li><button type="button" data-action="project" data-id="' + esc(p.id) + '" data-focus-key="project:' + esc(p.id) + '"' + (p === now ? ' aria-current="true"' : '') + '><span class="side-word">' + esc(p.title) + '</span>' + (n ? '<span class="badge">' + n + '</span>' : '') + '</button></li>';
+          }).join('') + '</ul>'
+        : '') +
+      '<nav class="side-nav" aria-label="' + esc(t('menu')) + '">' + pages(now).map(function (x) {
+        return '<button type="button" data-action="page" data-id="' + x.id + '" data-focus-key="page:' + x.id + '"' + (x.id === state.page ? ' aria-current="page"' : '') + '>' + ico(x.icon) +
+          '<span class="side-word">' + esc(t(x.word)) + '</span>' + (x.n ? '<span class="' + (x.hot ? 'badge' : 'side-n') + '">' + x.n + '</span>' : '') + '</button>';
+      }).join('') + '</nav>' +
+      '<div class="side-foot">' + (name ? '<p class="side-me">' + ico('user') + '<span class="side-word">' + esc(name) + '</span></p>' : '') +
+        (state.preview ? '' : '<button type="button" class="tool" data-action="signout">' + ico('out') + '<span>' + esc(t('signOut')) + '</span></button>') + '</div>';
+    side.querySelector('select').value = state.lang;
+  }
+
+  // Opens a page of the menu. The address stays the same; Back returns to the page before.
+  function go(page, opts) {
+    opts = opts || {};
+    if (page !== state.page && !opts.back) { try { history.pushState({ page: page }, ''); } catch (e) { /* keep going */ } }
+    state.page = page;
+    state.confirm = null;
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (opts.focus !== false) { var h = el('page-title'); if (h) h.focus({ preventScroll: true }); }
   }
 
   // ---------------------------------------------------------------- rendering: sign in
@@ -608,7 +711,7 @@
     var all = (p.comments || []).slice().sort(byCreated);
     var hidden = !state.threadAll[p.id] && all.length > THREAD_SHOW ? all.length - THREAD_SHOW : 0;
     var shown = hidden ? all.slice(-THREAD_SHOW) : all;
-    return '<h3 id="pt-' + pid + '" class="thread-title" tabindex="-1" data-focus-key="thread:' + pid + '">' + esc(t('projectComments')) + '</h3>' +
+    return '<h3 id="pt-' + pid + '" class="sr-only" tabindex="-1" data-focus-key="thread:' + pid + '">' + esc(t('projectComments')) + '</h3>' +
       (hidden ? '<p><button type="button" class="link-btn" data-action="earlier" data-id="' + pid + '">' + esc(t('earlier', { n: hidden })) + '</button></p>' : '') +
       (shown.length
         ? '<ol class="thread-list">' + shown.map(function (c) { return commentItem(c, true); }).join('') + '</ol>'
@@ -858,10 +961,57 @@
       (files.length ? '<ul class="thumbs">' + files.map(function (d) { return thumb(p, s, d, 'step'); }).join('') + '</ul>' : s.description ? '' : '<div class="step-none">' + mira('wave-blue', 'mira-small') + '<p>' + esc(t('stepEmpty')) + '</p></div>') + '</div>';
   }
 
+  // The Steps page: every step in order, with what it is, its date and its files.
+  function renderSteps(p) {
+    var steps = stepsOf(p), now = currentStep(steps);
+    if (!steps.length) return blank(t('stepEmpty'));
+    return '<ol class="plan">' + steps.map(function (s, i) {
+      var files = (p.deliverables || []).filter(function (d) { return d.stepId === s.id && (d.url || d.posterUrl); }).sort(byCreated);
+      return '<li class="panel plan-step" id="plan-' + esc(s.id) + '" data-status="' + esc(s.status) + '"' + (s === now ? ' data-now' : '') + '>' +
+        '<span class="pdot">' + (s.status === 'approved' ? ico('check') : i + 1) + '</span><div class="plan-body">' +
+        '<div class="step-open-head"><h2 class="step-title">' + esc(s.title) + '</h2>' + statusTag(s.status) + (s.dueDate ? '<span class="step-due">' + esc(dueText(s.dueDate)) + '</span>' : '') + '</div>' +
+        (s.description ? '<p class="step-desc">' + esc(s.description) + '</p>' : '') +
+        (files.length ? '<ul class="thumbs">' + files.map(function (d) { return thumb(p, s, d, 'step'); }).join('') + '</ul>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+  }
+
+  // Every file with something to see, newest first, the ones waiting for a decision included.
+  function allFiles(p) {
+    return (p.deliverables || []).filter(function (d) { return d.url || d.posterUrl; }).slice().sort(function (a, b) { return byCreated(b, a); });
+  }
+
+  function renderFiles(p) {
+    var files = allFiles(p);
+    if (!files.length) return blank(t('filesNone'));
+    return '<section class="panel"><ul class="thumbs thumbs-big">' + files.map(function (d) {
+      return thumb(p, (p.steps || []).filter(function (x) { return x.id === d.stepId; })[0] || {}, d, 'grid');
+    }).join('') + '</ul></section>';
+  }
+
+  // An empty page is not blank: Mira says what will be here.
+  function blank(text, btn) {
+    return '<div class="panel blank">' + mira('wave-blue', 'mira-blank') + '<p>' + esc(text) + '</p>' + (btn || '') + '</div>';
+  }
+
+  // Four numbers under the project card. Each opens its page.
+  function renderTiles(p) {
+    var steps = stepsOf(p), done = steps.filter(function (s) { return s.status === 'approved'; }).length, wait = waitingItems([p]).length;
+    return '<ul class="tiles">' + [
+      ['steps', 'steps', 'tileSteps', t('tileOf', { n: done, total: steps.length })], ['review', 'bell', 'tileWait', wait, wait ? ' data-hot' : ''],
+      ['files', 'files', 'tileFiles', allFiles(p).length], ['messages', 'chat', 'tileMsgs', (p.comments || []).length]
+    ].map(function (x) {
+      return '<li><button type="button" class="tile" data-action="page" data-id="' + x[0] + '"' + (x[4] || '') + '>' + ico(x[1]) + '<strong>' + esc(x[3]) + '</strong><span>' + esc(t(x[2])) + '</span></button></li>';
+    }).join('') + '</ul>';
+  }
+
   // The last thing the team wrote.
   function renderLatest(p) {
     var last = (p.comments || []).filter(function (c) { return c.authorRole === 'team'; }).sort(byCreated).pop();
-    if (!last) return '';
+    if (!last) {
+      return '<section class="panel latest" aria-labelledby="latest-title"><div class="panel-head"><h3 id="latest-title" class="panel-title">' + esc(t('latest')) + '</h3></div>' +
+        '<div class="latest-row">' + mira('wave-blue', 'mira-small') + '<p class="latest-text">' + esc(t('latestNone')) + '</p>' +
+        '<button type="button" class="btn btn-ghost" data-action="write">' + ico('chat') + '<span>' + esc(t('writeUs')) + '</span></button></div></section>';
+    }
     var name = String(last.authorName || '').trim();
     return '<section class="panel latest" aria-labelledby="latest-title"><div class="panel-head"><h3 id="latest-title" class="panel-title">' + esc(t('latest')) + '</h3></div>' +
       '<div class="latest-row">' + mira('face', 'mira-face') + '<div class="latest-text"><p class="comment-meta"><strong>' + esc(name) + '</strong><time datetime="' + esc(last.createdAt) + '">' + esc(fmtDate(last.createdAt)) + '</time></p>' +
@@ -869,28 +1019,23 @@
       '<a class="btn btn-ghost" href="#comments-' + esc(p.id) + '" data-comment-on="" data-project="' + esc(p.id) + '">' + ico('chat') + '<span>' + esc(t('reply')) + '</span></a></div></section>';
   }
 
-  // The newest files, as pictures. "See all" shows the rest.
+  // The newest files, as pictures. "See all" opens the Files page.
   function renderShared(p) {
-    var files = sharedFiles(p);
-    if (!files.length) return '';
-    var all = !!state.allFiles[p.id];
-    var shown = all ? files : files.slice(0, SHARED_SHOW);
-    return '<div class="panel-head"><h3 id="shared-title" class="panel-title" tabindex="-1">' + esc(t('shared')) + '</h3>' +
-      (files.length > SHARED_SHOW ? '<button type="button" class="btn btn-ghost btn-small" data-action="all-files" data-focus-key="all-files">' + esc(all ? t('seeLess') : t('seeAll', { n: files.length })) + '</button>' : '') + '</div>' +
-      '<ul class="thumbs">' + shown.map(function (x) { return thumb(p, x.s, x.d, 'grid'); }).join('') + '</ul>';
+    var files = sharedFiles(p), n = allFiles(p).length;
+    return '<section class="panel" id="shared" aria-labelledby="shared-title"><div class="panel-head"><h3 id="shared-title" class="panel-title" tabindex="-1">' + esc(t('shared')) + '</h3>' +
+      (n ? '<button type="button" class="btn btn-ghost btn-small" data-action="page" data-id="files">' + esc(t('seeAll', { n: n })) + '</button>' : '') + '</div>' +
+      (files.length ? '<ul class="thumbs">' + files.slice(0, files.length >= SHARED_SHOW ? SHARED_SHOW : files.length > 3 ? 3 : files.length).map(function (x) { return thumb(p, x.s, x.d, 'grid'); }).join('') + '</ul>'
+        : '<div class="latest-row">' + mira('wave-blue', 'mira-small') + '<p class="latest-text">' + esc(t('filesNone')) + '</p></div>') + '</section>';
   }
 
-  function renderProject(p) {
+  function renderHome(p) {
     var waiting = waitingItems([p]);
-    var shared = renderShared(p);
     return '<article class="project" aria-labelledby="p-' + esc(p.id) + '">' +
       renderHero(p, waiting) +
       (waiting.length ? renderNeeds(waiting) : '') +
+      renderTiles(p) +
       '<section class="panel" id="process">' + renderProcess(p) + '</section>' +
-      renderLatest(p) +
-      (shared ? '<section class="panel" id="shared" aria-labelledby="shared-title">' + shared + '</section>' : '') +
-      renderThread(p) +
-      '</article>';
+      '<div class="duo">' + renderShared(p) + renderLatest(p) + '</div></article>';
   }
 
   // "What we need from you": every file waiting for a decision, each as a card. It stays first.
@@ -945,7 +1090,7 @@
         '</li>';
     }).join('');
     return '<section class="panel numbers" aria-labelledby="numbers-title">' +
-      '<h2 id="numbers-title" class="panel-title">' + esc(t('numbers')) + '</h2>' +
+      '<h2 id="numbers-title" class="sr-only">' + esc(t('numbers')) + '</h2>' +
       '<ul class="metric-list">' + rows + '</ul></section>';
   }
 
@@ -963,25 +1108,24 @@
 
   function renderView() {
     captureOpen();
-    var d = state.data;
-    var client = d.client || {};
-    var projects = d.projects || [];
-    var now = projectNow();
+    var d = state.data, client = d.client || {}, now = projectNow();
     if (now) state.project = now.id;
-    var html = '<div class="view">' +
-      '<section class="intro" aria-labelledby="client-name">' +
-        '<p class="client-hello">' + th('hello', { name: load(NAME_KEY) || client.name || client.company || '' }) + '</p>' +
-        '<h1 id="client-name" class="client-name">' + esc(client.company || client.name || '') + '</h1>' +
-        mira('wave-blue', 'mira-intro') + '</section>';
-    if (projects.length > 1) {
-      html += '<nav class="pnav" aria-label="' + esc(t('projectsNav')) + '">' + projects.map(function (p) {
-        var n = waitingItems([p]).length;
-        return '<button type="button" data-action="project" data-id="' + esc(p.id) + '" data-focus-key="project:' + esc(p.id) + '"' + (p === now ? ' aria-current="true"' : '') + '><span>' + esc(p.title) + '</span>' + (n ? '<span class="badge">' + n + '</span>' : '') + '</button>';
-      }).join('') + '</nav>';
+    var here = pages(now).filter(function (x) { return x.id === state.page; })[0];
+    if (!here) { state.page = 'home'; here = pages(now)[0]; }
+    var html = '<div class="view" data-page="' + here.id + '">';
+    if (here.id === 'home') {
+      html += '<section class="intro"><p class="client-hello">' + th('hello', { name: load(NAME_KEY) || client.name || client.company || '' }) + '</p>' +
+        '<h1 id="page-title" class="client-name" tabindex="-1">' + esc(client.company || client.name || '') + '</h1>' + mira('wave-blue', 'mira-intro') + '</section>' +
+        (now ? renderHome(now) : blank(t('noProjects')));
+    } else {
+      html += '<header class="page-head"><h1 id="page-title" class="client-name" tabindex="-1">' + esc(t(here.word)) + '</h1>' + (here.id !== 'numbers' ? '<p class="client-hello">' + esc(now.title) + '</p>' : '') + '</header>';
+      if (here.id === 'review') { var w = waitingItems([now]); html += w.length ? renderNeeds(w) : blank(t('needsNone')); }
+      else if (here.id === 'steps') html += renderSteps(now);
+      else if (here.id === 'files') html += renderFiles(now);
+      else if (here.id === 'messages') html += renderThread(now);
+      else html += renderMetrics(d.metrics || []);
     }
-    html += now ? renderProject(now) : '<p class="panel notice">' + esc(t('noProjects')) + '</p>';
-    html += renderMetrics(d.metrics || []) + '</div>';
-    el('view').innerHTML = html;
+    el('view').innerHTML = html + '</div>';
   }
 
   function focusIn(root, key) {
@@ -1005,6 +1149,13 @@
     state.openStep[p.id] = state.openStep[p.id] === id && !keepOpen ? null : id;
     redraw('process', renderProcess(p), 'step:' + id);
     if (keepOpen) scrollToEl(el('process'));
+  }
+
+  // From the project card: the Steps page, at this step.
+  function showStep(id) {
+    go('steps', { focus: false });
+    var node = el('plan-' + id);
+    if (node) { scrollToEl(node); node.setAttribute('tabindex', '-1'); node.focus({ preventScroll: true }); }
   }
 
   function scrollToEl(node) {
@@ -1044,13 +1195,14 @@
   }
 
   function commentOn(pid, did) {
+    if (el('dlg-file').open) { el('dlg-file')._opener = null; el('dlg-file')._openerKey = null; el('dlg-file').close(); }
+    if (!composerFor(pid)) go('messages', { focus: false });
     var form = composerFor(pid);
     if (!form) return;
-    if (el('dlg-file').open) { el('dlg-file')._opener = null; el('dlg-file')._openerKey = null; el('dlg-file').close(); }
     state.ctx[pid] = did || null;
     applyContext(form);
     var ta = form.querySelector('textarea');
-    if (ta) { scrollToEl(form.closest('.thread')); ta.focus({ preventScroll: true }); }
+    if (ta) { form.scrollIntoView({ block: 'center' }); ta.focus({ preventScroll: true }); }
   }
 
   function clearContext(form) {
@@ -1066,7 +1218,7 @@
     if (!p || !section) return;
     state.threadAll[pid] = true;
     section.innerHTML = threadInner(p);
-    var title = section.querySelector('.thread-title');
+    var title = section.querySelector('h3');
     if (title) title.focus({ preventScroll: true });
   }
 
@@ -1113,11 +1265,21 @@
   }
 
   function renderAll() {
+    // new data, or a new language: the ready names are put in the page's language again
+    if (state.data && (state.data !== state.shown || state.shownLang !== state.lang)) {
+      if (state.data !== state.shown) state.raw = state.data;
+      state.data = state.shown = localize(state.raw);
+      state.shownLang = state.lang;
+    }
     applyStatic();
     el('signout').hidden = !state.data || state.preview;   // a preview has no code, so nothing to sign out of
+    el('signout').innerHTML = ico('out');
+    el('signout').setAttribute('aria-label', t('signOut'));
     var pb = el('preview-banner');
     if (pb) { pb.hidden = !state.preview; pb.textContent = state.preview ? t('previewBanner') : ''; }
     if (state.data) renderView(); else renderSignin();
+    renderSide();   // after the view: it knows the project and the page
+    applyTheme();
     resolveFiles(el('view'));
     if (el('dlg-file').open) {
       if (!state.data || !fillFile()) el('dlg-file').close();
@@ -1151,8 +1313,8 @@
   function resetView() {
     state.openMore = {};
     state.project = null;
+    state.page = 'home';
     state.openStep = {};
-    state.allFiles = {};
     state.openFile = state.confirm = state.editing = state.removing = null;
     state.ctx = {};
     state.threadAll = {};
@@ -1372,18 +1534,29 @@
   function wire() {
     var view = el('view');
 
-    document.querySelectorAll('.lang a[data-lang]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        var l = a.getAttribute('data-lang');
-        history.replaceState(null, '', langHref(l));
-        setLang(l);
-        renderAll();
-      });
+    document.addEventListener('change', function (e) {
+      if (!e.target.matches || !e.target.matches('select[data-lang-pick]')) return;
+      var inSide = !!e.target.closest('#side');
+      history.replaceState(history.state, '', langHref(e.target.value));
+      setLang(e.target.value);
+      renderAll();
+      var again = document.querySelector((inSide ? '#side' : '#top') + ' select[data-lang-pick]');
+      if (again) again.focus();
     });
+    window.addEventListener('popstate', function (e) {
+      if (state.data) go((e.state && e.state.page) || 'home', { back: true });
+    });
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', function () {
+      if (load(THEME_KEY)) return;
+      document.documentElement.setAttribute('data-theme', mq.matches ? 'dark' : 'light');
+      applyTheme();
+    });
+    document.querySelector('#top [data-action="theme"]').addEventListener('click', flipTheme);
+    el('side').addEventListener('click', onClick);
 
-    el('signout').addEventListener('click', function () {
+    el('signout').addEventListener('click', signOut);
+    function signOut() {
       var done = function () {};
       PA.client.logout().then(done, done);
       writeSlug('');
@@ -1394,7 +1567,7 @@
       closeDialogs();
       renderAll();
       announce(t('signinTitle'));
-    });
+    }
 
     function onClick(e) {
       var jump = e.target.closest && e.target.closest('a[data-jump]');
@@ -1426,9 +1599,12 @@
       else if (action === 'open-file') openFile(id, btn);
       else if (action === 'close-file') el('dlg-file').close();
       else if (action === 'step') openStep(id, false);
-      else if (action === 'hero-step') openStep(id, true);
-      else if (action === 'project') { state.project = id; state.focusKey = 'project:' + id; btn.blur(); renderAll(); }
-      else if (action === 'all-files') { var p = projectNow(); state.allFiles[p.id] = !state.allFiles[p.id]; redraw('shared', renderShared(p), 'all-files'); }
+      else if (action === 'hero-step') showStep(id);
+      else if (action === 'page') go(id);
+      else if (action === 'write') commentOn(projectNow().id, null);
+      else if (action === 'theme') flipTheme();
+      else if (action === 'signout') signOut();
+      else if (action === 'project') { state.project = id; state.focusKey = 'project:' + id; btn.blur(); renderAll(); window.scrollTo({ top: 0, behavior: 'instant' }); }
       else if (action === 'ctx-clear') clearContext(btn.closest('form'));
       else if (action === 'earlier') showEarlier(id);
     }

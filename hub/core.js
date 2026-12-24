@@ -1,7 +1,7 @@
 /* =====================================================================
    MIRAS Hub: core (window.MA)
    The team's workspace at /hub. No framework, no build step. Load order: core.js → store.js → modules/*.js → MA.boot().
-   utils · events · storage · prefs · words (English, Arabic) · icons · permissions · pages + router · UI kit · keyboard · search · shell.
+   utils · events · storage · prefs · words (English, Arabic, Persian) · icons · permissions · pages + router · UI kit · keyboard · search · shell.
    The utils, UI kit, keyboard and search come from the admin's core.js (admin/ is behind its own password, so the Hub keeps its own copy).
    Everything the team shares (people, plan, comments, clients) is on the server: see store.js. This browser keeps only appearance settings.
    ===================================================================== */
@@ -136,7 +136,11 @@
     d.dataset.theme = MA.isDark() ? 'dark' : 'light'; d.dataset.sidebar = prefs.sidebar;
     d.lang = prefs.lang; d.dir = MA.isRTL() ? 'rtl' : 'ltr';
     $('meta[name=theme-color]')?.setAttribute('content', MA.isDark() ? '#1B1B1B' : '#F4F0E7');
+    $$('[data-theme-btn]').forEach(nameTheme);
   }
+  /** The light/dark button (top bar, sign-in page). Icon and name say what one press does. Until the first press the page follows the device. */
+  const nameTheme = b => { const dark = MA.isDark(), name = MA.t(dark ? 'theme.toLight' : 'theme.toDark'); b.innerHTML = MA.icon(dark ? 'sun' : 'moon'); b.setAttribute('aria-label', name); b.dataset.tip = name; };
+  MA.themeBtn = () => { const b = MA.h('button.icon-btn', { type: 'button', dataset: { themeBtn: '', tipPos: 'bottom' }, onclick: () => MA.prefs.set('theme', MA.isDark() ? 'light' : 'dark') }); nameTheme(b); return b; };
   mqDark.addEventListener?.('change', () => { if (prefs.theme === 'system') applyPrefs(); });
 
   /* ================= days (the studio's day is Qatar's) ================= */
@@ -146,10 +150,10 @@
   /** 'YYYY-MM-DD' ± n days (calendar arithmetic, no time zone involved). */
   MA.addDays = (ds, n) => new Date(Date.parse(ds + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
-  /* ================= words: English and Arabic ================= */
-  MA.LANGS = [{ id: 'en', name: 'English', dir: 'ltr' }, { id: 'ar', name: 'العربية', dir: 'rtl' }];
+  /* ================= words: English, Arabic and Persian ================= */
+  MA.LANGS = [{ id: 'en', name: 'English', dir: 'ltr' }, { id: 'ar', name: 'العربية', dir: 'rtl' }, { id: 'fa', name: 'فارسی', dir: 'rtl' }];
   MA.isRTL = (l = prefs.lang) => (MA.LANGS.find(x => x.id === l)?.dir || 'ltr') === 'rtl';
-  const DICT = { en: {}, ar: {} };
+  const DICT = { en: {}, ar: {}, fa: {} };
   /** Add UI strings: { en:{…}, ar:{…}, fa:{…} }. Missing Persian or Arabic falls back to English. */
   MA.i18n = { add(d) { for (const l of Object.keys(DICT)) Object.assign(DICT[l], d[l] || {}); }, has: (key, l = prefs.lang) => key in (DICT[l] || {}) };
   MA.lang = () => prefs.lang;
@@ -174,8 +178,8 @@
     return fill(pickForm(f, +n || 0, l), { ...vars, n: +n || 0 });
   };
   MA.pluralCat = pluralCat;
-  /** Pick a value from a bilingual object {en, ar}. */
-  MA.L = o => o == null ? '' : typeof o === 'string' ? o : (o[prefs.lang] ?? o.en ?? '');
+  /** Pick a value from {en, ar, fa}. The server keeps only en and ar: its known names have their Persian words under 'srv.', others show in English. */
+  MA.L = o => o == null ? '' : typeof o === 'string' ? o : (o[prefs.lang] ?? DICT[prefs.lang]?.['srv.' + o.en] ?? o.en ?? o.ar ?? '');
   /** Site copy exists in English and Arabic only: show Arabic to an Arabic admin, English otherwise (ADMIN.md rule 3). */
   MA.siteLang = () => prefs.lang === 'ar' ? 'ar' : 'en';
   /** The language of a piece of visitor text: 'ar' or 'fa' for Arabic script (Persian letters → 'fa'), else 'en'. */
@@ -222,7 +226,7 @@
       'pal.empty': "Nothing matches \"{q}\".", 'a11y.skip': "Skip to content", 'grp.work': "Work", 'grp.clients': "Clients", 'grp.team': "Team", 'role.owner': "Owner", 'role.manager': "Manager",
       'role.member': "Team member", menu: "Menu", crumbs: "Where you are", collapse: "Show icons only", expand: "Show names", search: "Search", searchAll: "Search tasks, clients, people", notifications: "Notifications",
       markAllRead: "Mark all as read", noNotifications: "Nothing new.", unread: "Unread", account: "account menu", profile: "My details", password: "Change password", shortcuts: "Keyboard shortcuts",
-      theme: "Colors", 'theme.light': "Light", 'theme.dark': "Dark", 'theme.system': "Same as my device", language: "Language", signOut: "Sign out", notFound: "This page does not exist",
+      'theme.toLight': "Switch to light", 'theme.toDark': "Switch to dark", language: "Language", signOut: "Sign out", notFound: "This page does not exist",
       goHome: "Go to Home", noAccess: "You can’t open this page", noAccessText: "Ask an owner or a manager.", pageFailed: "This page could not open", retry: "Try again", edit: "Edit", delete: "Delete",
       today: "Today", yes: "Yes", no: "No", remove: "Remove", 'k.palette': "Search", 'k.new': "New item", 'pal.nav': "Go to", 'pal.actions': "Do", 'pal.results': "Results",
       offline: "The Hub can’t reach its server. What you see may be old. It tries again by itself.", notSaved: "Not saved.", 'err.offline': "Check your internet connection.",
@@ -240,7 +244,7 @@
       'pal.empty': "لا نتائج لـ «{q}».", 'a11y.skip': "تخطَّ إلى المحتوى", 'grp.work': "العمل", 'grp.clients': "العملاء", 'grp.team': "الفريق", 'role.owner': "مالك", 'role.manager': "مدير",
       'role.member': "عضو في الفريق", menu: "القائمة", crumbs: "مكانك الآن", collapse: "إظهار الأيقونات فقط", expand: "إظهار الأسماء", search: "بحث", searchAll: "ابحث في المهام والعملاء والفريق", notifications: "الإشعارات",
       markAllRead: "تعليم الكل كمقروء", noNotifications: "لا جديد.", unread: "غير مقروء", account: "قائمة الحساب", profile: "بياناتي", password: "تغيير كلمة المرور", shortcuts: "اختصارات لوحة المفاتيح",
-      theme: "الألوان", 'theme.light': "فاتح", 'theme.dark': "داكن", 'theme.system': "مثل جهازي", language: "اللغة", signOut: "تسجيل الخروج", notFound: "هذه الصفحة غير موجودة", goHome: "إلى الرئيسية",
+      'theme.toLight': "التبديل إلى الفاتح", 'theme.toDark': "التبديل إلى الداكن", language: "اللغة", signOut: "تسجيل الخروج", notFound: "هذه الصفحة غير موجودة", goHome: "إلى الرئيسية",
       noAccess: "لا يمكنك فتح هذه الصفحة", noAccessText: "اسأل المالك أو أحد المديرين.", pageFailed: "تعذّر فتح هذه الصفحة", retry: "حاول مجدداً", edit: "تعديل", delete: "حذف", today: "اليوم",
       yes: "نعم", no: "لا", remove: "إزالة", 'k.palette': "بحث", 'k.new': "عنصر جديد", 'pal.nav': "انتقل إلى", 'pal.actions': "إجراءات", 'pal.results': "النتائج",
       offline: "لا يصل المركز إلى الخادم الآن. قد يكون ما تراه قديماً. سيحاول مجدداً تلقائياً.", notSaved: "لم يُحفظ.", 'err.offline': "تحقق من اتصالك بالإنترنت.", 'err.server': "حدث خطأ. حاول مجدداً.",
@@ -259,7 +263,38 @@
       'srv.The Hub needs at least one owner.': "يحتاج المركز إلى مالك واحد على الأقل.", 'srv.Only an owner can do this.': "هذا للمالك فقط.", 'srv.Your role can’t do this.': "دورك لا يسمح بهذا.",
       'srv.This item was deleted.': "حُذف هذا العنصر.", 'srv.You can’t remove yourself.': "لا يمكنك إزالة نفسك.", 'srv.Name is required.': "الاسم مطلوب.",
       'srv.This category already exists.': "هذه الفئة موجودة.", 'srv.Choose a category you have access to.': "اختر فئة متاحة لك.", 'srv.Choose one of your clients.': "اختر عميلاً من عملائك.", 'srv.You don’t have access to this.': "هذا غير متاح لك.", 'srv.Up to 60 categories.': "الحد الأقصى ٦٠ فئة.",
+      'srv.This booking can no longer be changed.': "لم يعد بالإمكان تغيير هذا الحجز.", 'srv.The last start must be after the first start.': "يجب أن يكون آخر وقت بدء بعد أول وقت بدء.", 'srv.That person is not in the team.': "هذا الشخص ليس في الفريق.",
       'srv.Write a username or an email.': "اكتب اسم مستخدم أو بريداً إلكترونياً.", 'srv.Use 3 to 40 English letters or numbers for a username, without spaces.': "اسم المستخدم من ٣ إلى ٤٠ حرفاً إنجليزياً أو رقماً، دون مسافات.",
+    },
+    fa: {
+      copyFailed: "کپی نشد. متن را انتخاب کنید و خودتان کپی کنید.", copied: "کپی شد.", justNow: "همین الان", close: "بستن", confirm: "تأیید", cancel: "انصراف", save: "ذخیره", undo: "برگرداندن",
+      'k.toastUndo': "برگرداندن کار آخرین پیام", 'toast.undoHint': "برای برگرداندن {key} را بزنید.", 'pal.hint.nav': "جابه‌جایی", 'pal.hint.open': "باز کردن", 'pal.hint.close': "بستن",
+      'pal.empty': "چیزی برای «{q}» پیدا نشد.", 'a11y.skip': "رفتن به محتوا", 'grp.work': "کار", 'grp.clients': "مشتری‌ها", 'grp.team': "تیم", 'role.owner': "مالک", 'role.manager': "مدیر",
+      'role.member': "عضو تیم", menu: "منو", crumbs: "جای شما", collapse: "فقط آیکون‌ها", expand: "نمایش نام‌ها", search: "جست‌وجو", searchAll: "جست‌وجوی کارها، مشتری‌ها و افراد", notifications: "اعلان‌ها",
+      markAllRead: "همه خوانده شد", noNotifications: "خبر جدیدی نیست.", unread: "خوانده‌نشده", account: "منوی حساب", profile: "مشخصات من", password: "تغییر رمز عبور", shortcuts: "میان‌برهای صفحه‌کلید",
+      'theme.toLight': "تغییر به حالت روشن", 'theme.toDark': "تغییر به حالت تیره", language: "زبان", signOut: "خروج از حساب", notFound: "این صفحه وجود ندارد", goHome: "رفتن به خانه",
+      noAccess: "نمی‌توانید این صفحه را باز کنید", noAccessText: "از مالک یا یکی از مدیرها بپرسید.", pageFailed: "این صفحه باز نشد", retry: "دوباره تلاش کنید", edit: "ویرایش", delete: "حذف", today: "امروز",
+      yes: "بله", no: "نه", remove: "حذف", 'k.palette': "جست‌وجو", 'k.new': "مورد جدید", 'pal.nav': "رفتن به", 'pal.actions': "کارها", 'pal.results': "نتیجه‌ها",
+      offline: "هاب به سرور وصل نمی‌شود. شاید آنچه می‌بینید قدیمی باشد. خودش دوباره تلاش می‌کند.", notSaved: "ذخیره نشد.", 'err.offline': "اتصال اینترنت را بررسی کنید.", 'err.server': "مشکلی پیش آمد. دوباره تلاش کنید.",
+      'n.assigned': "{name} «{title}» را به شما سپرد", 'n.comment': "{name} دربارهٔ «{title}» نظر داد", 'n.done': "{name} «{title}» را تمام کرد", 'in.title': "ورود", 'in.sub': "برنامه، کارها و مشتری‌های تیم.",
+      'in.ended': "از حساب خارج شدید. دوباره وارد شوید.", 'in.notReady': "هاب هنوز مالک ندارد. پنل مدیریت سایت را باز کنید، «Team Hub» را بزنید و لینک مالک را آنجا بسازید.", 'in.email': "نام کاربری یا ایمیل",
+      'in.password': "رمز عبور", 'in.go': "ورود", 'in.forgot': "رمز را فراموش کرده‌اید؟ از مالک یا یکی از مدیرها لینک جدید بخواهید.", 'in.unreachable': "هاب الان باز نمی‌شود",
+      'join.title': "{name}، خوش آمدید", 'join.again': "رمز جدید برای {name}", 'join.sub': "یک نام کاربری (یا همان ایمیل) و یک رمز انتخاب کنید. رمز را فقط خودتان می‌دانید.", 'join.nameHint': "با این نام وارد می‌شوید. حروف انگلیسی یا عدد، بدون فاصله.", 'join.go': "باز کردن هاب", 'join.dead': "این لینک کار نمی‌کند",
+      'pw.current': "رمز فعلی", 'pw.new': "رمز جدید", 'pw.repeat': "تکرار رمز جدید", 'pw.hint': "دست‌کم ۱۰ حرف.", 'pw.differ': "دو رمز یکی نیستند.",
+      'pw.saved': "رمز عوض شد. دستگاه‌های دیگر از حساب خارج شدند.", 'srv.The username or password is wrong.': "نام کاربری یا رمز درست نیست.",
+      'srv.Too many wrong tries. Try again in 15 minutes.': "چند بار اشتباه وارد شد. ۱۵ دقیقهٔ دیگر تلاش کنید.", 'srv.Enter your username and password.': "نام کاربری و رمز را وارد کنید.",
+      'srv.Email is not valid.': "ایمیل درست نیست.", 'srv.Use at least 10 characters.': "دست‌کم ۱۰ حرف بنویسید.",
+      'srv.This password is too long. Use a shorter one.': "این رمز خیلی بلند است. رمز کوتاه‌تری بنویسید.",
+      'srv.This password is too easy to guess. Choose another one.': "حدس زدن این رمز آسان است. رمز دیگری انتخاب کنید.", 'srv.Your current password is wrong.': "رمز فعلی درست نیست.",
+      'srv.This link has expired or was already used. Ask for a new one.': "این لینک منقضی شده یا قبلاً استفاده شده است. لینک جدید بخواهید.",
+      'srv.This link was already used. Ask for a new one.': "این لینک قبلاً استفاده شده است. لینک جدید بخواهید.", 'srv.Someone in the team already uses this username or email.': "یکی از اعضای تیم این نام کاربری یا ایمیل را دارد.",
+      'srv.The Hub needs at least one owner.': "هاب دست‌کم یک مالک لازم دارد.", 'srv.Only an owner can do this.': "این کار فقط برای مالک است.", 'srv.Your role can’t do this.': "نقش شما اجازهٔ این کار را ندارد.",
+      'srv.This item was deleted.': "این مورد حذف شده است.", 'srv.You can’t remove yourself.': "نمی‌توانید خودتان را حذف کنید.", 'srv.Name is required.': "نام را بنویسید.",
+      'srv.This category already exists.': "این دسته قبلاً ساخته شده است.", 'srv.Choose a category you have access to.': "دسته‌ای را انتخاب کنید که به آن دسترسی دارید.", 'srv.Choose one of your clients.': "یکی از مشتری‌های خودتان را انتخاب کنید.", 'srv.You don’t have access to this.': "به این بخش دسترسی ندارید.", 'srv.Up to 60 categories.': "حداکثر ۶۰ دسته.",
+      'srv.This booking can no longer be changed.': "این رزرو دیگر قابل تغییر نیست.", 'srv.The last start must be after the first start.': "آخرین شروع باید بعد از اولین شروع باشد.", 'srv.That person is not in the team.': "این شخص در تیم نیست.",
+      'srv.Write a username or an email.': "یک نام کاربری یا ایمیل بنویسید.", 'srv.Use 3 to 40 English letters or numbers for a username, without spaces.': "نام کاربری باید ۳ تا ۴۰ حرف انگلیسی یا عدد باشد، بدون فاصله.",
+      // names the server keeps in English and Arabic only: client categories, departments
+      'srv.Real estate': "املاک", 'srv.Restaurants': "رستوران‌ها", 'srv.Beauty': "زیبایی", 'srv.Health and fitness': "سلامت و تناسب اندام", 'srv.Car showrooms': "نمایشگاه‌های خودرو", 'srv.MIRAS Marketing': "بازاریابی میراس", 'srv.MIRAS Real Estate': "املاک میراس",
     },
   });
 
@@ -345,7 +380,7 @@
     command: '<path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9zM9 9h6M15 9V6.5A2.5 2.5 0 1 1 17.5 9zM15 9v6M15 15h2.5a2.5 2.5 0 1 1-2.5 2.5zM15 15H9M9 15v2.5A2.5 2.5 0 1 1 6.5 15zM9 15V9"/>',
     mira: '<path d="M4 17.5c2-5 6.5-9 11-9 3.6 0 5.5 3 4 5.2-1.2 1.8-4 1.3-4-.6"/><circle class="f" cx="15.6" cy="10.6" r=".9"/><path d="M3 20.5h18"/>',
   };
-  MA.icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[name] || I.sparkle}</svg>`;
+  MA.icon = (name, cls = '') => `<svg class="i ${cls}${/^arrow/.test(name) ? ' i-dir' : ''}" viewBox="0 0 24 24" aria-hidden="true">${I[name] || I.sparkle}</svg>`;
   MA.iconEl = (name, cls) => MA.frag(MA.icon(name, cls));
 
   /* ================= permissions ================= */
@@ -363,7 +398,7 @@
   const MODS = [], KEYS = [];
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   /**
-   * Register a page. def = { id, group: 'work'|'clients'|'team', order, title: {en, ar}, icon, perm, shortcut: 'g x', badge(): {n, quiet, label}|null,
+   * Register a page. def = { id, group: 'work'|'clients'|'team', order, title: {en, ar, fa}, icon, perm, shortcut: 'g x', badge(): {n, quiet, label}|null,
    *   render(view, ctx), update?(ctx) → true if handled in place, search?(q) → [{title, sub, icon, run}],
    *   navItems?() → [{key, title, icon, href, match(ctx) → bool, badge?()}] (one sidebar link per item instead of the page's own) }
    * ctx = { id, sub: string[], query: URLSearchParams, path: string }
@@ -970,8 +1005,8 @@
             MA.h('a.brandmark.mob-only', { href: '#/home', 'aria-label': 'MIRAS Hub' }, MA.h('span.mono-mask')),
             MA.h('nav.crumbs#crumbs', { 'aria-label': MA.t('crumbs') }), MA.h('div.spacer'),
             MA.h('button.search-btn', { type: 'button', 'aria-label': MA.t('search'), 'aria-keyshortcuts': MA.keys.aria('mod+k'), onclick: () => MA.palette.open(), html: `${MA.icon('search', 'sm')}<span>${esc(MA.t('searchAll'))}</span><kbd>${esc(MA.keys.label('mod+k'))}</kbd>` }),
-            MA.h('button.icon-btn#bellBtn', { type: 'button', 'aria-label': MA.t('notifications'), 'aria-haspopup': 'dialog', 'data-tip': MA.t('notifications'), 'data-tip-pos': 'bottom', html: MA.icon('bell'), onclick: e => openBell(e.currentTarget) }),
-            MA.h('button.me.mob-only', { type: 'button', dataset: { me: 'top' } })),
+            MA.h('div.top-end', MA.themeBtn(), MA.h('button.icon-btn#bellBtn', { type: 'button', 'aria-label': MA.t('notifications'), 'aria-haspopup': 'dialog', 'data-tip': MA.t('notifications'), 'data-tip-pos': 'bottom', html: MA.icon('bell'), onclick: e => openBell(e.currentTarget) }),
+            MA.h('button.me.mob-only', { type: 'button', dataset: { me: 'top' } }))),
           MA.h('nav.hub-strip#strip', { 'aria-label': MA.t('menu'), hidden: true }),
           MA.h('main.view#view', { tabindex: '-1' }))),
       MA.h('nav.tabbar#tabbar', { 'aria-label': MA.t('menu') }));
@@ -988,7 +1023,6 @@
         { label: MA.t('profile'), icon: 'user', run: () => MA.go('#/team/' + me.id) },
         { label: MA.t('password'), icon: 'lock', run: () => MA.hub.passwordDialog() },
         { label: MA.t('shortcuts'), icon: 'keyboard', run: showShortcuts },
-        '-', { heading: MA.t('theme') }, ...['light', 'dark', 'system'].map(v => ({ label: MA.t('theme.' + v), checked: prefs.theme === v, run: () => MA.prefs.set('theme', v) })),
         '-', { heading: MA.t('language') }, ...MA.LANGS.map(l => ({ label: l.name, checked: prefs.lang === l.id, run: () => setLang(l.id) })),
         '-', { label: MA.t('signOut'), icon: 'arrowRight', run: () => MA.hub.signOut() },
       ], { align: b.dataset.me === 'top' ? 'end' : 'start', label: MA.t('account') });

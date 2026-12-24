@@ -32,7 +32,7 @@
   K('side.approvals', 'Approvals', 'الموافقات', 'تأییدها');
   K('side.inbox', 'Client inbox', 'وارد العملاء', 'صندوق ورودی مشتری‌ها');
   K('side.waiting', '{n} waiting', 'بانتظار المراجعة: {n}', 'در انتظار: {n}');
-  K('nav.dir', 'All clients', 'كل العملاء', 'فهرست');
+  K('nav.dir', 'All clients', 'كل العملاء', 'همهٔ مشتری‌ها');
   K('nav.projects', 'Projects', 'المشاريع', 'پروژه‌ها');
   K('nav.approvals', 'Approvals', 'الموافقات', 'تأییدها');
   K('nav.inbox', 'Inbox', 'الوارد', 'صندوق ورودی');
@@ -50,7 +50,7 @@
   K('none', 'Not set', 'غير محدد', 'تعیین‌نشده');
   K('unknownClient', 'Unknown client', 'عميل غير معروف', 'مشتری ناشناس');
   K('theProject', 'project', 'المشروع', 'پروژه');
-  K('linkCopied', 'Link copied', 'نُسخ الرابط', 'پیوند کپی شد');
+  K('linkCopied', 'Link copied', 'نُسخ الرابط', 'لینک کپی شد');
   K('deleted', 'Deleted', 'حُذف', 'حذف شد');
   K('saved', 'Saved', 'حُفظ', 'ذخیره شد');
   K('keyNext', 'Next row', 'الصف التالي', 'ردیف بعدی');
@@ -60,10 +60,10 @@
   K('keyNew', 'New client', 'عميل جديد', 'مشتری جدید');
   K('keyBack', 'Back to the list', 'العودة إلى القائمة', 'بازگشت به فهرست');
   K('keyEdit', 'Edit the client', 'تعديل العميل', 'ویرایش مشتری');
-  K('wizardMissing', 'The project wizard isn’t available in this copy of the admin.', 'معالج المشروع غير متاح في هذه النسخة من اللوحة.', 'ساز پروژه در این نسخه از پنل در دسترس نیست.');
-  K('projectMissing', 'The project page isn’t available in this copy of the admin.', 'صفحة المشروع غير متاحة في هذه النسخة من اللوحة.', 'صفحهٔ پروژه در این نسخه از پنل در دسترس نیست.');
+  K('wizardMissing', 'The project wizard isn’t available in this copy of the admin.', 'معالج المشروع غير متاح في هذه النسخة من اللوحة.', 'ساخت پروژه در اینجا در دسترس نیست.');
+  K('projectMissing', 'The project page isn’t available in this copy of the admin.', 'صفحة المشروع غير متاحة في هذه النسخة من اللوحة.', 'صفحهٔ پروژه در اینجا در دسترس نیست.');
   // errors and load states
-  K('err.unauthorised', 'Your session has ended. Reload the admin and try again.', 'انتهت جلستك. أعد تحميل اللوحة وحاول مرة أخرى.', 'نشستتان پایان یافته. پنل را دوباره بارگذاری کنید و تلاش کنید.');
+  K('err.unauthorised', 'Your session has ended. Reload the admin and try again.', 'انتهت جلستك. أعد تحميل اللوحة وحاول مرة أخرى.', 'از حساب خارج شده‌اید. صفحه را دوباره باز کنید.');
   K('err.notFound', 'This item was deleted. Reload the page.', 'حُذف هذا العنصر. أعد تحميل الصفحة.', 'این مورد حذف شده. صفحه را دوباره بارگذاری کنید.');
   K('err.invalid', 'Check the fields and try again.', 'راجع الحقول وحاول مرة أخرى.', 'فیلدها را بررسی کنید و دوباره تلاش کنید.');
   K('err.conflict', 'That name or month is already used. Change it and try again.', 'هذا الاسم أو الشهر مستخدم من قبل. غيّره وحاول مرة أخرى.', 'این نام یا ماه قبلاً استفاده شده. آن را عوض کنید و دوباره تلاش کنید.');
@@ -78,8 +78,8 @@
   K('fileImage', 'Use a PNG, JPEG, WebP, GIF or AVIF image.', 'استخدم صورة بصيغة PNG أو JPEG أو WebP أو GIF أو AVIF.', 'از تصویر PNG، JPEG، WebP، GIF یا AVIF استفاده کنید.');
   K('fileSize', 'The file is larger than 25 MB.', 'الملف أكبر من 25 ميغابايت.', 'فایل از ۲۵ مگابایت بزرگ‌تر است.');
   // portal states
-  K('portal.not_sent', 'Link not sent', 'لم يُرسل الرابط', 'پیوند فرستاده نشده');
-  K('portal.sent', 'Link sent', 'أُرسل الرابط', 'پیوند فرستاده شده');
+  K('portal.not_sent', 'Link not sent', 'لم يُرسل الرابط', 'لینک فرستاده نشده');
+  K('portal.sent', 'Link sent', 'أُرسل الرابط', 'لینک فرستاده شده');
   K('portal.used', 'In use', 'قيد الاستخدام', 'در حال استفاده');
   // statuses
   K('ps.planning', 'Planning', 'التخطيط', 'برنامه‌ریزی');
@@ -93,7 +93,7 @@
   K('ds.draft', 'Draft', 'مسودة', 'پیش‌نویس');
   K('ds.in_review', 'Waiting for client', 'بانتظار العميل', 'منتظر مشتری');
   K('ds.approved', 'Approved', 'معتمد', 'تأییدشده');
-  K('ds.changes', 'Changes requested', 'تعديلات مطلوبة', 'اصلاح خواسته‌شده');
+  K('ds.changes', 'Changes requested', 'تعديلات مطلوبة', 'درخواست اصلاح');
   K('ds.published', 'Published', 'منشور', 'منتشرشده');
   K('pf.instagram', 'Instagram', 'إنستغرام', 'اینستاگرام');
   K('pf.facebook', 'Facebook', 'فيسبوك', 'فیس‌بوک');
@@ -118,18 +118,18 @@
   K('cat.renameOf', 'Rename {name}', 'إعادة تسمية {name}', 'تغییر نام {name}');
   K('cat.removeOf', 'Remove {name}', 'إزالة {name}', 'حذف {name}');
   K('cat.removeQ', 'Remove {name}?', 'إزالة {name}؟', '{name} حذف شود؟');
-  K('cat.removeText', 'No client is deleted. The clients in it move to “No category”. Team members who see it through this category stop seeing them.', 'لن يُحذف أي عميل. ينتقل عملاؤها إلى «بلا فئة»، ولن يراهم أعضاء الفريق الذين يصلون إليهم عبر هذه الفئة.', 'هیچ مشتری‌ای حذف نمی‌شود. مشتری‌ها به «بدون دسته» می‌روند.');
+  K('cat.removeText', 'No client is deleted. The clients in it move to “No category”. Team members who see it through this category stop seeing them.', 'لن يُحذف أي عميل. ينتقل عملاؤها إلى «بلا فئة»، ولن يراهم أعضاء الفريق الذين يصلون إليهم عبر هذه الفئة.', 'هیچ مشتری‌ای حذف نمی‌شود. مشتری‌های آن به «بدون دسته» می‌روند. اعضای تیم که از راه این دسته آن‌ها را می‌بینند، دیگر نمی‌بینند.');
   K('cat.errName', 'Write the name of the category.', 'اكتب اسم الفئة.', 'نام دسته را بنویسید.');
   K('dir.hasActive', 'Active', 'نشط', 'فعال');
   K('dir.hasUnread', 'Unread', 'غير مقروء', 'خوانده‌نشده');
   K('dir.colName', 'Client', 'العميل', 'مشتری');
   K('dir.colActive', 'Active', 'نشطة', 'فعال');
-  K('dir.colNext', 'Next due', 'الموعد التالي', 'سررسید بعدی');
+  K('dir.colNext', 'Next due', 'الموعد التالي', 'موعد بعدی');
   K('dir.colLast', 'Last activity', 'آخر نشاط', 'آخرین فعالیت');
   K('dir.colPortal', 'Portal', 'البوابة', 'پورتال');
-  K('dir.colActions', 'Link and code', 'الرابط والرمز', 'پیوند و رمز');
+  K('dir.colActions', 'Link and code', 'الرابط والرمز', 'لینک و رمز');
   K('dir.caption', 'Clients. Use a column heading to sort.', 'العملاء. استخدم عنوان العمود للترتيب.', 'مشتری‌ها. برای مرتب‌سازی روی عنوان ستون بزنید.');
-  K('dir.copyLink', 'Copy link', 'نسخ الرابط', 'کپی پیوند');
+  K('dir.copyLink', 'Copy link', 'نسخ الرابط', 'کپی لینک');
   K('dir.empty.title', 'Add your first client', 'أضف أول عميل لك', 'اولین مشتری خود را اضافه کنید');
   K('dir.empty.ro', 'No clients yet.', 'لا يوجد عملاء بعد.', 'هنوز مشتری‌ای نیست.');
   // new client and edit client: one required field; the rest is folded away
@@ -143,14 +143,14 @@
   K('form.email', 'Email', 'البريد الإلكتروني', 'ایمیل');
   K('form.phone', 'Phone', 'الهاتف', 'تلفن');
   K('form.whatsapp', 'WhatsApp', 'واتساب', 'واتس‌اپ');
-  K('form.industry', 'Industry', 'القطاع', 'صنعت');
+  K('form.industry', 'Industry', 'القطاع', 'حوزهٔ کاری');
   K('form.website', 'Website', 'الموقع الإلكتروني', 'وب‌سایت');
-  K('form.slug', 'Link name', 'اسم الرابط', 'نام پیوند');
-  K('form.slugWarn', 'This link was already sent. The old link stops working.', 'أُرسل هذا الرابط من قبل. سيتوقف الرابط القديم عن العمل.', 'این پیوند قبلاً فرستاده شده. پیوند قبلی از کار می‌افتد.');
+  K('form.slug', 'Link name', 'اسم الرابط', 'نام لینک');
+  K('form.slugWarn', 'This link was already sent. The old link stops working.', 'أُرسل هذا الرابط من قبل. سيتوقف الرابط القديم عن العمل.', 'این لینک قبلاً فرستاده شده. لینک قبلی از کار می‌افتد.');
   K('form.notes', 'Notes', 'ملاحظات', 'یادداشت‌ها');
-  K('form.contacts', 'Contacts', 'جهات الاتصال', 'مسئولان تماس');
-  K('form.addContact', 'Add contact', 'أضف جهة اتصال', 'افزودن مسئول تماس');
-  K('form.contactN', 'Contact {n}', 'جهة الاتصال {n}', 'مسئول تماس {n}');
+  K('form.contacts', 'Contacts', 'جهات الاتصال', 'مخاطب‌ها');
+  K('form.addContact', 'Add contact', 'أضف جهة اتصال', 'افزودن مخاطب');
+  K('form.contactN', 'Contact {n}', 'جهة الاتصال {n}', 'مخاطب {n}');
   K('form.contactRole', 'Role', 'المسمى', 'سمت');
   K('form.remove', 'Remove', 'إزالة', 'حذف');
   K('form.errNeed', 'Add a name or a company.', 'اكتب اسماً أو شركة.', 'یک نام یا شرکت بنویسید.');
@@ -159,27 +159,27 @@
   K('form.errPhone', 'Check the phone number.', 'تحقّق من رقم الهاتف.', 'شماره تلفن را بررسی کنید.');
   K('form.errWebsite', 'Check the website address.', 'تحقّق من عنوان الموقع.', 'نشانی وب‌سایت را بررسی کنید.');
   K('form.errSlug', 'Use 3 to 40 lowercase letters, numbers or hyphens.', 'استخدم من 3 إلى 40 حرفاً إنجليزياً صغيراً أو أرقاماً أو شرطات.', '۳ تا ۴۰ حرف کوچک لاتین، عدد یا خط تیره بنویسید.');
-  K('form.errSlugTaken', 'This link name is taken.', 'اسم الرابط هذا مستخدم.', 'این نام پیوند قبلاً استفاده شده.');
-  K('form.create', 'Create', 'أنشئ', 'بساز');
-  K('form.contactSaved', 'Contact saved', 'حُفظت جهة الاتصال', 'مسئول تماس ذخیره شد');
-  K('form.contactPartial', 'The client was created, but a contact could not be saved.', 'أُنشئ العميل، لكن تعذّر حفظ إحدى جهات الاتصال.', 'مشتری ساخته شد، ولی یکی از مسئولان تماس ذخیره نشد.');
-  K('form.slugChanged', 'The link name changed. Send the new link.', 'تغيّر اسم الرابط. أرسل الرابط الجديد.', 'نام پیوند عوض شد. پیوند تازه را بفرستید.');
+  K('form.errSlugTaken', 'This link name is taken.', 'اسم الرابط هذا مستخدم.', 'این نام لینک قبلاً استفاده شده.');
+  K('form.create', 'Create', 'أنشئ', 'ساختن');
+  K('form.contactSaved', 'Contact saved', 'حُفظت جهة الاتصال', 'مخاطب ذخیره شد');
+  K('form.contactPartial', 'The client was created, but a contact could not be saved.', 'أُنشئ العميل، لكن تعذّر حفظ إحدى جهات الاتصال.', 'مشتری ساخته شد، ولی یکی از مخاطب‌ها ذخیره نشد.');
+  K('form.slugChanged', 'The link name changed. Send the new link.', 'تغيّر اسم الرابط. أرسل الرابط الجديد.', 'نام لینک عوض شد. لینک جدید را بفرستید.');
   // the link and the code, shown once
   K('code.newTitle', 'Client added', 'أُضيف العميل', 'مشتری اضافه شد');
-  K('code.resetTitle', 'New link', 'رابط جديد', 'پیوند تازه');
-  K('code.note', 'Copy the link and send it. The client only writes their name.', 'انسخ الرابط وأرسله. يكتب العميل اسمه فقط.', 'پیوند را کپی کنید و بفرستید. مشتری فقط نامش را می‌نویسد.');
+  K('code.resetTitle', 'New link', 'رابط جديد', 'لینک جدید');
+  K('code.note', 'Copy the link and send it. The client only writes their name.', 'انسخ الرابط وأرسله. يكتب العميل اسمه فقط.', 'لینک را کپی کنید و بفرستید. مشتری فقط نامش را می‌نویسد.');
   K('code.label', 'Code', 'الرمز', 'رمز');
-  K('code.link', 'Link', 'الرابط', 'پیوند');
+  K('code.link', 'Link', 'الرابط', 'لینک');
   K('code.copyCode', 'Copy code', 'نسخ الرمز', 'کپی رمز');
-  K('code.copyLink', 'Copy link', 'نسخ الرابط', 'کپی پیوند');
+  K('code.copyLink', 'Copy link', 'نسخ الرابط', 'کپی لینک');
   K('code.copied', 'Code copied', 'نُسخ الرمز', 'رمز کپی شد');
   K('code.done', 'Done', 'تم', 'انجام شد');
   // client workspace
-  K('ws.newProject', 'New project', 'مشروع جديد', 'پروژه جدید');
+  K('ws.newProject', 'New project', 'مشروع جديد', 'پروژهٔ جدید');
   K('ws.more', 'More', 'المزيد', 'بیشتر');
   K('ws.delete', 'Delete client', 'حذف العميل', 'حذف مشتری');
-  K('ws.deleteTitle', 'Delete {name}?', 'حذف {name}؟', 'حذف {name}؟');
-  K('ws.deleteText', 'Their projects, numbers, contacts and files are deleted too. This cannot be undone.', 'ستُحذف مشاريعه وأرقامه وجهات اتصاله وملفاته أيضاً. لا يمكن التراجع عن ذلك.', 'پروژه‌ها، عددها، مسئولان تماس و فایل‌هایش هم حذف می‌شوند. این کار برگشت‌پذیر نیست.');
+  K('ws.deleteTitle', 'Delete {name}?', 'حذف {name}؟', '{name} حذف شود؟');
+  K('ws.deleteText', 'Their projects, numbers, contacts and files are deleted too. This cannot be undone.', 'ستُحذف مشاريعه وأرقامه وجهات اتصاله وملفاته أيضاً. لا يمكن التراجع عن ذلك.', 'پروژه‌ها، آمار، مخاطب‌ها و فایل‌هایش هم حذف می‌شوند. این کار برگشت‌پذیر نیست.');
   K('ws.tabs', 'Client sections', 'أقسام العميل', 'بخش‌های مشتری');
   K('ws.tab.overview', 'Overview', 'نظرة عامة', 'نمای کلی');
   K('ws.tab.projects', 'Projects', 'المشاريع', 'پروژه‌ها');
@@ -190,11 +190,11 @@
   K('ov.kUnread', 'Unread', 'غير مقروءة', 'خوانده‌نشده');
   K('ov.attention', 'Needs you', 'بانتظارك', 'منتظر شماست');
   K('ov.clear', 'All clear', 'لا شيء ينتظرك', 'چیزی منتظر شما نیست');
-  K('ov.waitFor', 'Waiting {ago}', 'ينتظر منذ {ago}', 'منتظر از {ago}');
+  K('ov.waitFor', 'Waiting {ago}', 'ينتظر منذ {ago}', 'از {ago} منتظر است');
   K('ov.noProjects', 'No projects yet', 'لا توجد مشاريع بعد', 'هنوز پروژه‌ای نیست');
   K('ov.details', 'Details', 'التفاصيل', 'جزئیات');
-  K('ov.added', 'Added', 'أُضيف', 'افزوده شد');
-  K('ov.linkName', 'Link name', 'اسم الرابط', 'نام پیوند');
+  K('ov.added', 'Added', 'أُضيف', 'تاریخ افزودن');
+  K('ov.linkName', 'Link name', 'اسم الرابط', 'نام لینک');
   K('pr.title', 'Project', 'المشروع', 'پروژه');
   K('pr.client', 'Client', 'العميل', 'مشتری');
   K('pr.status', 'Status', 'الحالة', 'وضعیت');
@@ -202,9 +202,9 @@
   K('pr.progress', 'Progress', 'التقدّم', 'پیشرفت');
   K('pr.progressVal', '{done} of {total}', '{done} من {total}', '{done} از {total}');
   K('pr.progressLabel', '{done} of {total} stages approved', 'اعتُمدت {done} من {total} مراحل', '{done} از {total} مرحله تأیید شده');
-  K('pr.due', 'Due', 'الموعد', 'سررسید');
+  K('pr.due', 'Due', 'الموعد', 'موعد');
   K('pr.owner', 'Owner', 'المسؤول', 'مسئول');
-  K('pr.updated', 'Updated', 'آخر تحديث', 'به‌روزرسانی');
+  K('pr.updated', 'Updated', 'آخر تحديث', 'آخرین تغییر');
   K('pr.emptyTitle', 'No projects yet', 'لا توجد مشاريع بعد', 'هنوز پروژه‌ای نیست');
   K('pr.sub', 'Every project, across clients.', 'كل المشاريع عبر العملاء.', 'همهٔ پروژه‌ها، در همهٔ مشتری‌ها.');
   K('pr.view', 'View', 'العرض', 'نما');
@@ -215,28 +215,28 @@
   K('pr.allStatus', 'Any status', 'أي حالة', 'هر وضعیتی');
   K('pr.allClients', 'Any client', 'أي عميل', 'هر مشتری‌ای');
   K('pr.boardEmpty', 'No projects', 'لا مشاريع', 'پروژه‌ای نیست');
-  K('pr.new', 'New project', 'مشروع جديد', 'پروژه جدید');
+  K('pr.new', 'New project', 'مشروع جديد', 'پروژهٔ جدید');
   K('pr.caption', 'Projects. Use a column heading to sort.', 'المشاريع. استخدم عنوان العمود للترتيب.', 'پروژه‌ها. برای مرتب‌سازی روی عنوان ستون بزنید.');
   // numbers: one row per platform per month; only the month and the platform are needed
-  K('soc.caption', 'Monthly numbers per platform.', 'الأرقام الشهرية لكل منصة.', 'عددهای ماهانه برای هر پلتفرم.');
-  K('soc.add', 'Add numbers', 'أضف أرقاماً', 'افزودن عدد');
-  K('soc.edit', 'Edit numbers', 'تعديل الأرقام', 'ویرایش عددها');
-  K('soc.editRow', 'Edit the numbers for {row}', 'تعديل أرقام {row}', 'ویرایش عددهای {row}');
-  K('soc.delRow', 'Delete the numbers for {row}', 'حذف أرقام {row}', 'حذف عددهای {row}');
-  K('soc.saved', 'Numbers saved', 'حُفظت الأرقام', 'عددها ذخیره شد');
-  K('soc.deleted', 'Numbers deleted', 'حُذفت الأرقام', 'عددها حذف شد');
-  K('soc.delTitle', 'Delete these numbers?', 'حذف هذه الأرقام؟', 'این عددها حذف شوند؟');
+  K('soc.caption', 'Monthly numbers per platform.', 'الأرقام الشهرية لكل منصة.', 'آمار ماهانهٔ هر پلتفرم.');
+  K('soc.add', 'Add numbers', 'أضف أرقاماً', 'افزودن آمار');
+  K('soc.edit', 'Edit numbers', 'تعديل الأرقام', 'ویرایش آمار');
+  K('soc.editRow', 'Edit the numbers for {row}', 'تعديل أرقام {row}', 'ویرایش آمار {row}');
+  K('soc.delRow', 'Delete the numbers for {row}', 'حذف أرقام {row}', 'حذف آمار {row}');
+  K('soc.saved', 'Numbers saved', 'حُفظت الأرقام', 'آمار ذخیره شد');
+  K('soc.deleted', 'Numbers deleted', 'حُذفت الأرقام', 'آمار حذف شد');
+  K('soc.delTitle', 'Delete these numbers?', 'حذف هذه الأرقام؟', 'این آمار حذف شود؟');
   K('soc.delText', '{platform}, {month}. This cannot be undone.', '{platform}، {month}. لا يمكن التراجع عن ذلك.', '{platform}، {month}. این کار برگشت‌پذیر نیست.');
-  K('soc.emptyTitle', 'No numbers yet', 'لا توجد أرقام بعد', 'هنوز عددی نیست');
+  K('soc.emptyTitle', 'No numbers yet', 'لا توجد أرقام بعد', 'هنوز آماری نیست');
   K('soc.colMonth', 'Month', 'الشهر', 'ماه');
   K('soc.colPlatform', 'Platform', 'المنصة', 'پلتفرم');
   K('soc.colFollowers', 'Followers', 'المتابعون', 'دنبال‌کنندگان');
   K('soc.colReach', 'Reach', 'الوصول', 'دسترسی');
   K('soc.colEngagement', 'Engagement', 'التفاعل', 'تعامل');
   K('soc.colImpressions', 'Impressions', 'المشاهدات', 'نمایش‌ها');
-  K('soc.colShot', 'Screenshot', 'لقطة الشاشة', 'تصویر صفحه');
-  K('soc.shotAlt', 'Screenshot of {row}', 'لقطة شاشة: {row}', 'تصویر صفحه: {row}');
-  K('soc.shotOpen', 'Open the screenshot for {row}', 'افتح لقطة الشاشة: {row}', 'باز کردن تصویر صفحه: {row}');
+  K('soc.colShot', 'Screenshot', 'لقطة الشاشة', 'اسکرین‌شات');
+  K('soc.shotAlt', 'Screenshot of {row}', 'لقطة شاشة: {row}', 'اسکرین‌شات {row}');
+  K('soc.shotOpen', 'Open the screenshot for {row}', 'افتح لقطة الشاشة: {row}', 'باز کردن اسکرین‌شات {row}');
   K('soc.shotFile', 'Open the original file', 'افتح الملف الأصلي', 'باز کردن فایل اصلی');
   K('soc.noShot', 'None', 'لا شيء', 'ندارد');
   K('soc.fMonth', 'Month', 'الشهر', 'ماه');
@@ -246,44 +246,45 @@
   K('soc.fEngagement', 'Engagement (%)', 'التفاعل (%)', 'تعامل (٪)');
   K('soc.fImpressions', 'Impressions', 'المشاهدات', 'نمایش‌ها');
   K('soc.fNote', 'Note', 'ملاحظة', 'یادداشت');
-  K('soc.fShot', 'Screenshot', 'لقطة الشاشة', 'تصویر صفحه');
+  K('soc.fShot', 'Screenshot', 'لقطة الشاشة', 'اسکرین‌شات');
   K('soc.choose', 'Choose image', 'اختر صورة', 'انتخاب تصویر');
-  K('soc.kept', 'Kept from before', 'محفوظة من قبل', 'از قبل نگه داشته شده');
+  K('soc.kept', 'Kept from before', 'محفوظة من قبل', 'از قبل مانده');
   K('soc.errMonth', 'Choose a month.', 'اختر شهراً.', 'یک ماه انتخاب کنید.');
-  K('soc.errNumber', 'Numbers can’t be negative, and must be numbers.', 'لا يمكن أن تكون الأرقام سالبة، ويجب أن تكون أرقاماً.', 'عدد نمی‌تواند منفی باشد و باید عدد باشد.');
-  K('soc.errTaken', '{platform} already has numbers for {month}. Edit that row instead.', 'لدى {platform} أرقام لشهر {month} من قبل. عدّل ذلك الصف بدلاً من ذلك.', 'برای {platform} در {month} قبلاً عدد ثبت شده. همان ردیف را ویرایش کنید.');
+  K('soc.errNumber', 'Numbers can’t be negative, and must be numbers.', 'لا يمكن أن تكون الأرقام سالبة، ويجب أن تكون أرقاماً.', 'فقط عدد بنویسید، عدد منفی هم نمی‌شود.');
+  K('soc.errTaken', '{platform} already has numbers for {month}. Edit that row instead.', 'لدى {platform} أرقام لشهر {month} من قبل. عدّل ذلك الصف بدلاً من ذلك.', '{platform} برای {month} قبلاً آمار دارد. همان ردیف را ویرایش کنید.');
   // contacts and notes (inside Details)
-  K('ct.contacts', 'Contacts', 'جهات الاتصال', 'مسئولان تماس');
-  K('ct.add', 'Add contact', 'أضف جهة اتصال', 'افزودن مسئول تماس');
-  K('ct.empty', 'No contacts yet', 'لا توجد جهات اتصال بعد', 'هنوز مسئول تماسی نیست');
+  K('ct.contacts', 'Contacts', 'جهات الاتصال', 'مخاطب‌ها');
+  K('ct.add', 'Add contact', 'أضف جهة اتصال', 'افزودن مخاطب');
+  K('ct.empty', 'No contacts yet', 'لا توجد جهات اتصال بعد', 'هنوز مخاطبی نیست');
   K('ct.colName', 'Name', 'الاسم', 'نام');
   K('ct.colRole', 'Role', 'المسمى', 'سمت');
   K('ct.colEmail', 'Email', 'البريد الإلكتروني', 'ایمیل');
   K('ct.colPhone', 'Phone', 'الهاتف', 'تلفن');
-  K('ct.max', 'Up to 20 contacts for each client.', 'حتى 20 جهة اتصال لكل عميل.', 'تا ۲۰ مسئول تماس برای هر مشتری.');
+  K('ct.max', 'Up to 20 contacts for each client.', 'حتى 20 جهة اتصال لكل عميل.', 'حداکثر ۲۰ مخاطب برای هر مشتری.');
   K('ct.notes', 'Notes', 'ملاحظات', 'یادداشت‌ها');
   K('ct.notesSaved', 'Notes saved', 'حُفظت الملاحظات', 'یادداشت‌ها ذخیره شد');
-  K('ct.contactEdit', 'Edit contact', 'تعديل جهة الاتصال', 'ویرایش مسئول تماس');
-  K('ct.contactNew', 'New contact', 'جهة اتصال جديدة', 'مسئول تماس جدید');
-  K('ct.delTitle', 'Remove {name}?', 'إزالة {name}؟', 'حذف {name}؟');
-  K('ct.delText', 'This person is removed from the client. This cannot be undone.', 'تُزال هذه الجهة من العميل. لا يمكن التراجع عن ذلك.', 'این فرد از مشتری حذف می‌شود. این کار برگشت‌پذیر نیست.');
-  K('ct.removed', 'Contact removed', 'أُزيلت جهة الاتصال', 'مسئول تماس حذف شد');
+  K('ct.contactEdit', 'Edit contact', 'تعديل جهة الاتصال', 'ویرایش مخاطب');
+  K('ct.contactNew', 'New contact', 'جهة اتصال جديدة', 'مخاطب جدید');
+  K('ct.delTitle', 'Remove {name}?', 'إزالة {name}؟', '{name} حذف شود؟');
+  K('ct.delText', 'This person is removed from the client. This cannot be undone.', 'تُزال هذه الجهة من العميل. لا يمكن التراجع عن ذلك.', 'این شخص از مشتری حذف می‌شود. این کار برگشت‌پذیر نیست.');
+  K('ct.removed', 'Contact removed', 'أُزيلت جهة الاتصال', 'مخاطب حذف شد');
   // share: the link, the sent mark, the messages, the code
-  K('acc.link', 'Client link', 'رابط العميل', 'پیوند مشتری');
+  K('acc.link', 'Client link', 'رابط العميل', 'لینک مشتری');
   K('acc.open', 'Open', 'فتح', 'باز کردن');
-  K('acc.newLink', 'New link', 'رابط جديد', 'پیوند تازه');
-  K('acc.copyLink', 'Copy link', 'نسخ الرابط', 'کپی پیوند');
+  K('acc.newLink', 'New link', 'رابط جديد', 'لینک جدید');
+  K('acc.copyLink', 'Copy link', 'نسخ الرابط', 'کپی لینک');
   K('acc.copyEn', 'Copy English message', 'نسخ رسالة بالإنجليزية', 'کپی پیام انگلیسی');
   K('acc.copyAr', 'Copy Arabic message', 'نسخ رسالة بالعربية', 'کپی پیام عربی');
-  K('acc.markSent', 'Mark as sent', 'علّم كمُرسَل', 'علامت فرستاده‌شد');
-  K('acc.unmark', 'Clear the mark', 'أزِل العلامة', 'پاک‌کردن علامت');
-  K('acc.sentOn', 'Sent {date}', 'أُرسل في {date}', 'فرستاده شد در {date}');
-  K('acc.marked', 'Marked as sent', 'عُلّم كمُرسَل', 'علامت فرستاده‌شده خورد');
-  K('acc.unmarked', 'Mark cleared', 'أُزيلت العلامة', 'علامت پاک شد');
-  K('acc.reset', 'Make a new link', 'إنشاء رابط جديد', 'ساخت پیوند تازه');
-  K('acc.resetHelp', 'The old link and code stop working at once. Send the new link to the client.', 'يتوقف الرابط والرمز القديمان فوراً. أرسل الرابط الجديد إلى العميل.', 'پیوند و رمز قدیمی فوراً از کار می‌افتند. پیوند تازه را برای مشتری بفرستید.');
-  K('acc.resetTitle', 'Make a new link for {name}?', 'إنشاء رابط جديد لـ {name}؟', 'پیوند تازه برای {name} بسازیم؟');
-  K('acc.copyFail', 'The link could not be copied. Copy it by hand from the field.', 'تعذّر نسخ الرابط. انسخه يدوياً من الحقل.', 'پیوند کپی نشد. آن را از کادر دستی کپی کنید.');
+  K('acc.copyFa', 'Copy Persian message', 'نسخ رسالة بالفارسية', 'کپی پیام فارسی');
+  K('acc.markSent', 'Mark as sent', 'علّم كمُرسَل', 'فرستاده شد');
+  K('acc.unmark', 'Clear the mark', 'أزِل العلامة', 'برداشتن علامت');
+  K('acc.sentOn', 'Sent {date}', 'أُرسل في {date}', 'فرستاده‌شده در {date}');
+  K('acc.marked', 'Marked as sent', 'عُلّم كمُرسَل', 'علامت «فرستاده شد» خورد');
+  K('acc.unmarked', 'Mark cleared', 'أُزيلت العلامة', 'علامت برداشته شد');
+  K('acc.reset', 'Make a new link', 'إنشاء رابط جديد', 'ساختن لینک جدید');
+  K('acc.resetHelp', 'The old link and code stop working at once. Send the new link to the client.', 'يتوقف الرابط والرمز القديمان فوراً. أرسل الرابط الجديد إلى العميل.', 'لینک و رمز قدیمی فوراً از کار می‌افتند. لینک جدید را برای مشتری بفرستید.');
+  K('acc.resetTitle', 'Make a new link for {name}?', 'إنشاء رابط جديد لـ {name}؟', 'برای {name} لینک جدید ساخته شود؟');
+  K('acc.copyFail', 'The link could not be copied. Copy it by hand from the field.', 'تعذّر نسخ الرابط. انسخه يدوياً من الحقل.', 'لینک کپی نشد. خودتان آن را از کادر کپی کنید.');
   K('acc.msgCopied', 'Message copied', 'نُسخت الرسالة', 'پیام کپی شد');
   K('preview.open', 'Preview', 'معاينة', 'پیش‌نمایش');
   K('preview.title', 'Open the client preview', 'فتح معاينة صفحة العميل', 'باز کردن پیش‌نمایش صفحهٔ مشتری');
@@ -294,13 +295,13 @@
   K('act.showAll', 'Show all', 'عرض الكل', 'نمایش همه');
   K('act.showLess', 'Show less', 'عرض أقل', 'نمایش کمتر');
   K('act.empty', 'No activity yet', 'لا يوجد نشاط بعد', 'هنوز فعالیتی نیست');
-  K('act.emptyText', 'Likes, comments and approvals appear here.', 'تظهر الإعجابات والتعليقات والموافقات هنا.', 'پسندها، دیدگاه‌ها و تأییدها اینجا می‌آیند.');
+  K('act.emptyText', 'Likes, comments and approvals appear here.', 'تظهر الإعجابات والتعليقات والموافقات هنا.', 'لایک‌ها، نظرها و تأییدها اینجا دیده می‌شوند.');
   K('act.started', 'Project started', 'بدأ المشروع', 'پروژه شروع شد');
   K('act.added', 'Added {title}', 'أُضيف {title}', '{title} اضافه شد');
   K('act.team', 'The team replied', 'ردّ الفريق', 'تیم پاسخ داد');
-  K('act.comment', 'The client commented', 'علّق العميل', 'مشتری دیدگاه گذاشت');
+  K('act.comment', 'The client commented', 'علّق العميل', 'مشتری نظر داد');
   K('act.approved', 'The client approved {title}', 'وافق العميل على {title}', 'مشتری {title} را تأیید کرد');
-  K('act.changes', 'The client asked for changes to {title}', 'طلب العميل تعديلات على {title}', 'مشتری برای {title} اصلاح خواست');
+  K('act.changes', 'The client asked for changes to {title}', 'طلب العميل تعديلات على {title}', 'مشتری برای {title} درخواست اصلاح داد');
   K('act.liked', 'The client liked {title}', 'أعجب العميل بـ{title}', 'مشتری {title} را پسندید');
   K('act.disliked', 'The client disliked {title}', 'لم يُعجب العميل بـ{title}', 'مشتری {title} را نپسندید');
   K('act.reacted', 'The client reacted to {title}', 'تفاعل العميل مع {title}', 'مشتری به {title} واکنش نشان داد');
@@ -316,27 +317,27 @@
   K('apr.colSince', 'Waiting since', 'منتظر منذ', 'منتظر از');
   K('apr.colVersion', 'Version', 'الإصدار', 'نسخه');
   K('apr.colNote', 'Client’s note', 'ملاحظة العميل', 'یادداشت مشتری');
-  K('apr.caption', 'Items waiting for the client, or with changes requested.', 'عناصر تنتظر العميل، أو عليها طلب تعديلات.', 'مواردی که منتظر مشتری‌اند، یا اصلاح خواسته‌اند.');
+  K('apr.caption', 'Items waiting for the client, or with changes requested.', 'عناصر تنتظر العميل، أو عليها طلب تعديلات.', 'مواردی که منتظر مشتری‌اند یا درخواست اصلاح دارند.');
   K('apr.version', 'Version {n}', 'الإصدار {n}', 'نسخهٔ {n}');
   K('apr.emptyTitle', 'Nothing is waiting', 'لا شيء ينتظر', 'چیزی منتظر نیست');
   K('apr.emptyFilter', 'Nothing matches this filter', 'لا شيء يطابق هذا الفلتر', 'با این فیلتر چیزی پیدا نشد');
-  K('inb.sub', 'What clients did, newest first.', 'ما فعله العملاء، من الأحدث.', 'کارهای مشتری‌ها، از تازه به قدیمی.');
+  K('inb.sub', 'What clients did, newest first.', 'ما فعله العملاء، من الأحدث.', 'کارهای مشتری‌ها، اول جدیدترین‌ها.');
   K('inb.all', 'All', 'الكل', 'همه');
   K('inb.unread', 'Unread', 'غير مقروء', 'خوانده‌نشده');
-  K('inb.markAll', 'Mark all as read', 'ضع الكل كمقروء', 'همه را خوانده علامت بزن');
-  K('inb.markRead', 'Mark as read', 'ضع كمقروء', 'خوانده علامت بزن');
+  K('inb.markAll', 'Mark all as read', 'ضع الكل كمقروء', 'همه خوانده شد');
+  K('inb.markRead', 'Mark as read', 'ضع كمقروء', 'خوانده شد');
   K('inb.unreadLabel', 'Unread', 'غير مقروء', 'خوانده‌نشده');
-  K('inb.allRead', 'All marked as read', 'وُضعت كل الرسائل كمقروءة', 'همه خوانده علامت خورد');
+  K('inb.allRead', 'All marked as read', 'وُضعت كل الرسائل كمقروءة', 'همه خوانده‌شده علامت خورد');
   K('inb.emptyTitle', 'Nothing from clients yet', 'لا شيء من العملاء بعد', 'هنوز چیزی از مشتری‌ها نیست');
-  K('inb.noUnreadTitle', 'Nothing unread', 'لا شيء غير مقروء', 'چیز خوانده‌نشده‌ای نیست');
-  K('bell.comment', '{who} commented on {what}', '{who} علّق على {what}', '{who} درباره {what} دیدگاه گذاشت');
+  K('inb.noUnreadTitle', 'Nothing unread', 'لا شيء غير مقروء', 'مورد خوانده‌نشده‌ای نیست');
+  K('bell.comment', '{who} commented on {what}', '{who} علّق على {what}', '{who} دربارهٔ {what} نظر داد');
   K('bell.approve', '{who} approved {what}', 'وافق {who} على {what}', '{who} {what} را تأیید کرد');
-  K('bell.changes', '{who} asked for changes to {what}', 'طلب {who} تعديلات على {what}', '{who} برای {what} اصلاح خواست');
+  K('bell.changes', '{who} asked for changes to {what}', 'طلب {who} تعديلات على {what}', '{who} برای {what} درخواست اصلاح داد');
   K('bell.like', '{who} liked {what}', 'أعجب {who} بـ{what}', '{who} {what} را پسندید');
   K('bell.dislike', '{who} disliked {what}', 'لم يُعجب {who} بـ{what}', '{who} {what} را نپسندید');
   K('bell.reaction', '{who} reacted to {what}', 'تفاعل {who} مع {what}', '{who} به {what} واکنش نشان داد');
   K('bell.body', '{body}', '{body}', '{body}');
-  K('bell.badge', 'New from clients: {n}', 'جديد من العملاء: {n}', 'تازه از مشتری‌ها: {n}');
+  K('bell.badge', 'New from clients: {n}', 'جديد من العملاء: {n}', 'جدید از مشتری‌ها: {n}');
   K('bell.open', 'Open', 'فتح', 'باز کردن');
   K('unreadBadge', '{n} unread', '{n} غير مقروء', '{n} خوانده‌نشده');
   // sample data (local mode)
@@ -344,10 +345,10 @@
   K('sample.banner', 'Sample data is loaded.', 'البيانات التجريبية محمّلة.', 'دادهٔ نمونه بارگذاری شده است.');
   K('sample.remove', 'Remove sample data', 'إزالة البيانات التجريبية', 'حذف دادهٔ نمونه');
   K('sample.removeTitle', 'Remove the sample data?', 'إزالة البيانات التجريبية؟', 'دادهٔ نمونه حذف شود؟');
-  K('sample.removeText', 'The three sample clients, with their projects, files, comments and numbers, are removed. Your own clients stay.', 'تُزال الشركات التجريبية الثلاث مع مشاريعها وملفاتها وتعليقاتها وأرقامها. يبقى عملاؤك الحقيقيون.', 'سه مشتری نمونه با پروژه‌ها، فایل‌ها، دیدگاه‌ها و عددهایشان حذف می‌شوند. مشتری‌های واقعی شما می‌مانند.');
+  K('sample.removeText', 'The three sample clients, with their projects, files, comments and numbers, are removed. Your own clients stay.', 'تُزال الشركات التجريبية الثلاث مع مشاريعها وملفاتها وتعليقاتها وأرقامها. يبقى عملاؤك الحقيقيون.', 'سه مشتری نمونه با پروژه‌ها، فایل‌ها، نظرها و آمارشان حذف می‌شوند. مشتری‌های واقعی شما می‌مانند.');
   K('sample.loaded', 'Sample data loaded.', 'تم تحميل البيانات التجريبية.', 'دادهٔ نمونه بارگذاری شد.');
   K('sample.removed', 'Sample data removed.', 'أُزيلت البيانات التجريبية.', 'دادهٔ نمونه حذف شد.');
-  K('sample.conflict', 'A client already uses one of the sample link names. Rename or remove that client first.', 'يستخدم عميل ما أحد أسماء الروابط التجريبية. غيّر اسمه أو أزِله أولاً.', 'مشتری دیگری از یکی از نام‌های پیوند نمونه استفاده می‌کند. ابتدا آن را تغییر نام دهید یا حذف کنید.');
+  K('sample.conflict', 'A client already uses one of the sample link names. Rename or remove that client first.', 'يستخدم عميل ما أحد أسماء الروابط التجريبية. غيّر اسمه أو أزِله أولاً.', 'مشتری دیگری از یکی از نام‌های لینک نمونه استفاده می‌کند. ابتدا آن را تغییر نام دهید یا حذف کنید.');
   DICT.en['clients.title'] = 'Clients'; DICT.ar['clients.title'] = 'العملاء'; DICT.fa['clients.title'] = 'مشتری‌ها';
   MA.i18n.add(DICT);
 
@@ -1258,6 +1259,7 @@
     const more = can ? MA.ui.iconBtn('moreV', { tip: t('ws.more'), menu: true, onclick: e => MA.ui.menu(e.currentTarget, [
       { label: t('acc.copyEn'), icon: 'chat', run: () => MA.copy(message(c, 'en'), t('acc.msgCopied')) },
       { label: t('acc.copyAr'), icon: 'chat', run: () => MA.copy(message(c, 'ar'), t('acc.msgCopied')) },
+      { label: t('acc.copyFa'), icon: 'chat', run: () => MA.copy(message(c, 'fa'), t('acc.msgCopied')) },
       { label: t(s.sentAt ? 'acc.unmark' : 'acc.markSent'), icon: s.sentAt ? 'close' : 'check', run: () => markSent(c.id, !s.sentAt) },
       { label: t('acc.reset'), icon: 'refresh', run: () => resetCode(c) }, '-',
       { label: t('ws.delete'), icon: 'trash', danger: true, run: () => deleteClient(c) },
@@ -1549,6 +1551,8 @@
   /** A ready message for the client, with the link in it. */
   const message = (c, lang) => lang === 'ar'
     ? `مرحباً ${dn(c)}، هذه صفحة مشروعكم مع ميراس:\n${clientUrl(c)}\nافتحوا الرابط واكتبوا اسمكم فقط.`
+    : lang === 'fa'
+    ? `سلام ${dn(c)}، این صفحهٔ پروژهٔ شما با میراس است:\n${clientUrl(c)}\nلینک را باز کنید و فقط نام خود را بنویسید.`
     : `Hello ${dn(c)}, this is your project page with MIRAS:\n${clientUrl(c)}\nOpen the link and write your name.`;
 
   /* ---------- activity: client events and team replies for this client (or one project), newest first ---------- */

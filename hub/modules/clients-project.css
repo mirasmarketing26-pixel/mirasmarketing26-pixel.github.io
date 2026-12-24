@@ -244,7 +244,7 @@ button.cp-thumb:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .cp-danger { padding-top: 14px; border-top: 1px solid var(--line); }
 
 /* ---------- the wizard: a full-screen dialog (.cp-full) or the page ---------- */
-.modal.cp-full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+.modal.cp-full { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
 .modal-wrap:has(> .modal.cp-full) { padding: 0; }
 .modal.cp-full > .modal-body { padding: 0; flex: 1 1 auto; min-height: 0; overflow: auto; }
 .modal.cp-full > .modal-head { padding: 16px 24px 12px; border-bottom: 1px solid var(--line); }
