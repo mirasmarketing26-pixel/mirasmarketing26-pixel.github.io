@@ -166,3 +166,7 @@ html[dir=rtl] .hb-card{padding:11px 14px 10px 10px}
 
 /* the filters above the client lists stay next to each other */
 @media (min-width:761px){.cl-toolbar > .select{width:auto;min-width:170px;max-width:260px}}
+
+/* week cards: a long status goes to a second line and stays inside the card */
+.pl-cal.week .pl-chip .pl-sti{white-space:normal;max-width:100%;min-width:0;text-align:start}
+.pl-cal.week .pl-chip .pl-sti .i{flex:none}
