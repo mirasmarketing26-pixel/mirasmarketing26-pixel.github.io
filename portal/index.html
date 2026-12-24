@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<!-- Deployment switch: empty = local mode (this browser). Set to a server origin to use that server. The live hosts below switch on by themselves. -->
+<meta name="miras-portal-api" content="">
+<title>MIRAS client portal</title>
+<meta name="description" content="Private project portal for MIRAS clients: progress, reviews, comments and numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="portal.css">
+<script>
+  // Read the deployment switch before api.js loads. Empty string keeps local mode (this browser only: previews and tests).
+  // On the live site the data comes from the online database (on Bluehost), reached through this same site.
+  (function () {
+    var m = document.querySelector('meta[name="miras-portal-api"]');
+    var base = m ? String(m.getAttribute('content') || '').trim() : '';
+    if (!base && /^((www\.)?mirasmarketing\.com|miras-website-delta\.vercel\.app)$/.test(location.hostname)) base = location.origin;
+    window.PORTAL_API_BASE = base;
+  })();
+</script>
+<style>
+  /* Preview (the team's view of a client's page, local mode only): dark text on a pale band, so it reads at any size. */
+  .preview-banner { margin: 0; padding: 12px 16px; background: #FFF3C4; color: #2B2100; border-bottom: 2px solid #B7791F; font-size: 15px; font-weight: 600; line-height: 1.5; text-align: center; }
+  .preview-banner[hidden] { display: none; }
+  .preview-note { margin: 0; padding: 8px 12px; font-size: 14px; line-height: 1.5; color: #2B2100; background: #FFF3C4; }
+</style>
+<script src="templates.js"></script>
+<script src="api.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="sr-only" data-i18n="brand">MIRAS</span>
+    </a>
+    <div class="top-tools">
+      <nav class="lang" aria-label="Language" data-i18n-aria="langLabel">
+        <a href="?lang=en" data-lang="en" hreflang="en" lang="en">English</a>
+        <a href="?lang=ar" data-lang="ar" hreflang="ar" lang="ar">العربية</a>
+      </nav>
+      <button class="btn btn-ghost btn-small" type="button" id="signout" data-i18n="signOut" hidden>Sign out</button>
+    </div>
+  </div>
+  <svg class="tide tide-top" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 8 C 25 0, 50 0, 75 8 S 125 16, 150 8 S 200 0, 225 8 S 275 16, 300 8 S 350 0, 375 8 S 425 16, 450 8 S 500 0, 525 8 S 575 16, 600 8 S 650 0, 675 8 S 725 16, 750 8 S 800 0, 825 8 S 875 16, 900 8 S 950 0, 975 8 S 1025 16, 1050 8 S 1100 0, 1125 8 S 1175 16, 1200 8"/></svg>
+</header>
+
+<div class="preview-banner" id="preview-banner" role="status" hidden></div>
+
+<main id="main" tabindex="-1">
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <div id="view" aria-live="off"></div>
+</main>
+
+<footer class="foot">
+  <p><span class="brand-mark brand-mark-small" aria-hidden="true"></span> <span data-i18n="footer">Lusail, Qatar</span></p>
+</footer>
+
+<dialog id="dlg-approve" class="dlg" aria-labelledby="dlg-approve-title" aria-describedby="dlg-approve-text">
+  <form method="dialog" class="dlg-form" id="form-approve">
+    <h2 id="dlg-approve-title" class="dlg-title" data-i18n="approveTitle">Approve this?</h2>
+    <p id="dlg-approve-text" class="dlg-text"></p>
+    <p class="field-error" id="err-approve" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button class="btn btn-primary" type="submit" id="approve-confirm" value="confirm" data-i18n="approveConfirm">Approve</button>
+      <button class="btn btn-ghost" type="button" data-close data-i18n="cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-changes" class="dlg" aria-labelledby="dlg-changes-title" aria-describedby="dlg-changes-text">
+  <form class="dlg-form" id="form-changes" novalidate>
+    <h2 id="dlg-changes-title" class="dlg-title" data-i18n="changesTitle">Request changes</h2>
+    <p id="dlg-changes-text" class="dlg-text"></p>
+    <div class="field">
+      <label for="changes-note" class="field-label" data-i18n="changesLabel">What should change?</label>
+      <textarea id="changes-note" class="input textarea" rows="4" maxlength="1000" required aria-describedby="changes-count changes-hint"></textarea>
+      <p class="hint" id="changes-hint" data-i18n="changesHint">Be specific. The Miras team receives this note.</p>
+      <p class="counter" id="changes-count" aria-live="off">0 / 1000</p>
+    </div>
+    <p class="field-error" id="err-changes" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button class="btn btn-primary" type="submit" id="changes-confirm" data-i18n="changesSend">Send request</button>
+      <button class="btn btn-ghost" type="button" data-close data-i18n="cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-shot" class="dlg dlg-wide" aria-labelledby="dlg-shot-title">
+  <div class="dlg-form">
+    <h2 id="dlg-shot-title" class="dlg-title"></h2>
+    <div class="shot-frame" id="shot-frame"><p class="shot-note" id="shot-note" hidden></p><img id="shot-img" alt="" hidden></div>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" data-close data-i18n="close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+  // Test loader: only when ?test=<name> is present. Loads tests/<name>.test.js (name: letters, digits, _ and -).
+  (function () {
+    var m = /[?&]test=([^&#]*)/.exec(location.search);
+    if (!m) return;
+    var name = decodeURIComponent(m[1]);
+    if (!/^[\w-]+$/.test(name)) { console.log('TEST FAIL bad test name'); return; }
+    var s = document.createElement('script');
+    s.src = 'tests/' + name + '.test.js';
+    s.onerror = function () { console.log('TEST FAIL could not load ' + name + '.test.js'); };
+    document.body.appendChild(s);
+  })();
+</script>
+</body>
+</html>

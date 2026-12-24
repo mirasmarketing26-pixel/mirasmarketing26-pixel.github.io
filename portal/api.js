@@ -2,7 +2,7 @@
  * PortalAPI: the client portal data layer. The contract is portal/API.md.
  *  - Local mode (window.PORTAL_API_BASE empty or missing): everything is kept in this browser.
  *    Data: localStorage 'miras.portal.v1'. Client session: sessionStorage. Files: IndexedDB 'miras-admin' / 'files'.
- *  - Remote mode (window.PORTAL_API_BASE = 'https://…'): the same calls go to the Worker in portal/worker/.
+ *  - Remote mode (window.PORTAL_API_BASE = 'https://…'): the same calls go to the portal server on Bluehost.
  * Every method returns a Promise. A failure rejects with an Error whose .code is
  * 'unauthorised' | 'not_found' | 'invalid' | 'conflict' | 'server'.
  * Extra fields on errors (additive): .status (remote), .reason ('locked' after too many wrong codes), .retryAfter (seconds).
@@ -45,7 +45,7 @@
       return new URL('../assets/', s && s.src ? s.src : global.location.href).href;
     } catch (e) { return ''; }
   })();
-  // Limits. Same numbers as portal/worker/src/validate.js. MAX.contacts is a count.
+  // Limits. Same numbers as the server's validate.php. MAX.contacts is a count.
   var MAX = {
     name: 120, title: 200, service: 80, body: 2000, note: 1000, metricNote: 500, email: 254, url: 2000, steps: 50, inbox: 200, ids: 100,
     summary: 1000, description: 2000, owner: 120, fileName: 255, role: 80, industry: 80, phone: 30, website: 200, notes: 5000,
@@ -93,7 +93,7 @@
     return toHex(new Uint8Array(digest));
   }
 
-  // Code hash scheme (shared with the Worker): hex(SHA-256(saltHex + ':' + normalisedCode)).
+  // Code hash scheme (shared with the server): hex(SHA-256(saltHex + ':' + normalisedCode)).
   function codeHash(salt, code) { return sha256Hex(salt + ':' + code); }
 
   function sameText(a, b) {
@@ -1094,7 +1094,7 @@
   }
 
   // ---------------------------------------------------------------- local: activity log (doc.events)
-  // The same rules as the Worker's project_events (portal/worker/src/store.js). One entry for each change the team makes:
+  // The same rules as the server's project_events (store.php). One entry for each change the team makes:
   // a project's status; a step's status, due date or owner; a deliverable's status, due date or file. Only a real change is
   // logged, in the same save as the change. Client actions are not logged here (they have their own notifications).
   var ARROW = '→';
@@ -1711,16 +1711,20 @@
 
   function enc(v) { return encodeURIComponent(String(v)); }
 
+  // Two steps: the site gives permission (a ticket, valid for 10 minutes), then the file goes straight to the portal server.
+  // Sent through the site instead, a big file would hit the site host's size limit.
   async function remoteUpload(file) {
     checkFile(file);
+    var permit = await rq('POST', '/api/admin/upload-ticket', {});
+    if (typeof permit.url !== 'string' || typeof permit.ticket !== 'string') throw fail('server', 'Unexpected response from the server.');
     var res, raw;
     try {
-      res = await fetch(BASE + '/api/admin/upload', {
-        method: 'POST', credentials: 'include', headers: { 'Content-Type': file.type }, body: file
+      res = await fetch(permit.url, {
+        method: 'POST', credentials: 'omit', headers: { 'Content-Type': file.type, 'X-Upload-Ticket': permit.ticket }, body: file
       });
       raw = await res.text();
     } catch (e) {
-      throw fail('server', 'Network error. Check your connection and try again.');
+      throw fail('server', 'The upload did not go through. Check your connection and try again.');
     }
     var data = null;
     try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = null; }
@@ -1805,7 +1809,7 @@
   };
 
   var remoteClient = {
-    /** Signs in with a link name and code; the name is optional. Remote: the Worker sets an HttpOnly session cookie. */
+    /** Signs in with a link name and code; the name is optional. Remote: the server sets an HttpOnly session cookie. */
     login: function (input) {
       input = input || {};
       return rq('POST', '/api/client/login', { slug: input.slug, code: input.code, name: input.name });
@@ -1871,7 +1875,7 @@
     deleteMetric: function (id) { return rq('DELETE', '/api/admin/metrics/' + enc(id)); },
     /** Adds a team comment to a project. Resolves { comment }. */
     teamComment: function (input) { return rq('POST', '/api/admin/comments', input || {}); },
-    /** Uploads a file to R2. Resolves { url } where url is /files/<key>. */
+    /** Uploads a file to the portal server. Resolves { url } where url is /files/<key>. */
     upload: remoteUpload,
     /** The team inbox, newest first. Resolves { items, unread }. */
     listNotifications: function (opts) { return rq('GET', '/api/admin/inbox' + (opts && opts.unreadOnly ? '?unreadOnly=1' : '')); },
@@ -1884,7 +1888,7 @@
   /**
    * Resolves a stored url to something an <img>, <video>, <a> or <iframe> can load.
    * Local: idb:portal refs become a blob: URL made from IndexedDB (cached per page). Remote: /files/<key> becomes an absolute URL;
-   * with { team: true } (the admin dashboard) it becomes /api/admin/files/<key>, which sits behind Cloudflare Access.
+   * with { team: true } (the admin dashboard) it becomes /api/admin/files/<key>, which needs the admin sign-in.
    * Returns '' when the url is empty, unknown or the file is missing. Never returns javascript: or data: URLs.
    */
   async function fileUrl(url, options) {

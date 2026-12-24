@@ -1,7 +1,7 @@
 /*
  * Ready project templates for the Miras portal. Shared by the admin and the client portal.
  * Local mode (api.js) reads window.PORTAL_TEMPLATES when a project is created with a templateKey.
- * The Worker keeps a copy in portal/worker/src/templates.js; portal/worker/test/worker.test.js fails when the two differ.
+ * The portal server keeps a copy in templates.json: change both together.
  * Edit this file first, then copy the array across.
  *
  * Shape: { key, name: {en, ar}, summary: {en, ar}, steps: [ { title: {en, ar}, description: {en, ar},
