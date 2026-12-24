@@ -63,24 +63,12 @@
   <p><span class="brand-mark brand-mark-small" aria-hidden="true"></span> <span data-i18n="footer">Lusail, Qatar</span></p>
 </footer>
 
-<dialog id="dlg-approve" class="dlg" aria-labelledby="dlg-approve-title" aria-describedby="dlg-approve-text">
-  <form method="dialog" class="dlg-form" id="form-approve">
-    <h2 id="dlg-approve-title" class="dlg-title" data-i18n="approveTitle">Approve this?</h2>
-    <p id="dlg-approve-text" class="dlg-text"></p>
-    <p class="field-error" id="err-approve" role="alert" hidden></p>
-    <div class="dlg-actions">
-      <button class="btn btn-primary" type="submit" id="approve-confirm" value="confirm" data-i18n="approveConfirm">Approve</button>
-      <button class="btn btn-ghost" type="button" data-close data-i18n="cancel">Cancel</button>
-    </div>
-  </form>
-</dialog>
-
 <dialog id="dlg-changes" class="dlg" aria-labelledby="dlg-changes-title" aria-describedby="dlg-changes-text">
   <form class="dlg-form" id="form-changes" novalidate>
-    <h2 id="dlg-changes-title" class="dlg-title" data-i18n="changesTitle">Request changes</h2>
+    <h2 id="dlg-changes-title" class="dlg-title" data-i18n="changesTitle">What should change?</h2>
     <p id="dlg-changes-text" class="dlg-text"></p>
     <div class="field">
-      <label for="changes-note" class="field-label" data-i18n="changesLabel">What should change?</label>
+      <label for="changes-note" class="field-label" data-i18n="changesLabel">Your comment</label>
       <textarea id="changes-note" class="input textarea" rows="4" maxlength="1000" required aria-describedby="changes-count changes-hint"></textarea>
       <p class="hint" id="changes-hint" data-i18n="changesHint">Be specific. The Miras team receives this note.</p>
       <p class="counter" id="changes-count" aria-live="off">0 / 1000</p>
@@ -102,6 +90,8 @@
     </div>
   </div>
 </dialog>
+
+<dialog id="dlg-file" class="dlg dlg-file" aria-labelledby="dlg-file-title"><div id="dlg-file-body"></div></dialog>
 
 <script src="app.js"></script>
 <script>

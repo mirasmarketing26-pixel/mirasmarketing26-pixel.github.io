@@ -220,7 +220,7 @@
       copyFailed: "Couldn't copy. Select the text and copy it yourself.", copied: "Copied to clipboard.", justNow: "just now", close: "Close", confirm: "Confirm", cancel: "Cancel", save: "Save",
       undo: "Undo", 'k.toastUndo': "Undo the action in the last message", 'toast.undoHint': "Press {key} to undo.", 'pal.hint.nav': "navigate", 'pal.hint.open': "open", 'pal.hint.close': "close",
       'pal.empty': "Nothing matches \"{q}\".", 'a11y.skip': "Skip to content", 'grp.work': "Work", 'grp.clients': "Clients", 'grp.team': "Team", 'role.owner': "Owner", 'role.manager': "Manager",
-      'role.member': "Team member", menu: "Menu", crumbs: "Where you are", collapse: "Show icons only", expand: "Show names", new: "New", search: "Search", notifications: "Notifications",
+      'role.member': "Team member", menu: "Menu", crumbs: "Where you are", collapse: "Show icons only", expand: "Show names", search: "Search", searchAll: "Search tasks, clients, people", notifications: "Notifications",
       markAllRead: "Mark all as read", noNotifications: "Nothing new.", unread: "Unread", account: "account menu", profile: "My details", password: "Change password", shortcuts: "Keyboard shortcuts",
       theme: "Colors", 'theme.light': "Light", 'theme.dark': "Dark", 'theme.system': "Same as my device", language: "Language", signOut: "Sign out", notFound: "This page does not exist",
       goHome: "Go to Home", noAccess: "You can’t open this page", noAccessText: "Ask an owner or a manager.", pageFailed: "This page could not open", retry: "Try again", edit: "Edit", delete: "Delete",
@@ -238,7 +238,7 @@
       copyFailed: "تعذّر النسخ. حدّد النص وانسخه بنفسك.", copied: "نُسخ.", justNow: "الآن", close: "إغلاق", confirm: "تأكيد", cancel: "إلغاء", save: "حفظ", undo: "تراجع",
       'k.toastUndo': "التراجع عن الإجراء في آخر إشعار", 'toast.undoHint': "اضغط {key} للتراجع.", 'pal.hint.nav': "للتنقل", 'pal.hint.open': "للفتح", 'pal.hint.close': "للإغلاق",
       'pal.empty': "لا نتائج لـ «{q}».", 'a11y.skip': "تخطَّ إلى المحتوى", 'grp.work': "العمل", 'grp.clients': "العملاء", 'grp.team': "الفريق", 'role.owner': "مالك", 'role.manager': "مدير",
-      'role.member': "عضو في الفريق", menu: "القائمة", crumbs: "مكانك الآن", collapse: "إظهار الأيقونات فقط", expand: "إظهار الأسماء", new: "جديد", search: "بحث", notifications: "الإشعارات",
+      'role.member': "عضو في الفريق", menu: "القائمة", crumbs: "مكانك الآن", collapse: "إظهار الأيقونات فقط", expand: "إظهار الأسماء", search: "بحث", searchAll: "ابحث في المهام والعملاء والفريق", notifications: "الإشعارات",
       markAllRead: "تعليم الكل كمقروء", noNotifications: "لا جديد.", unread: "غير مقروء", account: "قائمة الحساب", profile: "بياناتي", password: "تغيير كلمة المرور", shortcuts: "اختصارات لوحة المفاتيح",
       theme: "الألوان", 'theme.light': "فاتح", 'theme.dark': "داكن", 'theme.system': "مثل جهازي", language: "اللغة", signOut: "تسجيل الخروج", notFound: "هذه الصفحة غير موجودة", goHome: "إلى الرئيسية",
       noAccess: "لا يمكنك فتح هذه الصفحة", noAccessText: "اسأل المالك أو أحد المديرين.", pageFailed: "تعذّر فتح هذه الصفحة", retry: "حاول مجدداً", edit: "تعديل", delete: "حذف", today: "اليوم",
@@ -258,6 +258,7 @@
       'srv.This link was already used. Ask for a new one.': "استُخدم هذا الرابط من قبل. اطلب رابطاً جديداً.", 'srv.Someone in the team already uses this username or email.': "هذا الاسم أو البريد مستخدم في الفريق.",
       'srv.The Hub needs at least one owner.': "يحتاج المركز إلى مالك واحد على الأقل.", 'srv.Only an owner can do this.': "هذا للمالك فقط.", 'srv.Your role can’t do this.': "دورك لا يسمح بهذا.",
       'srv.This item was deleted.': "حُذف هذا العنصر.", 'srv.You can’t remove yourself.': "لا يمكنك إزالة نفسك.", 'srv.Name is required.': "الاسم مطلوب.",
+      'srv.This category already exists.': "هذه الفئة موجودة.", 'srv.Choose a category you have access to.': "اختر فئة متاحة لك.", 'srv.Choose one of your clients.': "اختر عميلاً من عملائك.", 'srv.You don’t have access to this.': "هذا غير متاح لك.", 'srv.Up to 60 categories.': "الحد الأقصى ٦٠ فئة.",
       'srv.Write a username or an email.': "اكتب اسم مستخدم أو بريداً إلكترونياً.", 'srv.Use 3 to 40 English letters or numbers for a username, without spaces.': "اسم المستخدم من ٣ إلى ٤٠ حرفاً إنجليزياً أو رقماً، دون مسافات.",
     },
   });
@@ -331,6 +332,7 @@
     warn: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2M12 17h.01"/>',
     bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
     flag: '<path d="M5 21V4.5M5 5h11.5l-2 4 2 4H5"/>',
+    users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.500-5.6s5.900 2 6.500 5.600M16 5.300a3.500 3.500 0 0 1 0 6.400M18.200 14.900c1.900.8 3 2.500 3.300 5.100"/>',
     logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16l-4-4 4-4M6 12h9"/>',
     play: '<path d="M7 5v14l12-7z"/>', pause: '<path d="M8 5v14M16 5v14"/>',
     type: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>', italic: '<path d="M14 5h-4M14 19h-4M14 5l-4 14"/>',
@@ -352,7 +354,10 @@
   // plan.edit: add, move and change any item · leads.view / leads.edit: see / change clients (names kept from the admin's Clients pages).
   MA.ROLES = { owner: ['*'], manager: ['plan.edit', 'leads.view', 'leads.edit', 'team.manage'], member: ['leads.view'] };
   MA.role = () => MA.team?.me?.()?.role || 'member';
-  MA.can = perm => { if (!perm) return true; const p = MA.ROLES[MA.role()] || []; return p.includes('*') || p.includes(perm); };
+  /** A section of the Hub (what this person may open; the server decides and sends the list), or an action such as 'plan.edit' (from the role). */
+  MA.SECTIONS = ['schedule', 'tasks', 'clients', 'projects', 'approvals', 'messages', 'numbers', 'bookings', 'team'];
+  const NEEDS = { 'plan.edit': ['schedule', 'tasks'], 'team.manage': ['team'], 'leads.edit': ['clients', 'projects', 'approvals', 'messages', 'numbers'] }; // an action also needs one of these sections
+  MA.can = perm => { if (!perm) return true; if (Array.isArray(perm)) return perm.some(MA.can); if (NEEDS[perm] && !MA.can(NEEDS[perm])) return false; if (MA.SECTIONS.includes(perm)) return !!MA.hub?.me?.can?.includes(perm); const p = MA.ROLES[MA.role()] || []; return p.includes('*') || p.includes(perm); };
 
   /* ================= pages + router ================= */
   const MODS = [], KEYS = [];
@@ -422,11 +427,14 @@
   /* ================= UI kit ================= */
   const ui = MA.ui = {};
   /** Page header. title may contain <em>. actions: Node[] */
-  ui.pageHead = ({ title, sub, eyebrow, actions = [] }) => MA.h('header.page-head',
-    MA.h('div', eyebrow ? MA.h('p.label.eyebrow', eyebrow) : null, MA.h('h1.h1', { html: title }), sub ? MA.h('p.lead', { html: sub }) : null),
+  /** main: the page's one big button, right next to the title. */
+  ui.pageHead = ({ title, sub, eyebrow, main, actions = [] }) => MA.h('header.page-head',
+    MA.h('div', eyebrow ? MA.h('p.label.eyebrow', eyebrow) : null, main ? MA.h('div.head-row', MA.h('h1.h1', { html: title }), main) : MA.h('h1.h1', { html: title }), sub ? MA.h('p.lead', { html: sub }) : null),
     actions.length ? MA.h('div.actions', actions) : null);
+  /** Mira, the MIRAS character (decorative). pose: 'wave' or 'ride'; the dark theme swaps in the light version (hub.css). */
+  MA.mira = (pose = 'wave') => MA.h('img.mira', { src: `/assets/mira/${pose}-blue.webp`, alt: '', width: pose === 'ride' ? 593 : 420, height: 560, decoding: 'async', dataset: { pose } });
   ui.empty = ({ title, text, icon, actions = [], compact = false }) => MA.h('div.empty', { style: compact ? 'padding:28px 16px' : '' },
-    icon ? MA.h('div', { html: MA.icon(icon, 'lg'), style: 'color:var(--ink3)' }) : null,
+    compact ? (icon ? MA.h('div', { html: MA.icon(icon, 'lg'), style: 'color:var(--ink3)' }) : null) : MA.mira(),
     MA.h('h2.h2', { html: title }), text ? MA.h('p', { html: text }) : null, actions.length ? MA.h('div.btn-row', actions) : null);
   ui.btn = (label, { icon, kind = '', size = '', onclick, href, title, disabled } = {}) => {
     const el = MA.h(href ? 'a' : 'button', { class: `btn ${kind} ${size}`.trim(), href, onclick, title, disabled, type: href ? null : 'button' });
@@ -961,8 +969,7 @@
           MA.h('header.top#top',
             MA.h('a.brandmark.mob-only', { href: '#/home', 'aria-label': 'MIRAS Hub' }, MA.h('span.mono-mask')),
             MA.h('nav.crumbs#crumbs', { 'aria-label': MA.t('crumbs') }), MA.h('div.spacer'),
-            MA.h('button.search-btn', { type: 'button', 'aria-label': MA.t('search'), 'aria-keyshortcuts': MA.keys.aria('mod+k'), onclick: () => MA.palette.open(), html: `${MA.icon('search', 'sm')}<span>${esc(MA.t('search'))}</span><kbd>${esc(MA.keys.label('mod+k'))}</kbd>` }),
-            MA.can('plan.edit') ? MA.h('button.btn.primary#newBtn', { type: 'button', 'aria-label': MA.t('new'), html: `${MA.icon('plus', 'sm')}<span>${esc(MA.t('new'))}</span>`, onclick: () => MA.planForm(null) }) : null,
+            MA.h('button.search-btn', { type: 'button', 'aria-label': MA.t('search'), 'aria-keyshortcuts': MA.keys.aria('mod+k'), onclick: () => MA.palette.open(), html: `${MA.icon('search', 'sm')}<span>${esc(MA.t('searchAll'))}</span><kbd>${esc(MA.keys.label('mod+k'))}</kbd>` }),
             MA.h('button.icon-btn#bellBtn', { type: 'button', 'aria-label': MA.t('notifications'), 'aria-haspopup': 'dialog', 'data-tip': MA.t('notifications'), 'data-tip-pos': 'bottom', html: MA.icon('bell'), onclick: e => openBell(e.currentTarget) }),
             MA.h('button.me.mob-only', { type: 'button', dataset: { me: 'top' } })),
           MA.h('nav.hub-strip#strip', { 'aria-label': MA.t('menu'), hidden: true }),
@@ -1029,4 +1036,5 @@
   MA.unmount = () => { booted = false; closeLayers(); viewCleanups.splice(0).forEach(fn => { try { fn(); } catch (e) {} }); current = null; $('#app').innerHTML = ''; };
   MA.mounted = () => booted;
   MA.on('team', () => { if (booted) { renderMe(); renderNav(); } });
+  MA.on('access', () => { if (booted) MA.rerender(); }); // an owner changed what this person may open: draw the page again
 })();

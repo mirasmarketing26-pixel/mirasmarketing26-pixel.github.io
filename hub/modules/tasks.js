@@ -7,13 +7,13 @@
   MA.i18n.add({
     en: {
       'tk.todo': 'To do', 'tk.working': 'Working on it', 'tk.hold': 'On hold', 'tk.done': 'Done', 'tk.view': 'View', 'tk.board': 'Board', 'tk.table': 'Table', 'tk.group': 'Group by', 'tk.g.stage': 'Status', 'tk.g.person': 'Person', 'tk.g.client': 'Client', 'tk.g.priority': 'Priority',
-      'tk.all': 'Everyone', 'tk.me': 'Me', 'tk.who': 'Whose tasks', 'tk.allClients': 'All clients', 'tk.allKinds': 'All types', 'tk.kind': 'Type', 'tk.nobody': 'Nobody yet', 'tk.noClient': 'No client', 'tk.search': 'Search tasks', 'tk.quick': 'Add a task…', 'tk.quickIn': 'Add a task to {name}', 'tk.empty': 'Nothing here.', 'tk.more': { one: 'Show 1 more', other: 'Show {n} more' },
-      'tk.tick': 'Mark “{name}” as done', 'tk.untick': 'Open “{name}” again', 'tk.comments': { one: '1 comment', other: '{n} comments' }, 'tk.menu': 'Actions for {name}', 'tk.none': 'No tasks yet', 'tk.noneText': 'Add the first one, and give it to someone.', 'tk.noMatch': 'Nothing matches', 'tk.noMatchText': 'Try another person, client or word.', 'tk.priority': 'Priority: {name}',
+      'tk.all': 'Everyone', 'tk.me': 'Me', 'tk.who': 'Whose tasks', 'tk.allClients': 'All clients', 'tk.nobody': 'Nobody yet', 'tk.noClient': 'No client', 'tk.empty': 'Nothing here.', 'tk.more': { one: 'Show 1 more', other: 'Show {n} more' },
+      'tk.tick': 'Mark “{name}” as done', 'tk.untick': 'Open “{name}” again', 'tk.comments': { one: '1 comment', other: '{n} comments' }, 'tk.menu': 'Actions for {name}', 'tk.none': 'No tasks yet', 'tk.noneText': 'Add the first one, and give it to someone.', 'tk.noMatch': 'Nothing matches', 'tk.noMatchText': 'Try another person or client.', 'tk.priority': 'Priority: {name}',
     },
     ar: {
       'tk.todo': 'للتنفيذ', 'tk.working': 'قيد العمل', 'tk.hold': 'متوقف مؤقتاً', 'tk.done': 'منجز', 'tk.view': 'العرض', 'tk.board': 'لوحة', 'tk.table': 'جدول', 'tk.group': 'التجميع حسب', 'tk.g.stage': 'الحالة', 'tk.g.person': 'الشخص', 'tk.g.client': 'العميل', 'tk.g.priority': 'الأولوية',
-      'tk.all': 'الجميع', 'tk.me': 'أنا', 'tk.who': 'مهام من', 'tk.allClients': 'كل العملاء', 'tk.allKinds': 'كل الأنواع', 'tk.kind': 'النوع', 'tk.nobody': 'بلا مكلّف', 'tk.noClient': 'بلا عميل', 'tk.search': 'ابحث في المهام', 'tk.quick': 'أضف مهمة…', 'tk.quickIn': 'أضف مهمة إلى {name}', 'tk.empty': 'لا شيء هنا.', 'tk.more': 'اعرض {n} أخرى',
-      'tk.tick': 'تحديد «{name}» كمنجزة', 'tk.untick': 'إعادة فتح «{name}»', 'tk.comments': 'التعليقات: {n}', 'tk.menu': 'إجراءات {name}', 'tk.none': 'لا مهام بعد', 'tk.noneText': 'أضف أول مهمة وكلّف بها أحداً.', 'tk.noMatch': 'لا نتائج مطابقة', 'tk.noMatchText': 'جرّب شخصاً أو عميلاً أو كلمة أخرى.', 'tk.priority': 'الأولوية: {name}',
+      'tk.all': 'الجميع', 'tk.me': 'أنا', 'tk.who': 'مهام من', 'tk.allClients': 'كل العملاء', 'tk.nobody': 'بلا مكلّف', 'tk.noClient': 'بلا عميل', 'tk.empty': 'لا شيء هنا.', 'tk.more': 'اعرض {n} أخرى',
+      'tk.tick': 'تحديد «{name}» كمنجزة', 'tk.untick': 'إعادة فتح «{name}»', 'tk.comments': 'التعليقات: {n}', 'tk.menu': 'إجراءات {name}', 'tk.none': 'لا مهام بعد', 'tk.noneText': 'أضف أول مهمة وكلّف بها أحداً.', 'tk.noMatch': 'لا نتائج مطابقة', 'tk.noMatchText': 'جرّب شخصاً أو عميلاً آخر.', 'tk.priority': 'الأولوية: {name}',
     },
   });
   const t = (k, v) => MA.t('tk.' + k, v);
@@ -50,11 +50,11 @@
 
   /* ================= page ================= */
   const VIEW = 'tasks.view', GROUP = 'tasks.group';
-  const ST = { view: MA.db.get(VIEW, 'board') === 'table' ? 'table' : 'board', group: ['stage', 'person', 'client', 'priority'].includes(MA.db.get(GROUP, 'stage')) ? MA.db.get(GROUP, 'stage') : 'stage', who: '', client: '', kind: '', q: '', full: new Set() };
+  const ST = { view: MA.db.get(VIEW, 'board') === 'table' ? 'table' : 'board', group: ['stage', 'person', 'client', 'priority'].includes(MA.db.get(GROUP, 'stage')) ? MA.db.get(GROUP, 'stage') : 'stage', who: '', client: '', full: new Set() };
   let S = null, dragEnd = 0;
   const NONE = '\u0000none';
-  const list = () => P.list({ person: ST.who === NONE ? '' : ST.who, kind: ST.kind, q: ST.q }).filter(it => (ST.who !== NONE || !it.assignees.length) && (!ST.client || (ST.client === NONE ? !it.client?.label : MA.fold(it.client?.label || '') === MA.fold(ST.client))));
-  const RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
+  const list = () => P.list({ person: ST.who === NONE ? '' : ST.who }).filter(it => (ST.who !== NONE || !it.assignees.length) && (!ST.client || (ST.client === NONE ? !it.client?.label : MA.fold(it.client?.label || '') === MA.fold(ST.client))));
+  const RANK = { high: 1, normal: 2, low: 3 };
   /** Open work: late first, then by date, then by priority. Done: the newest first. */
   const order = (a, b) => (P.isOverdue(b) - P.isOverdue(a)) || (P.dueOf(a) || '9999').localeCompare(P.dueOf(b) || '9999') || RANK[a.priority] - RANK[b.priority] || a.title.localeCompare(b.title);
   const newest = (a, b) => String(b.statusAt || b.updatedAt).localeCompare(String(a.statusAt || a.updatedAt));
@@ -63,9 +63,8 @@
     const root = h('div.m-tasks');
     view.append(root);
     const seg = ui.seg([{ value: 'board', label: t('board'), icon: 'board' }, { value: 'table', label: t('table'), icon: 'list' }], ST.view, v => { ST.view = v; MA.db.set(VIEW, v); draw(); }, { label: t('view') });
-    const search = h('input.input.sm.pl-search', { type: 'search', placeholder: t('search'), 'aria-label': t('search'), value: ST.q, oninput: MA.debounce(e => { ST.q = e.target.value; draw(); }, 120) });
     const who = h('div.hb-who', { role: 'group', 'aria-label': t('who') }), picks = h('div.hb-picks'), body = h('div.hb-body');
-    root.append(ui.pageHead({ title: esc(MA.L(mod.title)), actions: [seg] }), h('div.hb-bar', who, picks, search), body);
+    root.append(ui.pageHead({ title: esc(MA.L(mod.title)), main: MA.newTaskBtn(() => ({ assignees: ST.who && ST.who !== NONE ? [ST.who] : [], client: ST.client && ST.client !== NONE ? { label: ST.client } : null })), actions: [seg] }), h('div.hb-bar', who, picks), body);
     S = { root, who, picks, body };
     let queued = false; const again = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; if (S?.root.isConnected && !document.body.classList.contains('pl-dragging')) draw(); }); };
     MA.onView('plan', again); MA.onView('team', again); MA.cleanup(() => { S = null; });
@@ -73,13 +72,13 @@
   }
   function draw() {
     if (!S) return;
-    const a = document.activeElement, fk = a?.closest?.('[data-fk]')?.dataset.fk, typed = a?.classList.contains('hb-quick') ? a.value : null, scroll = S.body.firstElementChild?.scrollLeft || 0;
+    const a = document.activeElement, fk = a?.closest?.('[data-fk]')?.dataset.fk, scroll = S.body.firstElementChild?.scrollLeft || 0;
     drawBar();
     const items = list(); S.body.innerHTML = '';
     if (!items.length && !(ST.view === 'board' && P.canEdit())) { const any = P.list().length; S.body.append(ui.empty({ title: esc(t(any ? 'noMatch' : 'none')), text: esc(t(any ? 'noMatchText' : 'noneText')), icon: 'board', compact: true })); return; }
     S.body.append(ST.view === 'board' ? board(items) : table(items));
     if (scroll) S.body.firstElementChild.scrollLeft = scroll;
-    if (fk) { const el = S.root.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); if (typed) el.value = typed; } }
+    if (fk) { const el = S.root.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el && document.activeElement !== el) el.focus({ preventScroll: true }); }
   }
   function drawBar() {
     const { who, picks } = S; who.innerHTML = ''; picks.innerHTML = '';
@@ -89,7 +88,6 @@
     if (P.list().some(it => !it.assignees.length && P.stageOf(it) !== 'done')) who.append(pick(NONE, t('nobody'), h('span.hb-pt', t('nobody'))));
     const names = P.clients(); if (ST.client && ST.client !== NONE && !names.some(n => MA.fold(n) === MA.fold(ST.client))) ST.client = '';
     if (names.length) picks.append(ui.select([{ value: '', label: t('allClients') }, ...names.map(n => ({ value: n, label: n })), { value: NONE, label: t('noClient') }], ST.client, v => { ST.client = v; draw(); }, { cls: 'sm', label: t('g.client') }));
-    picks.append(ui.select([{ value: '', label: t('allKinds') }, ...P.KINDS.map(k => ({ value: k, label: P.kindName(k) }))], ST.kind, v => { ST.kind = v; draw(); }, { cls: 'sm', label: t('kind') }));
     if (ST.view === 'table') picks.append(ui.select(['stage', 'person', 'client', 'priority'].map(g => ({ value: g, label: `${t('group')}: ${t('g.' + g)}` })), ST.group, v => { ST.group = v; MA.db.set(GROUP, v); draw(); }, { cls: 'sm', label: t('group') }));
   }
 
@@ -104,7 +102,6 @@
       if (!all.length) box.append(h('p.hb-none', t('empty')));
       if (shown.length < all.length) { const n = all.length - shown.length; box.append(ui.btn(t('more', { n: MA.num(n), count: n }), { size: 'sm', kind: 'ghost', onclick: () => { ST.full.add(s); draw(); } })); }
       col.append(box);
-      if (P.canEdit() && s !== 'done') col.append(quick(t(s), { stage: s }));
       el.append(col);
     }
     dragCards(el);
@@ -118,17 +115,6 @@
     // the whole card opens the item; its own buttons keep their job
     c.addEventListener('click', e => { if (!e.target.closest('button,a')) MA.openItem(it.id); });
     return c;
-  }
-  /** A line at the end of a column: type, press Enter, and it is there. The chosen person and client go with it. */
-  function quick(name, { stage }) {
-    const inp = h('input.input.sm.hb-quick', { placeholder: t('quick'), 'aria-label': t('quickIn', { name }), maxlength: 200, dir: 'auto', dataset: { fk: 'quick:' + stage } });
-    inp.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
-      const title = inp.value.trim(); if (!title) return;
-      const kind = ST.kind || 'task'; inp.value = '';
-      P.save({ title, kind, status: P.statusFor({ kind, status: '' }, stage), assignees: ST.who && ST.who !== NONE ? [ST.who] : [], client: ST.client && ST.client !== NONE ? { label: ST.client } : null });
-    });
-    return inp;
   }
   /** Drag with a mouse or a pen. On a phone a finger scrolls the board, so cards move with their menu. */
   function dragCards(root) {
@@ -176,9 +162,9 @@
   }
 
   /** Opens Tasks with a person, or 'none' for tasks nobody has. */
-  MA.showTasks = who => { Object.assign(ST, { who: who === 'none' ? NONE : who || '', client: '', kind: '', q: '' }); MA.go('#/tasks'); };
+  MA.showTasks = who => { Object.assign(ST, { who: who === 'none' ? NONE : who || '', client: '' }); MA.go('#/tasks'); };
   const mod = {
-    id: 'tasks', group: 'work', order: 30, icon: 'board', shortcut: 'g t', title: { en: 'Tasks', ar: 'المهام' }, keywords: 'tasks board todo working hold done مهام لوحة',
+    id: 'tasks', group: 'work', order: 30, icon: 'board', perm: 'tasks', shortcut: 'g t', title: { en: 'Tasks', ar: 'المهام' }, keywords: 'tasks board todo working hold done مهام لوحة',
     badge() { const me = MA.team.me()?.id, n = P.overdue().filter(it => it.assignees.includes(me)).length; return n ? { n, label: MA.t('plan.badge', { n: MA.num(n), count: n }) } : null; },
     render,
   };

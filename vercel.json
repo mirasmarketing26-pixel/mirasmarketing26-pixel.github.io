@@ -3,12 +3,16 @@
     { "source": "/admin/api/:path*", "destination": "https://ppb.htb.mybluehost.me/miras-portal/api/:path*" },
     { "source": "/hub/api/:path*", "destination": "https://ppb.htb.mybluehost.me/miras-portal/api/:path*" },
     { "source": "/api/client/:path*", "destination": "https://ppb.htb.mybluehost.me/miras-portal/api/client/:path*" },
+    { "source": "/api/book/:path*", "destination": "https://ppb.htb.mybluehost.me/miras-portal/api/book/:path*" },
     { "source": "/files/:key", "destination": "https://ppb.htb.mybluehost.me/miras-portal/files/:key" },
-    { "source": "/portal/:slug([a-z0-9][a-z0-9-]*)", "destination": "/portal/index.html" }
+    { "source": "/portal/:slug([a-z0-9][a-z0-9-]*)", "destination": "/portal/index.html" },
+    { "source": "/book/:slug([a-z0-9][a-z0-9-]*)", "destination": "/book/index.html" }
   ],
   "redirects": [
     { "source": "/portal", "destination": "/portal/", "permanent": false },
     { "source": "/hub", "destination": "/hub/", "permanent": false },
+    { "source": "/book", "destination": "/book/", "permanent": false },
+    { "source": "/book/:slug([a-z0-9][a-z0-9-]*)/", "destination": "/book/:slug", "permanent": false },
     { "source": "/portal/:slug([a-z0-9][a-z0-9-]*)/", "destination": "/portal/:slug", "permanent": false },
     { "source": "/webmail", "destination": "https://mail.mirasmarketing.com:2096", "permanent": false },
     { "source": "/webmail/", "destination": "https://mail.mirasmarketing.com:2096", "permanent": false },

@@ -22,6 +22,8 @@
   const h = (...a) => MA.h(...a), esc = MA.esc;
   const api = () => window.PortalAPI;
   const canEdit = () => MA.can('leads.edit');
+  // a change also needs the section it belongs to (team.js: the owner ticks them for each person; the server checks again)
+  const canClients = () => canEdit() && MA.can('clients'), canProjects = () => canEdit() && MA.can('projects'), canNumbers = () => canEdit() && MA.can('numbers');
 
   /* ---------- text: English, Arabic and Persian (one line per key) ---------- */
   const DICT = { en: {}, ar: {}, fa: {} };
@@ -106,7 +108,18 @@
   K('dir.sub', 'Your clients, in one place.', 'عملاؤك في مكان واحد.', 'مشتری‌های شما در یک جا.');
   K('dir.new', 'New client', 'عميل جديد', 'مشتری جدید');
   K('dir.search', 'Search clients', 'بحث في العملاء', 'جست‌وجوی مشتری‌ها');
-  K('dir.chipsIndustry', 'Industry', 'القطاع', 'صنعت');
+  K('cat.title', 'Categories', 'الفئات', 'دسته‌ها');
+  K('cat.one', 'Category', 'الفئة', 'دسته');
+  K('cat.none', 'No category', 'بلا فئة', 'بدون دسته');
+  K('cat.new', 'New category…', 'فئة جديدة…', 'دستهٔ جدید…');
+  K('cat.name', 'Name of the new category', 'اسم الفئة الجديدة', 'نام دستهٔ جدید');
+  K('cat.add', 'Add', 'أضف', 'افزودن');
+  K('cat.rename', 'Rename', 'إعادة تسمية', 'تغییر نام');
+  K('cat.renameOf', 'Rename {name}', 'إعادة تسمية {name}', 'تغییر نام {name}');
+  K('cat.removeOf', 'Remove {name}', 'إزالة {name}', 'حذف {name}');
+  K('cat.removeQ', 'Remove {name}?', 'إزالة {name}؟', '{name} حذف شود؟');
+  K('cat.removeText', 'No client is deleted. The clients in it move to “No category”. Team members who see it through this category stop seeing them.', 'لن يُحذف أي عميل. ينتقل عملاؤها إلى «بلا فئة»، ولن يراهم أعضاء الفريق الذين يصلون إليهم عبر هذه الفئة.', 'هیچ مشتری‌ای حذف نمی‌شود. مشتری‌ها به «بدون دسته» می‌روند.');
+  K('cat.errName', 'Write the name of the category.', 'اكتب اسم الفئة.', 'نام دسته را بنویسید.');
   K('dir.hasActive', 'Active', 'نشط', 'فعال');
   K('dir.hasUnread', 'Unread', 'غير مقروء', 'خوانده‌نشده');
   K('dir.colName', 'Client', 'العميل', 'مشتری');
@@ -114,7 +127,7 @@
   K('dir.colNext', 'Next due', 'الموعد التالي', 'سررسید بعدی');
   K('dir.colLast', 'Last activity', 'آخر نشاط', 'آخرین فعالیت');
   K('dir.colPortal', 'Portal', 'البوابة', 'پورتال');
-  K('dir.colActions', 'Actions', 'الإجراءات', 'اقدام‌ها');
+  K('dir.colActions', 'Link and code', 'الرابط والرمز', 'پیوند و رمز');
   K('dir.caption', 'Clients. Use a column heading to sort.', 'العملاء. استخدم عنوان العمود للترتيب.', 'مشتری‌ها. برای مرتب‌سازی روی عنوان ستون بزنید.');
   K('dir.copyLink', 'Copy link', 'نسخ الرابط', 'کپی پیوند');
   K('dir.empty.title', 'Add your first client', 'أضف أول عميل لك', 'اولین مشتری خود را اضافه کنید');
@@ -152,9 +165,9 @@
   K('form.contactPartial', 'The client was created, but a contact could not be saved.', 'أُنشئ العميل، لكن تعذّر حفظ إحدى جهات الاتصال.', 'مشتری ساخته شد، ولی یکی از مسئولان تماس ذخیره نشد.');
   K('form.slugChanged', 'The link name changed. Send the new link.', 'تغيّر اسم الرابط. أرسل الرابط الجديد.', 'نام پیوند عوض شد. پیوند تازه را بفرستید.');
   // the link and the code, shown once
-  K('code.newTitle', 'Client created', 'أُنشئ العميل', 'مشتری ساخته شد');
-  K('code.resetTitle', 'New code', 'رمز جديد', 'رمز تازه');
-  K('code.note', 'Copy both now: the code is shown only once.', 'انسخ الاثنين الآن: يظهر الرمز مرة واحدة فقط.', 'هر دو را همین حالا کپی کنید: رمز فقط یک بار نشان داده می‌شود.');
+  K('code.newTitle', 'Client added', 'أُضيف العميل', 'مشتری اضافه شد');
+  K('code.resetTitle', 'New link', 'رابط جديد', 'پیوند تازه');
+  K('code.note', 'Copy the link and send it. The client only writes their name.', 'انسخ الرابط وأرسله. يكتب العميل اسمه فقط.', 'پیوند را کپی کنید و بفرستید. مشتری فقط نامش را می‌نویسد.');
   K('code.label', 'Code', 'الرمز', 'رمز');
   K('code.link', 'Link', 'الرابط', 'پیوند');
   K('code.copyCode', 'Copy code', 'نسخ الرمز', 'کپی رمز');
@@ -163,7 +176,6 @@
   K('code.done', 'Done', 'تم', 'انجام شد');
   // client workspace
   K('ws.newProject', 'New project', 'مشروع جديد', 'پروژه جدید');
-  K('ws.share', 'Copy link', 'نسخ الرابط', 'کپی پیوند');
   K('ws.more', 'More', 'المزيد', 'بیشتر');
   K('ws.delete', 'Delete client', 'حذف العميل', 'حذف مشتری');
   K('ws.deleteTitle', 'Delete {name}?', 'حذف {name}؟', 'حذف {name}؟');
@@ -172,7 +184,6 @@
   K('ws.tab.overview', 'Overview', 'نظرة عامة', 'نمای کلی');
   K('ws.tab.projects', 'Projects', 'المشاريع', 'پروژه‌ها');
   K('ws.tab.numbers', 'Numbers', 'الأرقام', 'آمار');
-  K('ws.tab.share', 'Share', 'مشاركة', 'اشتراک‌گذاری');
   K('ov.kActive', 'Active', 'نشطة', 'فعال');
   K('ov.kWaiting', 'Waiting', 'بالانتظار', 'منتظر');
   K('ov.kChanges', 'Changes', 'تعديلات', 'اصلاح‌ها');
@@ -258,18 +269,20 @@
   K('ct.delText', 'This person is removed from the client. This cannot be undone.', 'تُزال هذه الجهة من العميل. لا يمكن التراجع عن ذلك.', 'این فرد از مشتری حذف می‌شود. این کار برگشت‌پذیر نیست.');
   K('ct.removed', 'Contact removed', 'أُزيلت جهة الاتصال', 'مسئول تماس حذف شد');
   // share: the link, the sent mark, the messages, the code
-  K('acc.link', 'Portal link', 'رابط البوابة', 'پیوند پورتال');
+  K('acc.link', 'Client link', 'رابط العميل', 'پیوند مشتری');
+  K('acc.open', 'Open', 'فتح', 'باز کردن');
+  K('acc.newLink', 'New link', 'رابط جديد', 'پیوند تازه');
   K('acc.copyLink', 'Copy link', 'نسخ الرابط', 'کپی پیوند');
-  K('acc.copyEn', 'English message', 'الرسالة بالإنجليزية', 'پیام انگلیسی');
-  K('acc.copyAr', 'Arabic message', 'الرسالة بالعربية', 'پیام عربی');
+  K('acc.copyEn', 'Copy English message', 'نسخ رسالة بالإنجليزية', 'کپی پیام انگلیسی');
+  K('acc.copyAr', 'Copy Arabic message', 'نسخ رسالة بالعربية', 'کپی پیام عربی');
   K('acc.markSent', 'Mark as sent', 'علّم كمُرسَل', 'علامت فرستاده‌شد');
   K('acc.unmark', 'Clear the mark', 'أزِل العلامة', 'پاک‌کردن علامت');
   K('acc.sentOn', 'Sent {date}', 'أُرسل في {date}', 'فرستاده شد در {date}');
   K('acc.marked', 'Marked as sent', 'عُلّم كمُرسَل', 'علامت فرستاده‌شده خورد');
   K('acc.unmarked', 'Mark cleared', 'أُزيلت العلامة', 'علامت پاک شد');
-  K('acc.reset', 'Reset code', 'إعادة تعيين الرمز', 'بازتنظیم رمز');
-  K('acc.resetHelp', 'Makes a new code and stops the old one at once. Use it when a code is lost or sent to the wrong person.', 'يُنشئ رمزاً جديداً ويوقف القديم فوراً. استخدمه عند ضياع الرمز أو إرساله إلى الشخص الخطأ.', 'رمز تازه می‌سازد و رمز قبلی را همان لحظه از کار می‌اندازد. وقتی رمز گم شده یا به اشتباه فرستاده شده، از آن استفاده کنید.');
-  K('acc.resetTitle', 'Reset the code for {name}?', 'إعادة تعيين رمز {name}؟', 'بازتنظیم رمز {name}؟');
+  K('acc.reset', 'Make a new link', 'إنشاء رابط جديد', 'ساخت پیوند تازه');
+  K('acc.resetHelp', 'The old link and code stop working at once. Send the new link to the client.', 'يتوقف الرابط والرمز القديمان فوراً. أرسل الرابط الجديد إلى العميل.', 'پیوند و رمز قدیمی فوراً از کار می‌افتند. پیوند تازه را برای مشتری بفرستید.');
+  K('acc.resetTitle', 'Make a new link for {name}?', 'إنشاء رابط جديد لـ {name}؟', 'پیوند تازه برای {name} بسازیم؟');
   K('acc.copyFail', 'The link could not be copied. Copy it by hand from the field.', 'تعذّر نسخ الرابط. انسخه يدوياً من الحقل.', 'پیوند کپی نشد. آن را از کادر دستی کپی کنید.');
   K('acc.msgCopied', 'Message copied', 'نُسخت الرسالة', 'پیام کپی شد');
   K('preview.open', 'Preview', 'معاينة', 'پیش‌نمایش');
@@ -344,10 +357,10 @@
   const DSTAT = ['draft', 'in_review', 'approved', 'changes', 'published'];
   const PLATFORMS = ['instagram', 'facebook', 'tiktok', 'linkedin', 'youtube', 'x', 'snapchat', 'website', 'other'];
   /** The link and the code are for people who may change clients. */
-  const tabsNow = () => ['overview', 'projects', 'numbers', ...(canEdit() ? ['share'] : [])];
-  const TAB_ICON = { overview: 'grid', projects: 'board', numbers: 'chart', share: 'link' };
+  const tabsNow = () => [['overview', 'clients'], ['projects', 'projects'], ['numbers', 'numbers']].filter(x => MA.can(x[1])).map(x => x[0]);
+  const TAB_ICON = { overview: 'grid', projects: 'board', numbers: 'chart' };
   /** The old tab addresses still work: each opens the tab that holds that content now. */
-  const TAB_ALIAS = { social: 'numbers', access: 'share', contacts: 'overview', activity: 'overview' };
+  const TAB_ALIAS = { social: 'numbers', access: 'overview', share: 'overview', contacts: 'overview', activity: 'overview' };
   const PTONE = { planning: 'outline', in_progress: 'info', review: 'warn', live: 'good', done: 'accent' };
   const DTONE = { draft: 'outline', in_review: 'warn', approved: 'good', changes: 'bad', published: 'accent' };
   const PORTAL_TONE = { not_sent: 'outline', sent: 'info', used: 'good' };
@@ -379,7 +392,8 @@
   const emailOk = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   const phoneOk = v => { if (!v) return true; if (v.length > 30 || !/^\+?[\s\-.()0-9٠-٩۰-۹]+$/.test(v)) return false; const n = (v.match(/[0-9٠-٩۰-۹]/g) || []).length; return n >= 6 && n <= 15; };
   const slugOk = s => /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(s);
-  const clientUrl = slug => location.origin + (api() && api().mode === 'remote' ? '/portal/' + slug : '/portal/?c=' + slug);
+  /** The client's own link. The code sits after the # (a browser never sends that part to a server), so the client only writes a name. */
+  const clientUrl = c => location.origin + (api() && api().mode === 'remote' ? '/portal/' : '/portal/?c=') + c.slug + (c.code ? '#' + c.code : '');
   /** The page the client sees, opened as the team's preview with no code: portal/index.html?preview=<slug> (local mode only). */
   const previewHref = slug => new URL('../portal/index.html?preview=' + encodeURIComponent(slug), location.href).href;
   /** A "Preview" link in a new tab. Local mode only (remote has no preview), and only for a client with a link name. */
@@ -429,10 +443,14 @@
 
   /* ---------- data ---------- */
   const C = { clients: [], projects: [], notes: [], metrics: [], unread: 0, ready: false, failed: false };
-  const UI = { q: '', ind: new Set(), hasActive: false, hasUnread: false, sort: {}, status: 'all', client: 'all', view: 'list', apr: 'all', notes: 'all', act: 'all', open: {}, actAll: {} };
+  const UI = { q: '', cat: new Set(), hasActive: false, hasUnread: false, sort: {}, status: 'all', client: 'all', view: 'list', apr: 'all', notes: 'all', act: 'all', open: {}, actAll: {} };
   let S = null;                       // the mounted module: { root, main, ctx, sel, focusK, tbody, count }
   let seq = 0, applied = 0, syncing = false;
 
+  /* categories: made by the owner or a manager, kept on the server (MA.hub.categories) */
+  const cats = () => MA.hub.categories || [];
+  const catOf = c => cats().find(x => x.id === c?.categoryId) || null;
+  const catName = c => { const x = catOf(c); return x ? MA.L(x.name) : ''; };
   const clientById = id => C.clients.find(c => c.id === id) || null;
   const projectById = id => C.projects.find(p => p.id === id) || null;
   const projectsOf = cid => C.projects.filter(p => p.clientId === cid).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
@@ -600,18 +618,20 @@
    *  Project routes: #/clients/projects/<pid>[/<tab>] and #/clients/projects/new. clients-project.js reads the tab from ctx.sub. */
   function where(ctx) {
     const s = (ctx && ctx.sub) || [];
-    if (!s.length) return { page: 'dir' };
+    if (!s.length) return { page: MA.can(['clients', 'numbers']) ? 'dir' : 'first' };
     if (s[0] === 'projects') {
+      if (!MA.can(s.length === 1 ? 'projects' : ['projects', 'approvals', 'messages'])) return { page: 'locked' };
       if (s.length === 1) return { page: 'projects' };
       if (s.length <= 3) { const p = projectById(s[1]); return { page: 'project', pid: s[1], cid: p ? p.clientId : null }; }
       return { page: 'missing' };
     }
-    if (s.length === 1 && s[0] === 'approvals') return { page: 'approvals' };
-    if (s.length === 1 && s[0] === 'inbox') return { page: 'inbox' };
+    if (s.length === 1 && s[0] === 'approvals') return { page: MA.can('approvals') ? 'approvals' : 'locked' };
+    if (s.length === 1 && s[0] === 'inbox') return { page: MA.can('messages') ? 'inbox' : 'locked' };
     if (s.length === 3 && s[1] === 'projects') return { page: 'legacy', cid: s[0], pid: s[2] };   // the old project address
-    if (s.length === 1) return { page: 'client', cid: s[0], tab: 'overview' };
+    if (s.length === 1) return tabsNow().length ? { page: 'client', cid: s[0], tab: tabsNow()[0] } : { page: 'locked' };
     if (s.length === 2 && tabsNow().includes(s[1])) return { page: 'client', cid: s[0], tab: s[1] };
-    if (s.length === 2 && TAB_ALIAS[s[1]]) return { page: 'client', cid: s[0], tab: TAB_ALIAS[s[1]], from: s[1] };   // an old address: redirected to the tab that holds it now
+    if (s.length === 2 && ['overview', 'projects', 'numbers'].includes(s[1])) return { page: 'locked' };
+    if (s.length === 2 && TAB_ALIAS[s[1]] && tabsNow().includes(TAB_ALIAS[s[1]])) return { page: 'client', cid: s[0], tab: TAB_ALIAS[s[1]], from: s[1] };   // an old address: redirected to the tab that holds it now
     return { page: 'missing' };
   }
 
@@ -669,13 +689,15 @@
   function paintMain(st) {
     if (S !== st) return;
     const w = where(st.ctx);
+    if (w.page === 'first') { const to = mod.navItems()[0]; if (to) MA.go(to.href, { replace: true }); return; }   // this person has no client list: open their first page
     if (w.page === 'legacy') { MA.go('#/clients/projects/' + w.pid, { replace: true }); return; }
     if (w.page === 'client' && w.from) {   // an old tab address (social, contacts, access, activity): open the tab that holds it now
       if (w.from === 'contacts') UI.open[w.cid] = true;
       MA.go('#/clients/' + w.cid + (w.tab === 'overview' ? '' : '/' + w.tab), { replace: true });
       return;
     }
-    const pages = { dir: pageDir, client: pageClient, projects: pageProjects, project: projectHost, approvals: pageApprovals, inbox: pageInbox };
+    const pages = { dir: pageDir, client: pageClient, projects: pageProjects, project: projectHost, approvals: pageApprovals, inbox: pageInbox,
+      locked: () => MA.ui.empty({ title: MA.t('noAccess'), text: MA.t('noAccessText'), icon: 'lock' }) };
     let body;
     if (C.failed && !C.ready) body = failedView();
     else if (!C.ready) body = skeleton();
@@ -693,8 +715,8 @@
   function openNewFromLink(st) {
     st.ctx.query.delete('new');
     MA.setQuery({ new: '' });
-    if (!canEdit()) return;
-    Promise.resolve().then(() => setTimeout(() => { if (S && where(S.ctx).page === 'dir' && canEdit()) clientDialog(null); }, 0));
+    if (!canClients()) return;
+    Promise.resolve().then(() => setTimeout(() => { if (S && where(S.ctx).page === 'dir' && canClients()) clientDialog(null); }, 0));
   }
 
   function bindKeys() {
@@ -703,8 +725,8 @@
     MA.keys.bindView('k', on(() => move(-1)), () => t('keyPrev'));
     MA.keys.bindView('enter', on(openSel), () => t('keyOpen'));
     MA.keys.bindView('/', on(focusSearch), () => t('keySearch'));
-    MA.keys.bindView('n', on(() => { if (S && where(S.ctx).page === 'dir' && canEdit()) clientDialog(null); }), () => t('keyNew'));
-    MA.keys.bindView('e', on(() => { const w = S && where(S.ctx); if (w && w.page === 'client' && canEdit()) clientDialog(clientById(w.cid)); }), () => t('keyEdit'));
+    MA.keys.bindView('n', on(() => { if (S && where(S.ctx).page === 'dir' && canClients()) clientDialog(null); }), () => t('keyNew'));
+    MA.keys.bindView('e', on(() => { const w = S && where(S.ctx); if (w && w.page === 'client' && canClients()) clientDialog(clientById(w.cid)); }), () => t('keyEdit'));
     MA.keys.bindView('escape', () => {
       if (MA.layers().length || !S) return;
       const el = document.activeElement;
@@ -716,7 +738,7 @@
     MA.keys.bindView('g p', () => MA.go('#/clients/projects'), () => t('nav.projects'));
     MA.keys.bindView('g r', () => MA.go('#/clients/approvals'), () => t('nav.approvals'));
     MA.keys.bindView('g i', () => MA.go('#/clients/inbox'), () => t('nav.inbox'));
-    MA.keys.bindView('g n', () => { if (canEdit()) clientDialog(null); }, () => t('keyNew'));
+    MA.keys.bindView('g n', () => { if (canClients()) clientDialog(null); }, () => t('keyNew'));
   }
   function rowEls() { return S ? [...S.main.querySelectorAll('[data-sel]')] : []; }
   function move(d) {
@@ -808,27 +830,33 @@
     MA.toast(esc(t(on ? 'acc.marked' : 'acc.unmarked')));
     if (S) paintMain(S);
   }
-  /** Copies the portal link (never the code), then offers to mark it as sent. Sending is still the team's act. */
+  /** Copies the client's link, then offers to mark it as sent. Sending is still the team's act. */
   function shareLink(c) {
-    MA.copy(clientUrl(c.slug), false).then(ok => {
+    MA.copy(clientUrl(c), false).then(ok => {
       if (ok) MA.toast(esc(t('linkCopied')), { action: { label: t('acc.markSent'), run: () => markSent(c.id, true) } });
       else MA.toast(esc(t('acc.copyFail')), { tone: 'bad' });
     });
   }
-  /** Shows the portal link and the client code once, each with a copy button. It stays until Done is pressed. */
-  function codeModal(client, code, kind) {
-    const link = clientUrl(client.slug);
-    const copyCode = MA.ui.btn(t('copy'), { icon: 'copy', size: 'sm', onclick: () => MA.copy(code, t('code.copied')) });
+  /** The link and the code, each with its own copy button. */
+  function linkRows(c) {
+    const link = clientUrl(c);
+    const copyCode = MA.ui.btn(t('copy'), { icon: 'copy', size: 'sm', onclick: () => MA.copy(c.code, t('code.copied')) });
     copyCode.setAttribute('aria-label', t('code.copyCode'));
-    const codeBox = h('div.cl-codebox', h('code.cl-code', { dir: 'ltr' }, code), copyCode);
-    const copyLink = MA.ui.btn(t('copy'), { icon: 'copy', size: 'sm', onclick: () => MA.copy(link, t('linkCopied')) });
-    copyLink.setAttribute('aria-label', t('code.copyLink'));
-    const linkRow = h('div.cl-copyrow', h('input.input', { value: link, readonly: true, dir: 'ltr', spellcheck: false, 'aria-label': t('code.link') }), copyLink);
-    const body = h('div.stack.cl-form',
-      h('p.cl-line', t('code.note')),
-      h('div.field', h('span.field-label', t('code.label')), codeBox),
-      MA.ui.field(t('code.link'), linkRow));
-    MA.ui.modal({ title: esc(t(kind === 'reset' ? 'code.resetTitle' : 'code.newTitle')), body, size: 'cl-modal-sm', dismissable: false,
+    const open = MA.ui.btn(t('acc.open'), { icon: 'external', href: link }); open.target = '_blank'; open.rel = 'noopener';
+    const field = h('input.input', { value: link, readonly: true, dir: 'ltr', spellcheck: false, 'aria-label': t('acc.link'), onfocus: e => e.currentTarget.select() });
+    return [h('div.cl-copyrow', field, MA.ui.btn(t('acc.copyLink'), { icon: 'copy', kind: 'primary', onclick: () => shareLink(c) }), open),
+      c.code ? h('div.cl-coderow', h('span.cl-muted', t('code.label')), h('code.cl-code', { dir: 'ltr' }, c.code), copyCode) : null].filter(Boolean);
+  }
+  /** Always at the top of a client's page: the link and the code. */
+  function accessBox(c, s) {
+    return h('section.cl-access', { 'aria-labelledby': 'cl-acc-' + c.id },
+      h('div.cl-line-label', ico('link'), h('h2.h3', { id: 'cl-acc-' + c.id }, t('acc.link')), MA.ui.badge(t('portal.' + s.portal), PORTAL_TONE[s.portal]), s.sentAt ? h('span.cl-muted', t('acc.sentOn', { date: dateIso(s.sentAt) })) : null),
+      ...linkRows(c), h('p.cl-line', t('code.note')));
+  }
+  /** After a client is added, or gets a new link: the same link and code in a window. They stay on the client's page. */
+  function codeModal(client, code, kind) {
+    const body = h('div.stack.cl-form', h('p.cl-line', t('code.note')), ...linkRows({ ...client, code: code || client.code }));
+    MA.ui.modal({ title: esc(t(kind === 'reset' ? 'code.resetTitle' : 'code.newTitle')), body, size: 'cl-modal-sm',
       // what opened the dialog was drawn again meanwhile, so focus goes to the page title instead of falling to the top of the page
       onClose: () => setTimeout(() => {
         if (document.activeElement && document.activeElement !== document.body) return;
@@ -838,18 +866,18 @@
       actions: [{ label: t('code.done'), icon: 'check', kind: 'primary' }] });
   }
   async function resetCode(c) {
-    if (!canEdit()) return;
+    if (!canClients()) return;
     const ok = await MA.ui.confirm(esc(t('acc.resetTitle', { name: dn(c) })), esc(t('acc.resetHelp')), { ok: t('acc.reset'), danger: true });
     if (!ok) return;
     try {
       const r = await api().admin.resetCode(c.id);
       await load();
-      codeModal(c, r.code, 'reset');
+      codeModal(clientById(c.id) || c, r.code, 'reset');
       if (S) paintMain(S);
     } catch (e) { fail(e); }
   }
   async function deleteClient(c) {
-    if (!canEdit()) return;
+    if (!canClients()) return;
     const ok = await MA.ui.confirm(esc(t('ws.deleteTitle', { name: dn(c) })), esc(t('ws.deleteText')), { ok: t('del'), danger: true });
     if (!ok) return;
     try {
@@ -895,12 +923,46 @@
     return { node, read, blank, check, name };
   }
 
+  /** The category of a client: a list with "New category…" at its end. value() → the id (a new category is saved first), or null. */
+  function categoryField(cur) {
+    const mayAdd = MA.hub.me?.allClients, NEW = '\u0000new', err = h('p.err', { hidden: true });
+    const sel = h('select.select', { dataset: { k: 'category' } }, h('option', { value: '' }, t('cat.none')), cats().map(x => h('option', { value: x.id }, MA.L(x.name))), mayAdd ? h('option', { value: NEW }, '+ ' + t('cat.new')) : null);
+    sel.value = cats().some(x => x.id === cur) ? cur : '';
+    const name = textIn({ maxlength: 60, placeholder: t('cat.name'), 'aria-label': t('cat.name'), hidden: true }, '');
+    sel.addEventListener('change', () => { name.hidden = sel.value !== NEW; showErr(err, ''); if (!name.hidden) name.focus(); });
+    return {
+      node: h('div.cl-catf', MA.ui.field(t('cat.one'), sel), name, err),
+      check() { const bad = sel.value === NEW && !name.value.trim(); showErr(err, bad ? t('cat.errName') : ''); return bad ? name : null; },
+      async value() {
+        if (sel.value !== NEW) return sel.value || null;
+        const r = await MA.hub.call('POST', '/categories', { name: name.value });
+        setCats(r.categories); sel.insertBefore(h('option', { value: r.category.id }, MA.L(r.category.name)), sel.lastElementChild); sel.value = r.category.id; name.hidden = true;   // saved: a second try does not make it twice
+        return r.category.id;
+      },
+    };
+  }
+  const setCats = list => { MA.hub.categories = list; };
+  /** Add, rename and remove categories. */
+  function categoriesDialog() {
+    const box = h('div.cl-cats'), name = textIn({ maxlength: 60, placeholder: t('cat.name'), 'aria-label': t('cat.name') }, ''), err = h('p.err', { role: 'alert', hidden: true });
+    const send = async (method, path, body) => { showErr(err, ''); try { const r = await MA.hub.call(method, path, body); setCats(r.categories); await load(); fill(); if (S) paintMain(S); return true; } catch (e) { showErr(err, e.message); return false; } };
+    const fill = () => box.replaceChildren(...cats().map(x => {
+      const label = MA.L(x.name), n = C.clients.filter(c => c.categoryId === x.id).length;
+      return h('div.cl-catrow', h('span.grow', { dir: 'auto' }, label), h('span.cl-chip-n', MA.num(n)),
+        MA.ui.iconBtn('edit', { tip: t('cat.renameOf', { name: label }), onclick: async () => { const v = await MA.ui.prompt(esc(t('cat.renameOf', { name: label })), { value: label, label: esc(t('cat.one')) }); if (v != null && v.trim() && v.trim() !== label) await send('PATCH', '/categories/' + x.id, { name: v }); } }),
+        MA.ui.iconBtn('trash', { tip: t('cat.removeOf', { name: label }), onclick: async () => { if (await MA.ui.confirm(esc(t('cat.removeQ', { name: label })), esc(t('cat.removeText')), { ok: t('form.remove'), danger: true })) { UI.cat.delete(x.id); await send('DELETE', '/categories/' + x.id); } } }));
+    }));
+    const add = async () => { if (!name.value.trim()) { showErr(err, t('cat.errName')); name.focus(); return; } if (await send('POST', '/categories', { name: name.value })) name.value = ''; name.focus(); };
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    fill();
+    MA.ui.modal({ title: esc(t('cat.title')), body: h('div.stack', box, h('div.cl-catadd', name, MA.ui.btn(t('cat.add'), { icon: 'plus', onclick: add })), err), initial: () => name, actions: [{ label: MA.t('close'), kind: 'primary' }] });
+  }
   /** New client: ONE required field (name or company) and a folded "More details" (email, phone, notes, contacts). Edit: name and
    *  company on top (one of the two is needed), everything else under More details, open. Editors only. */
   function clientDialog(c) {
-    if (!canEdit()) return;
+    if (!canClients()) return;
     const isNew = !c, errs = {}, F = {}, entries = [];
-    const formId = MA.uid('cl-client-form');
+    const formId = MA.uid('cl-client-form'), cat = categoryField(c?.categoryId || (isNew && UI.cat.size === 1 ? [...UI.cat][0] : ''));
     F.email = textIn({ type: 'email', dir: 'ltr', inputmode: 'email' }, c && c.email);
     F.phone = textIn({ type: 'tel', dir: 'ltr', maxlength: 30, inputmode: 'tel' }, c && c.phone);
     F.notes = h('textarea.textarea', { rows: 3, maxlength: 5000 });
@@ -908,7 +970,7 @@
     let main, more;
     if (isNew) {
       F.name = textIn({ maxlength: 120, placeholder: t('form.ph.nameOrCompany'), required: true, 'aria-required': 'true' }, '');
-      main = [fieldWithErr(t('form.nameOrCompany'), F.name, errs, 'need')];
+      main = [fieldWithErr(t('form.nameOrCompany'), F.name, errs, 'need'), cat.node];
       const contactsBox = h('div.stack');
       const addBtn = MA.ui.btn(t('form.addContact'), { icon: 'plus', size: 'sm' });
       const renumber = () => entries.forEach((e, i) => { e.legend.textContent = t('form.contactN', { n: MA.num(i + 1) }); });
@@ -944,10 +1006,10 @@
       const slugNote = h('p.cl-line.cl-warn', { hidden: true }, t('form.slugWarn'));
       F.slug.addEventListener('input', () => { slugNote.hidden = !(sentNow && F.slug.value.trim() !== c.slug); });
       const dl = h('datalist', { id: 'cl-industries' }, [...new Set(C.clients.map(x => x.industry).filter(Boolean))].map(x => h('option', { value: x })));
-      main = [h('div.cl-grid2', MA.ui.field(t('form.name'), F.name), MA.ui.field(t('form.company'), F.company)), (errs.need = h('p.err', { hidden: true }))];
+      main = [h('div.cl-grid2', MA.ui.field(t('form.name'), F.name), MA.ui.field(t('form.company'), F.company)), (errs.need = h('p.err', { hidden: true })), cat.node];
       more = h('div.cl-fold-body',
         h('div.cl-grid2', fieldWithErr(t('form.email'), F.email, errs, 'email'), fieldWithErr(t('form.phone'), F.phone, errs, 'phone')),
-        h('div.cl-grid2', fieldWithErr(t('form.whatsapp'), F.whatsapp, errs, 'whatsapp'), MA.ui.field(t('form.industry'), F.industry)),
+        h('div.cl-grid2', fieldWithErr(t('form.whatsapp'), F.whatsapp, errs, 'whatsapp'), c.industry ? MA.ui.field(t('form.industry'), F.industry) : null),
         h('div.cl-grid2', fieldWithErr(t('form.website'), F.website, errs, 'website'), fieldWithErr(t('form.slug'), F.slug, errs, 'slug')), slugNote,
         MA.ui.field(t('form.notes'), F.notes), dl);
       c = { ...c, __sent: sentNow };
@@ -974,6 +1036,7 @@
         const slugErr = !slugOk(v.slug) ? t('form.errSlug') : C.clients.some(x => x.slug === v.slug && x.id !== c.id) ? t('form.errSlugTaken') : '';
         mark('slug', F.slug, slugErr);
       }
+      const catBad = cat.check(); if (catBad && !first) first = catBad;
       entries.forEach(e => { if (!e.cf.blank()) { const f = e.cf.check(); if (f && !first) first = f; } });
       return first;
     }
@@ -993,6 +1056,7 @@
       }
       setBusy(save, true);
       try {
+        v.categoryId = await cat.value();
         if (!isNew) {
           await api().admin.updateClient(c.id, v);
           await load();
@@ -1039,11 +1103,11 @@
   const chip = (label, n, on, onclick, k, icon) => h('button.cl-chip', { type: 'button', 'aria-pressed': String(!!on), dataset: { k }, onclick },
     icon ? MA.frag(MA.icon(icon, 'sm')) : null, h('span', label), h('span.cl-chip-n', MA.num(n)));
   const toggleIn = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
-  const clientHay = (c, s) => [c.name, c.company, c.industry, c.email, c.slug, ...(c.contacts || []).flatMap(k => [k.name, k.email]), ...s.projects.map(p => p.title)].filter(Boolean).join(' ');
+  const clientHay = (c, s) => [c.name, c.company, catName(c), c.industry, c.email, c.slug, ...(c.contacts || []).flatMap(k => [k.name, k.email]), ...s.projects.map(p => p.title)].filter(Boolean).join(' ');
   function dirMatch(r) {
     const q = MA.fold(UI.q.trim());
     if (q && !MA.fold(clientHay(r.c, r.s)).includes(q)) return false;
-    if (UI.ind.size && !UI.ind.has(r.c.industry)) return false;
+    if (UI.cat.size && !UI.cat.has(catOf(r.c)?.id || '')) return false;
     if (UI.hasActive && !r.s.active.length) return false;
     if (UI.hasUnread && !r.s.unread) return false;
     return true;
@@ -1059,46 +1123,49 @@
   const dueCell = (ymd, open) => (ymd ? h('span', dateYmd(ymd), ' ', dueBadge(ymd, open)) : h('span.cl-muted', t('none')));
 
   function pageDir(st) {
-    const can = canEdit();
+    const can = canClients();
     const sample = api() && api().sampleLoaded() ? sampleBanner(can) : null;
     if (!C.clients.length) return h('div.stack', MA.ui.pageHead({ title: esc(t('title')), sub: esc(t('dir.sub')) }), sample, dirStart(can));
     const head = MA.ui.pageHead({ title: esc(t('title')), sub: esc(t('dir.sub')),
-      actions: can ? [MA.ui.btn(t('dir.new'), { icon: 'plus', kind: 'primary', onclick: () => clientDialog(null) })] : [] });
+      actions: can ? [MA.hub.me?.allClients ? keyed(MA.ui.btn(t('cat.title'), { icon: 'tag', onclick: categoriesDialog }), 'cats') : null, MA.ui.btn(t('dir.new'), { icon: 'plus', kind: 'primary', onclick: () => clientDialog(null) })].filter(Boolean) : [] });
     const rows = C.clients.map(c => ({ c, s: statsOf(c) }));
-    const industries = [...new Set(C.clients.map(c => c.industry).filter(Boolean))].sort((a, b) => MA.fold(a).localeCompare(MA.fold(b)));
+    const groups = [...cats().map(x => ({ id: x.id, name: MA.L(x.name) })), { id: '', name: t('cat.none') }].map(g => ({ ...g, n: C.clients.filter(c => (catOf(c)?.id || '') === g.id).length })).filter(g => g.n);
     const count = fn => rows.filter(fn).length;
     const q = h('input.input', { type: 'search', autocomplete: 'off', spellcheck: false, placeholder: t('dir.search'), 'aria-label': t('dir.search'), dataset: { k: 'q' },
       oninput: e => { UI.q = e.target.value; fillDir(st); } });
     q.value = UI.q;
     const search = h('div.cl-search', MA.frag(MA.icon('search', 'sm')), q);
-    const indChips = industries.length
-      ? h('div.cl-chips', { role: 'group', 'aria-label': t('dir.chipsIndustry') },
-        ...industries.map((v, i) => chip(MA.siteText(v, 'auto'), count(r => r.c.industry === v), UI.ind.has(v), () => { toggleIn(UI.ind, v); st.focusK = 'ind-' + i; paintMain(st); }, 'ind-' + i, 'tag')))
+    const catChips = groups.length > 1
+      ? h('div.cl-chips', { role: 'group', 'aria-label': t('cat.title') },
+        ...groups.map(g => chip(MA.siteText(g.name, 'auto'), g.n, UI.cat.has(g.id), () => { toggleIn(UI.cat, g.id); st.focusK = 'cat-' + g.id; paintMain(st); }, 'cat-' + g.id, 'tag')))
       : null;
     const flags = h('div.cl-chips', { role: 'group', 'aria-label': t('filter') },
       chip(t('dir.hasActive'), count(r => r.s.active.length), UI.hasActive, () => { UI.hasActive = !UI.hasActive; st.focusK = 'flag-active'; paintMain(st); }, 'flag-active', 'board'),
       chip(t('dir.hasUnread'), count(r => r.s.unread), UI.hasUnread, () => { UI.hasUnread = !UI.hasUnread; st.focusK = 'flag-unread'; paintMain(st); }, 'flag-unread', 'bell'));
-    const anyFilter = UI.q.trim() || UI.ind.size || UI.hasActive || UI.hasUnread;
-    const clear = anyFilter ? MA.ui.btn(t('clear'), { icon: 'close', kind: 'ghost', size: 'sm', onclick: () => { UI.q = ''; UI.ind.clear(); UI.hasActive = false; UI.hasUnread = false; st.focusK = 'q'; paintMain(st); } }) : null;
+    const anyFilter = UI.q.trim() || UI.cat.size || UI.hasActive || UI.hasUnread;
+    const clear = anyFilter ? MA.ui.btn(t('clear'), { icon: 'close', kind: 'ghost', size: 'sm', onclick: () => { UI.q = ''; UI.cat.clear(); UI.hasActive = false; UI.hasUnread = false; st.focusK = 'q'; paintMain(st); } }) : null;
     st.count = h('p.cl-count', { 'aria-live': 'polite' });
     st.tbody = h('tbody');
     const sort = sortOf('dir');
     const th = (col, label, cls) => sortTh('dir', col, label, DIR_COLS, sort, cls);
     const table = h('div.table-wrap', h('table.table.cl-table.cl-dir', h('caption.sr-only', t('dir.caption')),
       h('thead', h('tr', th('name', t('dir.colName')), th('active', t('dir.colActive'), '.cl-num'), th('due', t('dir.colNext')), th('last', t('dir.colLast')), th('portal', t('dir.colPortal')),
-        h('th.shrink', { scope: 'col' }, h('span.sr-only', t('dir.colActions'))))),
+        h('th.shrink', { scope: 'col' }, canClients() ? t('dir.colActions') : ''))),
       st.tbody));
     fillDir(st);
     return h('div.stack', head, sample,
-      h('div.cl-toolbar', search, indChips, flags, h('div.cl-toolbar-end', clear, st.count)), table);
+      h('div.cl-toolbar', search, catChips, flags, h('div.cl-toolbar-end', clear, st.count)), table);
   }
 
   function fillDir(st) {
     if (!st.tbody) return;
     const sort = sortOf('dir');
     const rows = sortRows(C.clients.map(c => ({ c, s: statsOf(c) })).filter(dirMatch), DIR_COLS, sort, sort ? byName : byLastThenName);
-    st.tbody.replaceChildren(...(rows.length ? rows.map(dirRow) : [h('tr', h('td.cl-none', { colspan: 6 }, t('noMatch')))]));
-    const filtering = UI.q.trim() || UI.ind.size || UI.hasActive || UI.hasUnread;
+    // one group per category, in the order of the categories; clients without one come last
+    const groups = [...cats().map(x => ({ id: x.id, name: MA.L(x.name) })), { id: '', name: t('cat.none') }].map(g => ({ ...g, rows: rows.filter(r => (catOf(r.c)?.id || '') === g.id) })).filter(g => g.rows.length);
+    const line = g => h('tr.cl-catline', h('th', { colspan: 6, scope: 'colgroup' }, MA.siteText(g.name, 'auto'), ' ', h('span.cl-chip-n', MA.num(g.rows.length))));
+    st.tbody.replaceChildren(...(rows.length ? groups.flatMap(g => [line(g), ...g.rows.map(dirRow)]) : [h('tr', h('td.cl-none', { colspan: 6 }, t('noMatch')))]));
+    const filtering = UI.q.trim() || UI.cat.size || UI.hasActive || UI.hasUnread;
     st.count.textContent = filtering ? t('showing', { n: MA.num(rows.length), total: MA.num(C.clients.length) }) : '';
     st.sel = -1;
   }
@@ -1113,7 +1180,7 @@
       h('td', nextDue),
       h('td', h('time', { datetime: new Date(s.last).toISOString() }, MA.ago(new Date(s.last).toISOString()))),
       h('td', MA.ui.badge(t('portal.' + s.portal), PORTAL_TONE[s.portal])),
-      h('td.shrink', h('div.cl-row-act', c.slug ? MA.ui.iconBtn('link', { tip: t('dir.copyLink'), onclick: () => shareLink(c) }) : null)));
+      h('td.shrink', c.slug ? h('div.cl-row-act', MA.ui.btn(t('dir.copyLink'), { icon: 'copy', size: 'sm', onclick: () => shareLink(c) }), c.code ? h('code.cl-codesm', { dir: 'ltr' }, c.code) : null) : null));
   }
 
   /** No clients yet: one big button, and (in local mode) a quiet way to look around with sample data. */
@@ -1187,31 +1254,31 @@
   function pageClient(st, w) {
     const c = clientById(w.cid);
     if (!c) return missingView();
-    const can = canEdit(), s = statsOf(c);
+    const can = canClients(), s = statsOf(c);
     const more = can ? MA.ui.iconBtn('moreV', { tip: t('ws.more'), menu: true, onclick: e => MA.ui.menu(e.currentTarget, [
+      { label: t('acc.copyEn'), icon: 'chat', run: () => MA.copy(message(c, 'en'), t('acc.msgCopied')) },
+      { label: t('acc.copyAr'), icon: 'chat', run: () => MA.copy(message(c, 'ar'), t('acc.msgCopied')) },
+      { label: t(s.sentAt ? 'acc.unmark' : 'acc.markSent'), icon: s.sentAt ? 'close' : 'check', run: () => markSent(c.id, !s.sentAt) },
       { label: t('acc.reset'), icon: 'refresh', run: () => resetCode(c) }, '-',
       { label: t('ws.delete'), icon: 'trash', danger: true, run: () => deleteClient(c) },
     ], { label: t('ws.more') }) }) : null;
-    const sub = [coOf(c), c.industry].filter(Boolean).join(' · ');
+    const sub = [coOf(c), catName(c) || c.industry].filter(Boolean).join(' · ');
     const head = MA.ui.pageHead({ title: esc(dn(c)), sub: esc(sub), actions: [
-      can ? keyed(MA.ui.btn(t('ws.newProject'), { icon: 'plus', kind: 'primary', onclick: () => openWizard(c.id) }), 'new-project') : null,
-      c.slug ? MA.ui.btn(t('ws.share'), { icon: 'link', onclick: () => shareLink(c) }) : null,
-      previewBtn(c),
+      canProjects() ? keyed(MA.ui.btn(t('ws.newProject'), { icon: 'plus', kind: 'primary', onclick: () => openWizard(c.id) }), 'new-project') : null,
       more,
     ].filter(Boolean) });
     head.querySelector('h1')?.setAttribute('dir', 'auto');
-    const status = h('div.cl-status', MA.ui.badge(t('portal.' + s.portal), PORTAL_TONE[s.portal]));
     const panel = h('div.cl-panel', { id: 'cl-panel-' + c.id });
-    const bodyFor = { overview: tabOverview, projects: tabProjects, numbers: tabNumbers, share: tabShare };
+    const bodyFor = { overview: tabOverview, projects: tabProjects, numbers: tabNumbers };
     panel.append(bodyFor[w.tab](c, s));
     const tabs = MA.ui.tabs(tabsNow().map(v => ({ value: v, label: t('ws.tab.' + v), icon: TAB_ICON[v], count: v === 'projects' ? MA.num(s.projects.length) : null })), w.tab,
-      v => MA.go('#/clients/' + c.id + (v === 'overview' ? '' : '/' + v)), { label: t('ws.tabs'), panel });
-    return h('div.stack', head, status, tabs, panel);
+      v => MA.go('#/clients/' + c.id + (v === tabsNow()[0] ? '' : '/' + v)), { label: t('ws.tabs'), panel });
+    return h('div.stack', head, can && c.slug ? accessBox(c, s) : null, tabs, panel);
   }
 
   /** Overview: four figures, what needs the team, the latest activity, and the folded Details (info, contacts, notes). */
   function tabOverview(c, s) {
-    const can = canEdit();
+    const can = canProjects();
     const parts = [];
     if (!s.projects.length) {
       parts.push(MA.ui.empty({ icon: 'board', title: t('ov.noProjects'), compact: true,
@@ -1258,12 +1325,12 @@
 
   /** Details, folded: what is known about the client, the contacts and the notes. Open state is kept while the page redraws. */
   function detailsSection(c, s) {
-    const can = canEdit(), contacts = c.contacts || [];
+    const can = canClients(), contacts = c.contacts || [];
     const row = (label, val) => (val ? [h('dt', label), h('dd', val)] : []);
     const web = c.website ? h('a', { href: c.website, target: '_blank', rel: 'noopener', dir: 'ltr' }, c.website) : null;
     const info = h('dl.cl-dl',
       ...row(t('form.name'), c.name ? MA.siteText(c.name, 'auto') : null), ...row(t('form.company'), coOf(c) || !c.name ? MA.siteText(c.company, 'auto') : null),
-      ...row(t('form.industry'), c.industry ? MA.siteText(c.industry, 'auto') : null), ...row(t('form.website'), web),
+      ...row(t('cat.one'), catName(c) ? MA.siteText(catName(c), 'auto') : null), ...row(t('form.industry'), c.industry ? MA.siteText(c.industry, 'auto') : null), ...row(t('form.website'), web),
       ...row(t('form.email'), c.email ? h('a', { href: 'mailto:' + c.email, dir: 'ltr' }, c.email) : null),
       ...row(t('form.phone'), c.phone ? h('span', { dir: 'ltr' }, c.phone) : null), ...row(t('form.whatsapp'), c.whatsapp ? h('span', { dir: 'ltr' }, c.whatsapp) : null),
       ...row(t('ov.linkName'), c.slug ? h('span.cl-mono', { dir: 'ltr' }, c.slug) : null), ...row(t('ov.added'), dateIso(c.createdAt)));
@@ -1298,7 +1365,7 @@
   }
 
   function tabProjects(c, s) {
-    const can = canEdit();
+    const can = canProjects();
     if (!s.projects.length) {
       return MA.ui.empty({ icon: 'board', title: t('pr.emptyTitle'), compact: true,
         actions: can ? [MA.ui.btn(t('ws.newProject'), { icon: 'plus', kind: 'primary', size: 'sm', onclick: () => openWizard(c.id) })] : [] });
@@ -1309,7 +1376,7 @@
   /* ---------- numbers: monthly figures per platform ---------- */
   const numberCell = n => (n == null ? h('span.cl-muted', t('none')) : MA.num(n));
   function tabNumbers(c, s) {
-    const can = canEdit();
+    const can = canNumbers();
     const mine = C.metrics.filter(m => m.clientId === c.id);
     const key = 'social' + c.id;
     const addBtn = can ? MA.ui.btn(t('soc.add'), { icon: 'plus', kind: 'primary', size: 'sm', onclick: () => metricDialog(c, null, mine) }) : null;
@@ -1418,7 +1485,7 @@
   }
 
   function metricDialog(c, m, mine) {
-    if (!canEdit()) return;
+    if (!canNumbers()) return;
     const f = metricFields(m);
     const err = h('p.err', { hidden: true });
     let L = null;
@@ -1440,7 +1507,7 @@
   }
 
   async function deleteMetric(c, m) {
-    if (!canEdit()) return;
+    if (!canNumbers()) return;
     const ok = await MA.ui.confirm(esc(t('soc.delTitle')), esc(t('soc.delText', { platform: platformLabel(m.platform), month: monthLabel(m.month) })), { ok: t('del'), danger: true });
     if (!ok) return;
     try { await api().admin.deleteMetric(m.id); await load(); MA.toast(esc(t('soc.deleted'))); if (S) paintMain(S); } catch (e) { fail(e); }
@@ -1449,7 +1516,7 @@
 
   /* ---------- contacts (inside Details) ---------- */
   function contactDialog(c, k) {
-    if (!canEdit()) return;
+    if (!canClients()) return;
     const cf = contactFields(k || null);
     const body = h('form.cl-form', { novalidate: true, 'aria-label': t(k ? 'ct.contactEdit' : 'ct.contactNew'), onsubmit: e => { e.preventDefault(); save.click(); } }, cf.node);
     let L = null;
@@ -1472,29 +1539,17 @@
   }
 
   async function deleteContact(c, k) {
-    if (!canEdit()) return;
+    if (!canClients()) return;
     const ok = await MA.ui.confirm(esc(t('ct.delTitle', { name: k.name })), esc(t('ct.delText')), { ok: t('del'), danger: true });
     if (!ok) return;
     try { await api().admin.deleteContact(k.id); await load(); MA.toast(esc(t('ct.removed'))); if (S) paintMain(S); } catch (e) { fail(e); }
   }
 
 
-  /* ---------- share: the link, the sent mark, the messages and the code ---------- */
-  function tabShare(c, s) {
-    const can = canEdit(), link = clientUrl(c.slug);
-    const msgEn = `Hello ${dn(c)}, here is your private MIRAS portal link: ${link}\nYou will receive your access code in a separate message.`;
-    const msgAr = `مرحباً ${dn(c)}، هذا رابط بوابة ميراس الخاصة بكم: ${link}\nسيصلكم رمز الدخول في رسالة منفصلة.`;
-    const copyMsg = text => MA.copy(text, t('acc.msgCopied'));
-    const linkRow = h('div.cl-copyrow', h('input.input', { value: link, readonly: true, dir: 'ltr', spellcheck: false, 'aria-label': t('acc.link') }),
-      MA.ui.btn(t('acc.copyLink'), { icon: 'copy', size: 'sm', onclick: () => MA.copy(link, t('linkCopied')) }));
-    const sentOn = s.sentAt ? t('acc.sentOn', { date: dateIso(s.sentAt) }) : null;
-    const markBtn = can ? MA.ui.btn(t(s.sentAt ? 'acc.unmark' : 'acc.markSent'), { icon: s.sentAt ? 'close' : 'check', size: 'sm', onclick: () => markSent(c.id, !s.sentAt) }) : null;
-    return h('div.stack', h('section.cl-sec',
-      h('div.cl-line-label', ico('link'), h('h2.h3', t('acc.link'))), linkRow,
-      h('div.cl-status', MA.ui.badge(t('portal.' + s.portal), PORTAL_TONE[s.portal]), sentOn ? h('span.cl-muted', sentOn) : null, markBtn),
-      h('div.cl-row-act.wrap', MA.ui.btn(t('acc.copyEn'), { icon: 'chat', size: 'sm', onclick: () => copyMsg(msgEn) }), MA.ui.btn(t('acc.copyAr'), { icon: 'chat', size: 'sm', onclick: () => copyMsg(msgAr) })),
-      can ? h('div', MA.ui.btn(t('acc.reset'), { icon: 'refresh', kind: 'danger', size: 'sm', onclick: () => resetCode(c) })) : null));
-  }
+  /** A ready message for the client, with the link in it. */
+  const message = (c, lang) => lang === 'ar'
+    ? `مرحباً ${dn(c)}، هذه صفحة مشروعكم مع ميراس:\n${clientUrl(c)}\nافتحوا الرابط واكتبوا اسمكم فقط.`
+    : `Hello ${dn(c)}, this is your project page with MIRAS:\n${clientUrl(c)}\nOpen the link and write your name.`;
 
   /* ---------- activity: client events and team replies for this client (or one project), newest first ---------- */
 
@@ -1520,7 +1575,7 @@
 
   /* ---------- projects, every client: a sortable list or a board by status ---------- */
   function pageProjects() {
-    const can = canEdit();
+    const can = canProjects();
     const head = MA.ui.pageHead({ title: esc(t('nav.projects')), sub: esc(t('pr.sub')),
       actions: can ? [keyed(MA.ui.btn(t('pr.new'), { icon: 'plus', kind: 'primary', onclick: () => openWizard(null) }), 'new-project')] : [] });
     const box = h('div.cl-pbody');
@@ -1538,7 +1593,7 @@
     const list = C.projects.filter(p => (UI.status === 'all' || p.status === UI.status) && (UI.client === 'all' || p.clientId === UI.client));
     if (!C.projects.length) {
       return MA.ui.empty({ icon: 'board', title: t('pr.emptyTitle'), compact: true,
-        actions: canEdit() ? [MA.ui.btn(t('pr.new'), { icon: 'plus', kind: 'primary', size: 'sm', onclick: () => openWizard(null) })] : [] });
+        actions: canProjects() ? [MA.ui.btn(t('pr.new'), { icon: 'plus', kind: 'primary', size: 'sm', onclick: () => openWizard(null) })] : [] });
     }
     if (!list.length) return MA.ui.empty({ icon: 'search', title: t('noMatch'), compact: true, actions: [MA.ui.btn(t('clear'), { icon: 'close', kind: 'ghost', size: 'sm', onclick: () => { UI.status = 'all'; UI.client = 'all'; if (S) paintMain(S); } })] });
     if (UI.view === 'board') return boardOf(list);
@@ -1687,7 +1742,7 @@
   /** {en, ar, fa} for one dictionary key (the sidebar reads every language at once). */
   const L3 = k => ({ en: DICT.en['clients.' + k], ar: DICT.ar['clients.' + k], fa: DICT.fa['clients.' + k] });
   const mod = {
-    id: ID, group: 'clients', order: 40, icon: 'team', perm: 'leads.view', shortcut: 'g k',
+    id: ID, group: 'clients', order: 40, icon: 'team', perm: ['clients', 'projects', 'approvals', 'messages', 'numbers'], shortcut: 'g k',
     title: { en: 'Clients', ar: 'العملاء', fa: 'مشتری‌ها' },
     keywords: 'clients client portal projects board approvals review queue inbox code link numbers social contacts notes activity العملاء المشاريع الموافقات الوارد مشتری پروژه‌ها',
     badge() { const n = C.unread; return n ? { n, quiet: false, label: t('bell.badge', { n: MA.num(n) }) } : null; },
@@ -1702,7 +1757,7 @@
           badge: () => { const n = reviewItems().length; return n ? { n, quiet: false, label: t('side.waiting', { n: MA.num(n) }) } : null; } },
         { key: 'inbox', title: L3('side.inbox'), icon: 'inbox', href: '#/clients/inbox', match: pageIs('inbox'),
           badge: () => { const n = C.unread; return n ? { n, quiet: false, label: t('bell.badge', { n: MA.num(n) }) } : null; } },
-      ];
+      ].filter(x => MA.can({ dir: ['clients', 'numbers'], inbox: 'messages' }[x.key] || x.key));
     },
     render(view, ctx) { render(view, ctx); },
     update(ctx) { return update(ctx); },
@@ -1725,7 +1780,11 @@
   };
   MA.module(mod);
   /** For Home: the loaded records, and what waits for a client's answer. */
-  MA.clientsData = { C, reviewItems, clientName, doneSteps, linkTo: p => '#/clients/projects/' + p.id };
+  MA.clientsData = { C, reviewItems, clientName, doneSteps, linkRows, linkTo: p => '#/clients/projects/' + p.id };
+
+  // the owner changed what this person may see: forget everything loaded before, then load again
+  MA.on('access', () => { Object.assign(C, { clients: [], projects: [], notes: [], metrics: [], unread: 0, ready: false }); applied = ++seq; if (S) paintMain(S); load().then(() => { if (S) paintMain(S); }); });
+  let catSig = ''; MA.on('team', () => { const s = JSON.stringify(cats()); if (s !== catSig) { catSig = s; if (S && where(S.ctx).page === 'dir' && !MA.layers().length) paintMain(S); } });
 
   // The bell and the sidebar counts follow the portal store: at boot, on request, when another tab changes it, and every 20 s.
   MA.on('boot', () => { quietSync(); });

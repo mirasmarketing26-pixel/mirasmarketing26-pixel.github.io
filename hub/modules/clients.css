@@ -364,3 +364,21 @@ html:is([lang=ar], [lang=fa]) :is(.m-clients h2.h3, .m-clients .cl-sec > h2, .m-
   .m-clients .cl-dl dd { margin-block-end: 10px; }
   .m-clients .cl-toolbar-end { margin-inline-start: 0; }
 }
+
+/* the client's link and code: always in sight */
+.cl-access { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: var(--r3); background: var(--accent-soft); }
+.cl-access .cl-line-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.cl-access .cl-line { margin: 0; color: var(--ink2); }
+.cl-access .cl-copyrow .input { font-family: var(--mono); font-size: 14px; background: var(--panel); }
+.cl-coderow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.cl-codesm { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; color: var(--ink2); white-space: nowrap; }
+@media (max-width: 560px) { .cl-copyrow .input { flex-basis: 100%; } }
+
+/* categories: the line above each group of the client list, the field in the client window, and the window that changes them */
+.m-clients .cl-table tr.cl-catline th { padding-block: 18px 8px; font-size: 16px; font-weight: 700; text-align: start; background: transparent; border-bottom: 1px solid var(--line); }
+.m-clients .cl-table tbody tr.cl-catline:hover { background: transparent; }
+.m-clients .cl-table tr.cl-catline .cl-chip-n { margin-inline-start: 6px; font-weight: 600; }
+.cl-catf { display: grid; gap: 8px; } .cl-catf [hidden] { display: none; }
+.cl-cats { display: flex; flex-direction: column; }
+.cl-catrow { display: flex; align-items: center; gap: 8px; padding-block: 6px; border-bottom: 1px solid var(--line); } .cl-catrow .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.cl-catadd { display: flex; gap: 8px; } .cl-catadd .input { flex: 1; min-width: 0; }

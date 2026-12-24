@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const MA = window.MA, API = location.origin + '/hub/api/hub';
-  const H = MA.hub = { me: null, users: [], items: [], depts: null, notices: [], log: [], rev: 0, offline: false };
+  const H = MA.hub = { me: null, users: [], items: [], depts: null, notices: [], log: [], categories: [], rev: 0, offline: false };
 
   /* ---------- talking to the server ---------- */
   /** → the answer, or throws an Error with .code ('unauthorised', 'invalid', 'not_found', 'conflict', 'server', 'offline'), .status and .reason. */
@@ -30,9 +30,16 @@
       const was = pending, d = await H.call('GET', '/state' + (force || !H.rev ? '' : '?rev=' + H.rev));
       setOffline(false);
       if (d.same || pending || was) return; // changes on their way: load again once they are saved
-      const before = { users: JSON.stringify([H.users, H.me]), items: JSON.stringify([H.items, H.depts, H.log]), notices: JSON.stringify(H.notices) };
-      Object.assign(H, { rev: d.rev, me: d.me, users: d.users, items: d.items, depts: d.depts, notices: d.notices, log: d.log });
-      if (JSON.stringify([H.users, H.me]) !== before.users) MA.emit('team');
+      const could = H.me && JSON.stringify(H.me.can);
+      const before = { users: JSON.stringify([H.users, H.me, H.categories]), items: JSON.stringify([H.items, H.depts, H.log]), notices: JSON.stringify(H.notices) };
+      Object.assign(H, { rev: d.rev, me: d.me, users: d.users, items: d.items, depts: d.depts, notices: d.notices, log: d.log, categories: d.categories || [] });
+      // what clients did is kept in this browser: when a page or a client was taken away from this person, that list starts again
+      const had = MA.db.get('scope', null), can = d.me?.can || [], ids = d.me?.clientIds ?? null;
+      const lost = !!had && (had.can.some(x => !can.includes(x)) || (!!ids && (!had.ids || had.ids.some(x => !ids.includes(x)))));
+      if (lost) MA.db.del(LOCAL);
+      MA.db.set('scope', { can, ids });
+      if (could && (lost || could !== JSON.stringify(can))) MA.emit('access');
+      if (JSON.stringify([H.users, H.me, H.categories]) !== before.users) MA.emit('team');
       if (JSON.stringify([H.items, H.depts, H.log]) !== before.items) MA.emit('plan', { type: 'load' });
       if (JSON.stringify(H.notices) !== before.notices) MA.emit('notify');
     } catch (e) {
@@ -117,7 +124,7 @@
   };
   /** After a sign-in: load everything, then draw the Hub. */
   H.enter = async () => { H.rev = 0; await H.refresh(true); if (!H.me) return; MA.signin.hide(); MA.mount(); poll(); };
-  function signedOut() { if (!H.me) return; Object.assign(H, { me: null, users: [], items: [], notices: [], log: [], rev: 0 }); clearInterval(timer); MA.unmount(); MA.signin.show({ ready: true, ended: true }); }
+  function signedOut() { if (!H.me) return; Object.assign(H, { me: null, users: [], items: [], notices: [], log: [], categories: [], rev: 0 }); clearInterval(timer); MA.unmount(); MA.signin.show({ ready: true, ended: true }); }
   H.signOut = async () => {
     await H.settled();
     try { await H.call('POST', '/logout', {}); } catch (e) { MA.toast(MA.esc(e.message), { tone: 'bad' }); return; }

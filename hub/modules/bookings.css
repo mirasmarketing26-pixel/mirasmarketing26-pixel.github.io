@@ -1,0 +1,24 @@
+/* MIRAS Hub: Bookings */
+.m-book{display:flex;flex-direction:column;gap:16px;width:100%;max-width:1040px;min-width:0;margin-inline:auto}
+.bk-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.bk-person{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r3);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+.bk-person .grow{display:flex;flex-direction:column} .bk-person b{font-weight:650;font-size:1.05rem;overflow-wrap:anywhere} .bk-person.is-off{background:var(--panel2)}
+.bk-filter{overflow-x:auto;scrollbar-width:none}
+.m-book .hm-lines{display:flex;flex-direction:column}
+button.bk-row{width:calc(100% + 12px);text-align:start;gap:16px;padding-block:12px}
+.bk-when{flex:none;width:98px;display:flex;flex-direction:column;font-variant-numeric:tabular-nums} .bk-when b{font-size:1.1rem} .bk-when span{color:var(--ink2);font-size:.93rem}
+.bk-row .badge{flex:none} .bk-row .grow b,.bk-row .grow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[dir=ltr] .bk-row [dir=auto],html[dir=ltr] .bk-one [dir=auto]{text-align:left} html[dir=rtl] .bk-row [dir=auto],html[dir=rtl] .bk-one [dir=auto]{text-align:right}
+.bk-old summary{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;list-style:none} .bk-old summary::-webkit-details-marker{display:none} .bk-old summary::after{content:"+";margin-inline-start:auto;font-size:1.4rem;line-height:1} .bk-old[open] summary::after{content:"−"}
+.bk-one .h4{margin-bottom:6px}
+.bk-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0} .bk-facts dt{font-size:.93rem;color:var(--ink2)} .bk-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere} .bk-facts a{color:var(--accent-text)}
+.bk-text{white-space:pre-line;overflow-wrap:anywhere}
+.bk-note{padding:10px 14px;border-radius:var(--r2);background:var(--panel2);white-space:pre-line;overflow-wrap:anywhere} .bk-note + .bk-note{margin-top:6px} .bk-note .small{display:block}
+.bk-file{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border-radius:var(--r2);background:var(--panel2);font-weight:600;text-decoration:none;color:var(--ink)} .bk-file:hover{background:var(--hover)} .bk-file > span:first-child{display:inline-flex}
+.bk-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px} .bk-shots button{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--panel3);padding:0} .bk-shots img{width:100%;height:100%;object-fit:cover;display:block}
+.bk-vid{display:grid;place-items:center;height:100%;background:var(--deep);color:#fff} .bk-vid .i{width:30px;height:30px}
+.bk-look{display:flex;flex-direction:column;gap:14px;align-items:center} .bk-look img,.bk-look video{max-width:100%;max-height:66vh;border-radius:14px;display:block}
+.bk-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bk-chips{display:flex;flex-wrap:wrap;gap:6px} .bk-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1px var(--field-line)} .bk-chip:hover{background:var(--hover)} .bk-chip[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.bk-home{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:16px;border-radius:var(--r3);background:var(--warn-bg);color:var(--ink);text-decoration:none} .bk-home:hover{box-shadow:inset 0 0 0 1.5px var(--ink2)} html[dir=rtl] .bk-home > span:last-child{transform:scaleX(-1)}
+@media (max-width:560px){.bk-person > .hm-ti{display:none} .bk-when{width:78px} button.bk-row{gap:10px}}

@@ -8,7 +8,7 @@
     const other = MA.LANGS.find(l => l.id !== MA.lang());
     document.body.append(h('div.gate#gate', h('main.gate-card',
       h('div.gate-top', h('span.brandmark', h('span.mono-mask'), h('span.word', h('b', 'MIRAS'), h('span', 'Hub'))), h('button.btn.sm.ghost', { type: 'button', lang: other.id, onclick: () => MA.setLang(other.id) }, other.name)),
-      h('h1.h1', title), sub ? h('p.muted', sub) : null, ...kids)));
+      h('div.gate-hi', h('h1.h1', title), MA.mira()), sub ? h('p.muted', sub) : null, ...kids)));
     document.title = `${title} · MIRAS Hub`;
   };
   /** A form that shows the server's answer under the fields and stays off while it waits. */

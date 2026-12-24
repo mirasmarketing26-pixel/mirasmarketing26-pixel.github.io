@@ -17,7 +17,6 @@ html[data-theme=dark]{--pl-post:#8098FD;--pl-post-bg:#2B3058;--pl-shoot:#FF8A5E;
 .pl-nav{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0}
 .pl-period{font:650 1.08rem/1.3 var(--ui);margin-inline-start:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html[dir=rtl] .pl-nav .icon-btn .i{transform:scaleX(-1)}
-.pl-search{width:230px;max-width:100%}
 
 /* filter chips */
 .pl-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
@@ -68,11 +67,6 @@ body.pl-dragging,body.pl-dragging *{cursor:grabbing!important;user-select:none}
 .pl-daypop{display:flex;flex-direction:column;gap:5px;padding:12px;max-height:60vh;overflow:auto}
 .pl-daypop .label{margin-bottom:2px}
 
-/* week: taller days, chips wrap */
-.pl-cal.week .pl-wds{display:none}
-.pl-cal.week .pl-day{min-height:300px}
-.pl-cal.week .pl-chip{flex-wrap:wrap;align-items:center;padding:5px 7px}
-.pl-cal.week .pl-ct{white-space:normal;overflow-wrap:anywhere}
 
 /* No date tray */
 .pl-tray{margin-top:12px;background:var(--panel);border-radius:var(--r3);box-shadow:inset 0 0 0 1px var(--line);padding:6px}
@@ -97,7 +91,22 @@ html[dir=rtl] .pl-tray:not(.open) .pl-trayhead .chev{transform:rotate(90deg)}
 .pl-table .num{white-space:nowrap}
 .pl-table tr.tent .pl-rowtitle{text-decoration:underline dashed var(--ink3);text-underline-offset:4px}
 
-/* add / edit panel */
+/* add / edit window */
+.modal.pl-drawer{width:min(660px,100%)}
+.pl-form .pl-title{height:auto;min-height:54px;padding:10px 14px;font-size:1.25rem;font-weight:600}
+.pl-form > .field:first-of-type > .field-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pl-notebox{border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--field-line);background:var(--panel)}
+.pl-notebox:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pl-notebox .pl-details{display:block;width:100%;min-height:92px;field-sizing:content;resize:none;border:0;background:none;box-shadow:none;outline:0;padding:12px 14px 6px}
+.pl-notelinks{display:flex;flex-direction:column;gap:6px;padding:2px 8px 8px}
+.pl-line{display:grid;grid-template-columns:136px minmax(0,1fr);align-items:center;gap:4px 14px}
+.pl-line > :not(:first-child){grid-column:2}
+.pl-line > .field-label{display:flex;align-items:center;gap:9px;margin:0;color:var(--ink2);font-weight:600}
+.pl-line:has(.pl-people) > .field-label{align-self:start;min-height:38px}
+.pl-li{display:grid;place-items:center;color:var(--ink3)}
+.pl-morebtn{margin-top:2px}
+@media (max-width:560px){.pl-line{grid-template-columns:minmax(0,1fr)} .pl-line > :not(:first-child){grid-column:1} .pl-line:has(.pl-people) > .field-label{min-height:0}}
+.pl-drawer .modal-foot .btn.danger{margin-inline-end:auto}
 .pl-form{display:flex;flex-direction:column;gap:14px}
 .pl-kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pl-kindbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:var(--r2);background:var(--panel);box-shadow:inset 0 0 0 1px var(--field-line);font-weight:600;font-size:.93rem;color:var(--ink);min-width:0;text-align:center}
@@ -126,15 +135,12 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
 .pl-tentf{gap:4px}
 .pl-overline{font-size:.95rem}
 .pl-calhint:empty{display:none}
-.pl-drawer .drawer-foot{display:flex;gap:8px;align-items:center}
-.pl-drawer .drawer-foot .grow{flex:1}
 .pl-deptbox{display:flex;flex-direction:column;gap:8px}
 .pl-deptrow{display:flex;gap:6px;align-items:center}
 .pl-deptbox > .btn{align-self:flex-start}
 
 /* phone and narrow windows */
 @media (max-width:760px){
-  .pl-search{flex:1 1 100%;width:auto;order:3}
   .pl-nav{flex-basis:100%}
   .pl-cal.month .pl-day{min-height:68px;padding:3px}
   .pl-cal.month .pl-wds span{padding:6px 3px;text-align:center}
@@ -144,9 +150,6 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
   .pl-cal.month .pl-chip .pl-ct,.pl-cal.month .pl-chip .pl-time{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .pl-cal.month .pl-chip .pl-dn{display:none}
   .pl-cal.month .pl-chip{position:relative}
-  .pl-cal.week .pl-grid{grid-template-columns:minmax(0,1fr)}
-  .pl-cal.week .pl-day{min-height:0;border-inline-end:0;padding:8px 10px}
-  .pl-cal.week .pl-day:empty{display:none}
   .pl-trayitems{grid-template-columns:minmax(0,1fr)}
   /* list → cards */
   .pl-table thead{display:none}
@@ -166,12 +169,11 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
 }
 
 /* ---- priority, details, checklist ----
-   Priority: Urgent = --bad warn icon, High = --warn flag; Normal and Low show nothing on the calendar (quiet by default). */
+   Priority: High = a red flag; Normal and Low show nothing on the calendar (quiet by default). */
 .pl-pri{display:inline-flex;flex:none}
 .pl-pri .i{width:14px;height:14px}
-.pl-pri[data-pri=urgent]{color:var(--bad)}
-.pl-pri[data-pri=high]{color:var(--warn)}
-.pl-chip.pri-urgent:not(.done){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent)}
+.pl-pri[data-pri=high]{color:var(--bad)}
+.pl-chip.pri-high:not(.done){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent)}
 .pl-ck{display:inline-flex;align-items:center;gap:2px;flex:none;font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600}
 .pl-ck .i{width:12px;height:12px}
 .pl-ck.all{color:var(--good)}
@@ -180,12 +182,10 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
 .pl-av .avatar + .avatar{margin-inline-start:-6px}
 .pl-prib{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:600}
 .pl-prib .i{width:15px;height:15px}
-.pl-prib[data-pri=urgent]{color:var(--bad)}
 .pl-prib[data-pri=high]{color:var(--warn)}
 .pl-prib[data-pri=low]{color:var(--ink2);font-weight:500}
 .pl-pris{display:flex;width:100%}
 .pl-pris button{flex:1 1 0;min-width:0;justify-content:center}
-.pl-pris button[data-value=urgent] .i{color:var(--bad)}
 .pl-pris button[data-value=high] .i{color:var(--warn)}
 .pl-pris button[aria-pressed=true] .i{color:inherit}
 .pl-details{min-height:110px;resize:vertical;line-height:1.5}
@@ -199,10 +199,9 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
 /* ---- colour = priority; small icons = where the work is ----
    Chips are filled with their priority colour (text stays --ink). The kind is the icon only, in a quiet tone, so colour means one thing.
    Done items turn grey with a green edge and a check. Working on it = half-filled circle, On hold = pause. */
-html{--pr-urgent:#D11F35;--pr-urgent-bg:#FDE5E8;--pr-high:#D46B00;--pr-high-bg:#FFEDD9;--pr-normal:#2B3BF0;--pr-normal-bg:#E8EAFE;--pr-low:#878CA0;--pr-low-bg:#EFF0F4}
-html[data-theme=dark]{--pr-urgent:#FF6E7E;--pr-urgent-bg:#4B2028;--pr-high:#FFA85C;--pr-high-bg:#4A321C;--pr-normal:#8098FD;--pr-normal-bg:#2B3058;--pr-low:#A4A9BD;--pr-low-bg:#33353F}
+html{--pr-high:#D11F35;--pr-high-bg:#FDE5E8;--pr-normal:#2B3BF0;--pr-normal-bg:#E8EAFE;--pr-low:#878CA0;--pr-low-bg:#EFF0F4}
+html[data-theme=dark]{--pr-high:#FF6E7E;--pr-high-bg:#4B2028;--pr-normal:#8098FD;--pr-normal-bg:#2B3058;--pr-low:#A4A9BD;--pr-low-bg:#33353F}
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind]{--plk:var(--ink2);--plkb:var(--panel2)}
-:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=urgent]{--plp:var(--pr-urgent);--plpb:var(--pr-urgent-bg)}
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=high]{--plp:var(--pr-high);--plpb:var(--pr-high-bg)}
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=normal]{--plp:var(--pr-normal);--plpb:var(--pr-normal-bg)}
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=low]{--plp:var(--pr-low);--plpb:var(--pr-low-bg)}
@@ -225,7 +224,6 @@ html[data-theme=dark]{--pr-urgent:#FF6E7E;--pr-urgent-bg:#4B2028;--pr-high:#FFA8
 .pl-lgsep{width:1px;height:14px;background:var(--line3)}
 /* priority buttons in the panel: a colour dot each; the chosen one takes its colour */
 .pl-pris button::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--plp);flex:none}
-.pl-pris button[data-value=urgent]{--plp:var(--pr-urgent);--plpb:var(--pr-urgent-bg)}
 .pl-pris button[data-value=high]{--plp:var(--pr-high);--plpb:var(--pr-high-bg)}
 .pl-pris button[data-value=normal]{--plp:var(--pr-normal);--plpb:var(--pr-normal-bg)}
 .pl-pris button[data-value=low]{--plp:var(--pr-low);--plpb:var(--pr-low-bg)}

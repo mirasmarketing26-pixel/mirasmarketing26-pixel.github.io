@@ -15,9 +15,11 @@
   var PA = window.PortalAPI;
   var LANG_KEY = 'miras-lang';
   var SLUG_KEY = 'miras.portal.slug';
+  var NAME_KEY = 'miras.portal.name';
   var COMMENT_MAX = 2000;
   var NOTE_MAX = 1000;
   var THREAD_SHOW = 5;   // comments shown before "Show earlier comments"
+  var SHARED_SHOW = 6;     // files shown in "Recently shared" before "See all"
   var SLUG_RE = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 
   // ---------------------------------------------------------------- strings
@@ -25,21 +27,22 @@
     en: {
       pageTitle: 'MIRAS client portal', brand: 'MIRAS', skip: 'Skip to content', signOut: 'Sign out',
       langLabel: 'Language', footer: 'Lusail, Qatar',
-      signinTitle: 'Sign in to your projects.',
-      signinLead: 'Enter the access code we sent you.',
+      welcomeTitle: 'Welcome.', welcomeLead: 'Write your name to open your projects.', yourName: 'Your name', open: 'Open', opening: 'Opening…',
+      errNameEmpty: 'Write your name.', errOldLink: 'This link does not work any more. Ask us for the new one.',
+      signinTitle: 'Welcome.',
+      signinLead: 'Write your name and the code we sent you.',
       noLink: 'Open the private link we sent you to sign in.',
       previewBanner: 'Preview: this is the page the client sees. No code is needed here.',
       errPreviewNone: 'No client uses that link name. Check the address and try again.',
       videoPosterNote: 'Video file. The link is added later.',
-      nameLabel: 'Your name (optional)', nameHint: 'Shown on your comments. Leave it blank to use the name we have.',
+      nameHint: 'Shown on your comments.',
       codeLabel: 'Access code', codeHint: 'Three groups of four letters or numbers.',
-      signIn: 'Sign in', signingIn: 'Signing in…',
       errCodeEmpty: 'Enter your access code.',
       errMismatch: 'That code does not match this link. Check it and try again.',
       errLocked: 'Too many wrong codes. Wait {m} minutes and try again.',
       errNetwork: 'We could not reach the portal. Check your connection and try again.',
       errGeneric: 'Something went wrong. Try again in a moment.',
-      errSessionEnded: 'Your session has ended. Sign in again.',
+      errSessionEnded: 'Your session has ended. Write your name again.',
       errInvalid: 'Check what you entered and try again.',
       errGone: 'That item is no longer here. The page has been refreshed.',
       hello: 'Hello, {name}.',
@@ -52,6 +55,11 @@
       due: 'Due {date}', ownerLine: 'Owner: {name}',
       progressA: 'Steps approved:', progressB: 'of', progressC: 'steps',
       timeline: 'Project steps',
+      projectsNav: 'Your projects', process: 'The process', stepsDone: '{done} of {total} steps done', stepOf: 'Step {n} of {total}', allDone: 'All steps are done',
+      lineNow: 'Working on: {title}', lineWait: 'Waiting for you: {title}', lineNext: 'Up next: {title}', lineChanges: 'Making your changes: {title}', lineDone: 'Your project is ready.',
+      wordDone: 'Done', wordNow: 'Now', wordWait: 'Your turn', wordChanges: 'Changes', wordNext: 'Up next', wordLater: 'Later',
+      ringLabel: '{n}% done', ringWord: 'Done', reviewNow: 'Review now', openStep: 'Open {title}', seeFiles: 'See your files', stepEmpty: 'Nothing is shared in this step yet.',
+      latest: 'Latest from the team', reply: 'Reply', shared: 'Recently shared', seeAll: 'See all ({n})', seeLess: 'Show less',
       svc_video: 'Video', svc_social: 'Social media', svc_brand: 'Brand', svc_web: 'Website', svc_campaign: 'Campaign', svc_photo: 'Photo',
       st_pending: 'Not started', st_in_progress: 'In progress', st_waiting: 'Waiting for you', st_approved: 'Approved', st_changes: 'Changes requested',
       ps_planning: 'Planning', ps_in_progress: 'In progress', ps_review: 'Review', ps_live: 'Live', ps_done: 'Done',
@@ -63,7 +71,9 @@
       previewFail: 'This file cannot be shown here.',
       videoFail: 'Your browser cannot play this video.',
       like: 'Like', dislike: 'Dislike', reactionGroup: 'Your reaction to "{title}"',
-      approveBtn: 'Approve', changesBtn: 'Request changes',
+      approveBtn: 'Approve', changesBtn: 'Needs changes', edit: 'Edit', remove: 'Delete', save: 'Save', removeAsk: 'Delete this comment?', removeYes: 'Yes, delete',
+      confirmAsk: '{name}, press Yes to confirm. An approval cannot be undone.', confirmAskNoName: 'Press Yes to confirm. An approval cannot be undone.', confirmYes: 'Yes, approve',
+      errApproved: 'This is already approved.', commentSaved: 'Comment saved.', commentGone: 'Comment deleted.',
       details: 'Details',
       decisionApproved: 'Approved by {name} on {date}.',
       decisionChanges: 'Changes requested by {name} on {date}:',
@@ -81,9 +91,9 @@
       approveTitle: 'Approve this?',
       approveText: 'You approve "{title}" in {project}. The step "{step}" will show as approved.',
       approveConfirm: 'Approve', cancel: 'Cancel', close: 'Close',
-      changesTitle: 'Request changes',
+      changesTitle: 'What should change?',
       changesText: '"{title}" in {project}. The step "{step}" will show that changes were requested.',
-      changesLabel: 'What should change?', changesHint: 'Be specific. The Miras team receives this note.',
+      changesLabel: 'Your comment', changesHint: 'Be specific. The Miras team receives this note.',
       changesSend: 'Send request', changesEmpty: 'Write what should change, so the team knows what to do.',
       approveDone: 'Approved. "{step}" is now marked as approved.',
       changesDone: 'Request sent. "{step}" now shows that changes were requested.',
@@ -93,21 +103,22 @@
     ar: {
       pageTitle: 'بوابة عملاء ميراس', brand: 'ميراس', skip: 'انتقل إلى المحتوى', signOut: 'تسجيل الخروج',
       langLabel: 'اللغة', footer: 'لوسيل، قطر',
-      signinTitle: 'سجّل دخولك إلى مشاريعك.',
-      signinLead: 'أدخل رمز الوصول الذي أرسلناه إليك.',
+      welcomeTitle: 'أهلًا بك.', welcomeLead: 'اكتب اسمك لفتح مشاريعك.', yourName: 'اسمك', open: 'افتح', opening: 'جارٍ الفتح…',
+      errNameEmpty: 'اكتب اسمك.', errOldLink: 'لم يعد هذا الرابط يعمل. اطلب منا الرابط الجديد.',
+      signinTitle: 'أهلًا بك.',
+      signinLead: 'اكتب اسمك والرمز الذي أرسلناه إليك.',
       noLink: 'افتح الرابط الخاص الذي أرسلناه إليك لتسجيل الدخول.',
       previewBanner: 'معاينة: هذه الصفحة التي يراها العميل. لا حاجة إلى رمز هنا.',
       errPreviewNone: 'لا يستخدم أي عميل اسم الرابط هذا. تحقّق من العنوان وحاول مرة أخرى.',
       videoPosterNote: 'ملف فيديو. يُضاف الرابط لاحقًا.',
-      nameLabel: 'اسمك (اختياري)', nameHint: 'يظهر على تعليقاتك. اتركه فارغًا لاستخدام الاسم المسجّل لدينا.',
+      nameHint: 'يظهر على تعليقاتك.',
       codeLabel: 'رمز الوصول', codeHint: 'ثلاث مجموعات، كل منها أربعة أحرف أو أرقام.',
-      signIn: 'تسجيل الدخول', signingIn: 'جارٍ تسجيل الدخول…',
       errCodeEmpty: 'أدخل رمز الوصول.',
       errMismatch: 'هذا الرمز لا يطابق هذا الرابط. تحقق منه وحاول مرة أخرى.',
       errLocked: 'محاولات كثيرة بأرقام خاطئة. انتظر {m} دقيقة ثم حاول مرة أخرى.',
       errNetwork: 'تعذّر الوصول إلى البوابة. تحقق من اتصالك ثم حاول مرة أخرى.',
       errGeneric: 'حدث خطأ ما. حاول مرة أخرى بعد قليل.',
-      errSessionEnded: 'انتهت جلستك. سجّل الدخول مرة أخرى.',
+      errSessionEnded: 'انتهت جلستك. اكتب اسمك مرة أخرى.',
       errInvalid: 'تحقق مما كتبته ثم حاول مرة أخرى.',
       errGone: 'لم يعد هذا العنصر متاحًا. تم تحديث الصفحة.',
       hello: 'مرحبًا، {name}.',
@@ -120,6 +131,11 @@
       due: 'موعد التسليم: {date}', ownerLine: 'المسؤول: {name}',
       progressA: 'المراحل المعتمدة:', progressB: 'من', progressC: 'مراحل',
       timeline: 'مراحل المشروع',
+      projectsNav: 'مشاريعك', process: 'خطوات العمل', stepsDone: 'اكتملت {done} من {total} مراحل', stepOf: 'المرحلة {n} من {total}', allDone: 'اكتملت كل المراحل',
+      lineNow: 'نعمل الآن على: {title}', lineWait: 'بانتظارك: {title}', lineNext: 'التالي: {title}', lineChanges: 'ننفّذ تعديلاتك: {title}', lineDone: 'مشروعك جاهز.',
+      wordDone: 'تم', wordNow: 'الآن', wordWait: 'دورك', wordChanges: 'تعديلات', wordNext: 'التالي', wordLater: 'لاحقًا',
+      ringLabel: 'اكتمل {n}٪', ringWord: 'مكتمل', reviewNow: 'راجع الآن', openStep: 'افتح {title}', seeFiles: 'شاهد ملفاتك', stepEmpty: 'لم يُشارك شيء في هذه المرحلة بعد.',
+      latest: 'آخر رسالة من الفريق', reply: 'رد', shared: 'آخر ما شاركناه', seeAll: 'عرض الكل ({n})', seeLess: 'عرض أقل',
       svc_video: 'فيديو', svc_social: 'التواصل الاجتماعي', svc_brand: 'العلامة التجارية', svc_web: 'موقع إلكتروني', svc_campaign: 'حملة', svc_photo: 'تصوير',
       st_pending: 'لم تبدأ', st_in_progress: 'قيد التنفيذ', st_waiting: 'بانتظار مراجعتك', st_approved: 'تمت الموافقة', st_changes: 'تم طلب تعديلات',
       ps_planning: 'التخطيط', ps_in_progress: 'قيد التنفيذ', ps_review: 'المراجعة', ps_live: 'قيد النشر', ps_done: 'مكتمل',
@@ -131,7 +147,9 @@
       previewFail: 'تعذّر عرض هذا الملف هنا.',
       videoFail: 'متصفحك لا يستطيع تشغيل هذا الفيديو.',
       like: 'إعجاب', dislike: 'لا يعجبني', reactionGroup: 'تفاعلك مع "{title}"',
-      approveBtn: 'اعتماد', changesBtn: 'طلب تعديلات',
+      approveBtn: 'اعتماد', changesBtn: 'يحتاج تعديلات', edit: 'تعديل', remove: 'حذف', save: 'حفظ', removeAsk: 'هل تريد حذف هذا التعليق؟', removeYes: 'نعم، احذف',
+      confirmAsk: '{name}، اضغط نعم للتأكيد. لا يمكن التراجع عن الاعتماد.', confirmAskNoName: 'اضغط نعم للتأكيد. لا يمكن التراجع عن الاعتماد.', confirmYes: 'نعم، أعتمد',
+      errApproved: 'تم اعتماد هذا من قبل.', commentSaved: 'حُفظ التعليق.', commentGone: 'حُذف التعليق.',
       details: 'التفاصيل',
       decisionApproved: 'اعتمده {name} في {date}.',
       decisionChanges: 'طلب {name} تعديلات في {date}:',
@@ -149,9 +167,9 @@
       approveTitle: 'هل تريد اعتماد هذا؟',
       approveText: 'أنت تعتمد "{title}" في مشروع {project}. ستظهر مرحلة "{step}" كمعتمدة.',
       approveConfirm: 'اعتماد', cancel: 'إلغاء', close: 'إغلاق',
-      changesTitle: 'طلب تعديلات',
+      changesTitle: 'ما الذي يجب تغييره؟',
       changesText: '"{title}" في مشروع {project}. ستُظهر مرحلة "{step}" أنه تم طلب تعديلات.',
-      changesLabel: 'ما الذي يجب تغييره؟', changesHint: 'كن محددًا. تصل هذه الملاحظة إلى فريق ميراس.',
+      changesLabel: 'تعليقك', changesHint: 'كن محددًا. تصل هذه الملاحظة إلى فريق ميراس.',
       changesSend: 'إرسال الطلب', changesEmpty: 'اكتب ما يجب تغييره حتى يعرف الفريق ما عليه فعله.',
       approveDone: 'تم الاعتماد. مرحلة "{step}" معتمدة الآن.',
       changesDone: 'تم إرسال الطلب. مرحلة "{step}" تُظهر الآن أنه تم طلب تعديلات.',
@@ -200,13 +218,19 @@
   var state = {
     lang: 'en',
     slug: '',
+    key: '',               // the code inside the client's link (/portal/<slug>#<code>); with it, only a name is asked
     preview: false,        // true when the page is open as the team's preview (local mode only, no code)
     data: null,            // the last project() response
     busy: false,
     drafts: {},            // unsent comment text, by composer key
     openMore: {},          // closed "Details" the viewer opened, by key
-    stepView: {},          // a step the viewer opened or closed: { status, open }, by step id
-    openFile: null,        // the file opened under its thumbnail
+    project: null,         // the project on the page (with several projects, the row of names at the top changes it)
+    openStep: {},          // the step opened under the process line, by project id
+    allFiles: {},          // projects whose whole list of files is shown
+    openFile: null,        // the file open in the window
+    confirm: null,         // the file whose Approve button is asking for a Yes
+    editing: null,         // the comment being corrected, or about to be deleted
+    removing: null,
     ctx: {},               // the file a project's comment box is about, by project id
     threadAll: {},         // projects whose whole comment thread is shown
     focusKey: null,        // element to focus after the next render
@@ -303,8 +327,10 @@
 
   function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* storage blocked: keep going */ } }
   function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function readSlug() { try { return sessionStorage.getItem(SLUG_KEY) || ''; } catch (e) { return ''; } }
-  function writeSlug(v) { try { if (v) sessionStorage.setItem(SLUG_KEY, v); else sessionStorage.removeItem(SLUG_KEY); } catch (e) { /* ignore */ } }
+  // which client this browser is signed in as: kept as long as the session itself (remote: a cookie; local: this tab)
+  function slugStore() { return PA && PA.mode === 'remote' ? localStorage : sessionStorage; }
+  function readSlug() { try { return slugStore().getItem(SLUG_KEY) || ''; } catch (e) { return ''; } }
+  function writeSlug(v) { try { if (v) slugStore().setItem(SLUG_KEY, v); else slugStore().removeItem(SLUG_KEY); } catch (e) { /* ignore */ } }
 
   function slugFromLocation() {
     var raw = '';
@@ -318,6 +344,14 @@
     } catch (e) { raw = ''; }
     raw = raw.trim().toLowerCase();
     return SLUG_RE.test(raw) ? raw : '';
+  }
+
+  // The code in the link, after the #. It is never sent with the page address.
+  function keyFromLocation() {
+    var raw = '';
+    try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = ''; }
+    raw = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return raw.length === 12 ? raw : '';
   }
 
   function pickLang() {
@@ -353,9 +387,10 @@
     if (!e) return t('errGeneric');
     if (e.key) return t(e.key);
     if (e.reason === 'locked') return t('errLocked', { m: Math.max(1, Math.ceil((e.retryAfter || 900) / 60)) });
-    if (e.code === 'unauthorised') return ctx === 'signin' ? t('errMismatch') : t('errSessionEnded');
+    if (e.code === 'unauthorised') return ctx === 'signin' ? t(state.key ? 'errOldLink' : 'errMismatch') : t('errSessionEnded');
     if (e.code === 'invalid') return ctx === 'signin' ? t('errCodeEmpty') : t('errInvalid');
     if (e.code === 'not_found') return t('errGone');
+    if (e.code === 'conflict') return t('errApproved');
     if (e.code === 'server') return e.status ? t('errGeneric') : t('errNetwork');
     return t('errGeneric');
   }
@@ -394,32 +429,38 @@
   // ---------------------------------------------------------------- rendering: sign in
   var TIDE_SVG = '<svg class="tide tide-hero" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="' + TIDE_PATH + '"/></svg>';
 
+  // Mira, the MIRAS character. Decorative: the words beside Mira already say it. Poses ending in "-shore" are for dark backgrounds.
+  var MIRA = { 'wave-blue': [420, 560], 'wave-shore': [421, 560], 'present-shore': [402, 491], 'ride-shore': [594, 560], face: [192, 192] };
+  function mira(pose, cls) {
+    return '<img class="mira ' + cls + '" src="/assets/mira/' + pose + '.webp" width="' + MIRA[pose][0] + '" height="' + MIRA[pose][1] + '" alt="" decoding="async">';
+  }
+
   function renderSignin() {
     var err = state.signinErr ? errorText(state.signinErr, 'signin') : '';
     var hasLink = !!state.slug;
-    var draft = state.signinDraft;
+    var draft = state.signinDraft, open = !!state.key;   // open: the link holds the code, so only the name is asked
     var html =
       '<section class="signin" aria-labelledby="signin-title">' +
         '<div class="signin-hero"><div class="signin-hero-in">' +
-          '<h1 id="signin-title" class="signin-title">' + esc(t('signinTitle')) + '</h1>' +
-          '<p class="signin-lead">' + esc(t('signinLead')) + '</p>' +
-        '</div>' + TIDE_SVG + '</div>' +
+          '<h1 id="signin-title" class="signin-title">' + esc(t(open ? 'welcomeTitle' : 'signinTitle')) + '</h1>' +
+          '<p class="signin-lead">' + esc(t(open ? 'welcomeLead' : 'signinLead')) + '</p>' +
+          mira('wave-shore', 'mira-signin') + '</div>' + TIDE_SVG + '</div>' +
         '<div class="signin-body"><div class="card">';
     if (hasLink) {
       html +=
         '<form class="card-form" id="signin-form" novalidate>' +
           '<div class="field">' +
-            '<label class="field-label" for="in-name">' + esc(t('nameLabel')) + '</label>' +
-            '<input id="in-name" class="input" name="name" type="text" autocomplete="name" maxlength="120" value="' + esc(draft.name) + '" aria-describedby="in-name-hint">' +
+            '<label class="field-label" for="in-name">' + esc(t('yourName')) + '</label>' +
+            '<input id="in-name" class="input" name="name" type="text" autocomplete="name" maxlength="120" value="' + esc(draft.name || load(NAME_KEY) || '') + '" aria-required="true" aria-describedby="in-name-hint err-signin">' +
             '<p class="hint" id="in-name-hint">' + esc(t('nameHint')) + '</p>' +
           '</div>' +
-          '<div class="field">' +
+          (open ? '' : '<div class="field">' +
             '<label class="field-label" for="in-code">' + esc(t('codeLabel')) + '</label>' +
             '<input id="in-code" class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" value="' + esc(draft.code) + '" aria-required="true" aria-describedby="in-code-hint err-signin"' + (err ? ' aria-invalid="true"' : '') + '>' +
             '<p class="hint" id="in-code-hint">' + esc(t('codeHint')) + '</p>' +
-          '</div>' +
+          '</div>') +
           '<p class="field-error" id="err-signin" role="alert"' + (err ? '' : ' hidden') + '>' + esc(err) + '</p>' +
-          '<div class="submit-row"><button class="btn btn-primary" type="submit" id="signin-btn">' + esc(t('signIn')) + '</button></div>' +
+          '<div class="submit-row"><button class="btn btn-primary" type="submit" id="signin-btn">' + esc(t('open')) + '</button></div>' +
         '</form>';
     } else {
       html += '<p class="notice" role="alert">' + esc(err || t('noLink')) + '</p>';
@@ -442,9 +483,10 @@
     return out;
   }
 
-  // A file waits for a decision when its stage waits for the client and the client has not decided on that file yet.
+  // A file waits for a decision when it is in review, or when its stage waits for the client and nothing was decided on it yet.
   function isWaiting(s, d) {
-    return !!s && s.status === 'waiting' && d.status !== 'approved' && d.status !== 'changes' && d.status !== 'published';
+    if (d.status === 'approved' || d.status === 'changes' || d.status === 'published') return false;
+    return d.status === 'in_review' || (!!s && s.status === 'waiting');
   }
 
   // Every file that a decision is waiting for, in project and stage order.
@@ -452,7 +494,6 @@
     var out = [];
     projects.forEach(function (p) {
       (p.steps || []).slice().sort(byPosition).forEach(function (s) {
-        if (s.status !== 'waiting') return;
         (p.deliverables || []).filter(function (d) { return d.stepId === s.id && isWaiting(s, d); }).slice().sort(byCreated).forEach(function (d) {
           out.push({ p: p, s: s, d: d });
         });
@@ -489,11 +530,6 @@
     return '<span class="thumb-status">' + svgIcon(icon) + '<span>' + esc(t('fs_' + s)) + '</span></span>';
   }
 
-  function projectStatusTag(status) {
-    var cls = status === 'in_progress' ? 'tag-progress' : status === 'done' ? 'tag-done' : '';
-    return '<span class="tag ' + cls + '"><span>' + esc(t('ps_' + status)) + '</span></span>';
-  }
-
   // The service as a friendly word (never the raw key). null when there is nothing worth showing.
   function serviceInfo(p) {
     var raw = String(p.service == null ? '' : p.service).trim();
@@ -518,6 +554,15 @@
 
   // One comment. In the shared thread (showFile) a comment about a file carries that file's name.
   function commentItem(c, showFile) {
+    var id = esc(c.id);
+    if (c.mine && state.editing === c.id) {
+      return '<li class="comment"><form class="comment-edit" data-form="edit-comment" data-id="' + id + '" novalidate>' +
+        '<textarea class="input textarea" rows="3" maxlength="' + COMMENT_MAX + '" aria-label="' + esc(t('changesLabel')) + '" data-focus-key="edit:' + id + '" dir="auto">' + esc(c.body) + '</textarea>' +
+        '<p class="field-error" role="alert" hidden></p><div class="row-btns"><button type="submit" class="btn btn-primary btn-small">' + esc(t('save')) + '</button><button type="button" class="btn btn-ghost btn-small" data-action="edit-stop">' + esc(t('cancel')) + '</button></div></form></li>';
+    }
+    var tools = !c.mine ? '' : state.removing === c.id
+      ? '<div class="row-btns" role="alert"><span>' + esc(t('removeAsk')) + '</span><button type="button" class="btn btn-danger btn-small" data-action="remove-yes" data-id="' + id + '" data-focus-key="remove:' + id + '">' + esc(t('removeYes')) + '</button><button type="button" class="btn btn-ghost btn-small" data-action="edit-stop">' + esc(t('cancel')) + '</button></div>'
+      : '<div class="comment-tools"><button type="button" class="link-btn" data-action="edit" data-id="' + id + '">' + esc(t('edit')) + '</button><button type="button" class="link-btn" data-action="remove" data-id="' + id + '">' + esc(t('remove')) + '</button></div>';
     var team = c.authorRole === 'team';
     var file = '';
     if (showFile && c.deliverableId) {
@@ -529,7 +574,7 @@
       (team ? '<span class="comment-role">' + esc(t('roleTeam')) + '</span>' : '') +
       file +
       '<time datetime="' + esc(c.createdAt) + '">' + esc(fmtDate(c.createdAt)) + '</time></p>' +
-      '<p class="comment-body">' + esc(c.body) + '</p>' +
+      '<p class="comment-body" dir="auto">' + esc(c.body) + '</p>' + tools +
       '</li>';
   }
 
@@ -572,7 +617,7 @@
   }
 
   function renderThread(p) {
-    return '<section class="thread" id="comments-' + esc(p.id) + '" aria-labelledby="pt-' + esc(p.id) + '">' + threadInner(p) + '</section>';
+    return '<section class="panel thread" id="comments-' + esc(p.id) + '" aria-labelledby="pt-' + esc(p.id) + '">' + threadInner(p) + '</section>';
   }
 
   // The picture of a card or of an opened file: the image, the video player, or an icon tile that opens the file.
@@ -605,18 +650,32 @@
       (d.kind === 'video' ? '<span class="thumb-play">' + ico('play', 'ico-fill') + '</span>' : '');
   }
 
-  // Like and dislike: an icon and a number. ctx keeps the focus key unique when a file shows in two places.
-  function reactBtn(d, value, r, ctx) {
-    var pressed = r.mine === value;
-    var count = value === 'like' ? r.likes : r.dislikes;
-    return '<button type="button" class="btn btn-ghost btn-toggle btn-icon" aria-pressed="' + (pressed ? 'true' : 'false') + '" data-action="react" data-id="' + esc(d.id) + '" data-value="' + value + '" data-focus-key="react:' + esc(d.id) + ':' + value + ':' + ctx + '">' +
-      ico(value) + '<span class="sr-only">' + esc(t(value)) + '</span><span class="count">' + count + '</span></button>';
+  // The two answers for a file: Approve (asks once more, and is final) and Needs changes (asks for a comment).
+  function decide(s, d) {
+    var id = esc(d.id);
+    if (!isWaiting(s, d) && d.status !== 'changes') return '';
+    if (state.confirm === d.id) {
+      var name = load(NAME_KEY);
+      return '<div class="decide confirm" data-decide="' + id + '"><div class="confirm-top">' + mira('face', 'mira-face') + '<p role="alert">' + esc(name ? t('confirmAsk', { name: name }) : t('confirmAskNoName')) + '</p></div><div class="need-actions">' +
+        '<button type="button" class="btn btn-yes" data-action="approve-yes" data-id="' + id + '" data-focus-key="yes:' + id + '">' + ico('check') + '<span>' + esc(t('confirmYes')) + '</span></button>' +
+        '<button type="button" class="btn btn-ghost" data-action="approve-no" data-id="' + id + '">' + esc(t('cancel')) + '</button></div></div>';
+    }
+    return '<div class="decide" data-decide="' + id + '"><div class="need-actions">' +
+      '<button type="button" class="btn btn-primary" data-action="approve" data-id="' + id + '" data-focus-key="approve:' + id + '">' + ico('check') + '<span>' + esc(t('approveBtn')) + '</span></button>' +
+      '<button type="button" class="btn btn-ghost" data-action="changes" data-id="' + id + '" data-focus-key="changes:' + id + '">' + ico('pencil') + '<span>' + esc(t('changesBtn')) + '</span></button></div></div>';
   }
 
-  function reactions(d, ctx, both) {
-    var r = d.reactions || { likes: 0, dislikes: 0, mine: null };
-    return '<div class="reactions" role="group" aria-label="' + esc(t('reactionGroup', { title: d.title })) + '">' +
-      reactBtn(d, 'like', r, ctx) + (both ? reactBtn(d, 'dislike', r, ctx) : '') + '</div>';
+  // Shows or hides the "press Yes" question for one file, on the page and in the file window.
+  function askApprove(id, on) {
+    var ctx = findDeliverable(id);
+    if (!ctx) return;
+    var before = state.confirm;
+    state.confirm = on ? id : null;
+    [before, id].forEach(function (x) {
+      var c = x && findDeliverable(x);
+      if (c) document.querySelectorAll('[data-decide="' + x + '"]').forEach(function (n) { n.outerHTML = decide(c.s, c.d); });
+    });
+    focusIn(el('dlg-file').open ? el('dlg-file') : el('view'), (on ? 'yes:' : 'approve:') + id);
   }
 
   // "Comment on this file": puts the file's name above the project's comment box and moves there.
@@ -631,6 +690,7 @@
     if (a.decision === 'approve') {
       return '<div class="decision" data-decision="approve"><p>' + th('decisionApproved', { name: a.byName, date: date }) + '</p></div>';
     }
+    if ((findDeliverable(a.deliverableId || '') || { p: {} }).p.comments && findDeliverable(a.deliverableId).p.comments.some(function (c) { return c.createdAt === a.createdAt && c.body === a.note; })) a = { byName: a.byName, note: null };   // the note stands among the comments
     var head = a.note ? th('decisionChanges', { name: a.byName, date: date }) : th('decisionChangesNoNote', { name: a.byName, date: date });
     return '<div class="decision" data-decision="changes"><p>' + head + '</p>' +
       (a.note ? '<p class="decision-note">' + esc(a.note) + '</p>' : '') + '</div>';
@@ -668,113 +728,176 @@
       '<div class="need-body">' +
         '<h3 class="need-name">' + esc(d.title) + '</h3>' +
         '<p class="need-where">' + esc(where) + '</p>' +
-        '<div class="need-tools">' + reactions(d, 'n', true) + '</div>' +
-        '<div class="need-actions">' +
-          '<button type="button" class="btn btn-primary" data-action="approve" data-id="' + id + '" data-focus-key="approve:' + id + '">' + ico('check') + '<span>' + esc(t('approveBtn')) + '</span></button>' +
-          '<button type="button" class="btn btn-ghost" data-action="changes" data-id="' + id + '" data-focus-key="changes:' + id + '">' + ico('pencil') + '<span>' + esc(t('changesBtn')) + '</span></button>' +
-        '</div>' +
+        decide(s, d) +
         '<div class="need-foot">' + fileMore(p, d, true) + commentLink(p, d, false) + '</div>' +
       '</div></li>';
   }
 
-  // A file that is not waiting for a decision: a small thumbnail with a Like and a Comment link. Its picture opens it.
-  function thumb(p, s, d) {
+  // A file that is not waiting for a decision: a small picture. It opens the file in a window.
+  function thumb(p, s, d, place) {
     var id = esc(d.id);
-    var open = state.openFile === d.id;
     var st = d.status || 'draft';
     var badge = st === 'approved' || st === 'published'
       ? '<span class="thumb-badge" data-s="approved" aria-hidden="true">' + svgIcon('approved') + '</span>'
       : st === 'changes' ? '<span class="thumb-badge" data-s="changes" aria-hidden="true">' + svgIcon('changes') + '</span>' : '';
-    return '<li class="thumb" id="f-' + id + '" data-status="' + esc(st) + '">' +
-      '<button type="button" class="thumb-pic" data-action="open-file" data-id="' + id + '" data-kind="' + esc(d.kind) + '" aria-expanded="' + (open ? 'true' : 'false') + '"' + (open ? ' aria-controls="fo-' + id + '"' : '') +
-        ' aria-label="' + esc(t('viewFile', { title: d.title })) + '" data-focus-key="thumb:' + id + '">' + thumbInner(d) + badge + '</button>' +
+    return '<li class="thumb"' + (place === 'grid' ? ' id="f-' + id + '"' : '') + ' data-status="' + esc(st) + '">' +
+      '<button type="button" class="thumb-pic" data-action="open-file" data-id="' + id + '" data-kind="' + esc(d.kind) + '" aria-haspopup="dialog" aria-label="' + esc(t('viewFile', { title: d.title })) + '" data-focus-key="thumb:' + id + '">' + thumbInner(d) + badge + '</button>' +
       '<p class="thumb-title">' + esc(d.title) + '</p>' +
       '<p>' + fileStatusLine(st) + '</p>' +
-      '<div class="thumb-tools">' + reactions(d, 't', false) + commentLink(p, d, true) + '</div>' +
       '</li>';
   }
 
-  // One opened file: a larger picture, its status and decision, Like and Dislike, its own comments and its closed Details.
+  // One opened file, in a window: a larger picture, its status and decision, Like and Dislike, its own comments and its closed Details.
   function filePanel(p, s, d) {
     var id = esc(d.id);
     var list = commentsFor(p, d.id);
-    return '<div class="file-open" id="fo-' + id + '" role="group" aria-label="' + esc(d.title) + '">' +
+    return '<div class="file-open" id="fo-' + id + '">' +
       bigPic(d) +
       '<div class="fo-body">' +
-        '<div class="fo-head"><h4 class="fo-title" tabindex="-1">' + esc(d.title) + '</h4>' +
+        '<div class="fo-head"><h2 class="fo-title" id="dlg-file-title" tabindex="-1">' + esc(d.title) + '</h2>' +
           '<button type="button" class="btn btn-ghost btn-icon fo-close" data-action="close-file" data-id="' + id + '" data-focus-key="thumb:' + id + '" aria-label="' + esc(t('close')) + '">' + ico('x') + '</button></div>' +
         '<p class="file-status">' + fileStatusTag(d.status) + '</p>' +
         (d.approval ? decisionBlock(d.approval) : '') +
-        '<div class="fo-tools">' + reactions(d, 'o', true) + commentLink(p, d, false) + '</div>' +
+        decide(s, d) +
+        '<div class="fo-tools">' + commentLink(p, d, false) + '</div>' +
         (list.length ? '<div class="mini-thread"><p class="mini-title">' + esc(t('commentsCount', { n: list.length })) + '</p><ol class="thread-list">' + list.map(function (c) { return commentItem(c, false); }).join('') + '</ol></div>' : '') +
         fileMore(p, d, false) +
       '</div></div>';
   }
 
-  // What sits inside a step: its one-line description, then its files that are not waiting (a row of thumbnails).
-  function stepBody(p, s) {
-    var rest = (p.deliverables || []).filter(function (d) { return d.stepId === s.id && !isWaiting(s, d); }).slice().sort(byCreated);
-    var html = s.description ? '<p class="step-desc">' + esc(s.description) + '</p>' : '';
-    if (rest.length) {
-      html += '<ul class="thumbs">' + rest.map(function (d) { return thumb(p, s, d); }).join('') + '</ul>';
-      var open = rest.filter(function (d) { return d.id === state.openFile; })[0];
-      if (open) html += filePanel(p, s, open);
-    }
-    return html;
+  function stepsOf(p) { return (p.steps || []).slice().sort(byPosition); }
+
+  // The step the project is on: the first one being worked on (or waiting), or the first one that has not started. null when all are done.
+  function currentStep(steps) {
+    var active = steps.filter(function (s) { return s.status !== 'approved' && s.status !== 'pending'; });
+    var yours = active.filter(function (s) { return s.status === 'waiting'; });
+    return yours[0] || active[0] || steps.filter(function (s) { return s.status === 'pending'; })[0] || null;
   }
 
-  // One line per step: the icon, the name, the status in a word, the date. Only a step that needs the client opens by itself.
-  function renderStep(p, s) {
-    var id = esc(s.id);
-    var body = stepBody(p, s);
-    var mark = '<span class="step-mark" aria-hidden="true">' + svgIcon(s.status) + '</span>';
-    var head = '<h3 class="step-title">' + esc(s.title) + '</h3>' +
-      '<span class="step-meta"><span class="step-status">' + statusTag(s.status) + '</span>' + (s.dueDate ? '<span class="step-due">' + esc(dueText(s.dueDate)) + '</span>' : '') + '</span>';
-    var attrs = ' id="step-' + id + '" data-status="' + esc(s.status) + '"';
-    if (!body) return '<li class="step"' + attrs + '><div class="step-sum">' + mark + head + '</div></li>';
-    var view = state.stepView[s.id];
-    var open = view && view.status === s.status ? view.open : s.status === 'waiting';
-    return '<li class="step"' + attrs + '><details class="step-det" data-step="' + id + '" data-step-status="' + esc(s.status) + '"' + (open ? ' open' : '') + '>' +
-      '<summary class="step-sum">' + mark + head + ico('chev', 'chev') + '</summary>' +
-      '<div class="step-body">' + body + '</div></details></li>';
+  function stepFiles(p, s) {
+    return (p.deliverables || []).filter(function (d) { return d.stepId === s.id && !isWaiting(s, d) && (d.url || d.posterUrl); }).slice().sort(byCreated);
+  }
+
+  // The files that have been shared, newest first (the ones waiting for a decision have their own cards).
+  function sharedFiles(p) {
+    var out = [];
+    stepsOf(p).forEach(function (s) { stepFiles(p, s).forEach(function (d) { if (d.url || d.posterUrl) out.push({ s: s, d: d }); }); });
+    return out.sort(function (a, b) { return byCreated(b.d, a.d); });
+  }
+
+  // The ring: how much is done, with the newest pictures around it.
+  function ring(p, done, total) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var len = 2 * Math.PI * 80;
+    var pics = [];
+    (p.deliverables || []).slice().sort(byCreated).reverse().forEach(function (d) {
+      var src = d.kind === 'image' || d.kind === 'post' ? d.url : d.kind === 'video' ? d.posterUrl : null;
+      if (src && pics.length < 5) pics.push(src);
+    });
+    var orbit = pics.map(function (src, i) {
+      return '<span class="orb orb-' + (i + 1) + '"><img data-file-ref="' + esc(src) + '" data-preview-kind="orb" alt="" decoding="async"' + srcAttr(src, 'src') + '></span>';
+    }).join('');
+    return '<div class="ring" role="img" aria-label="' + esc(t('ringLabel', { n: pct })) + '">' +
+      '<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle class="ring-orbit" cx="100" cy="100" r="98"/><circle class="ring-bg" cx="100" cy="100" r="80"/>' +
+        '<circle class="ring-fg" cx="100" cy="100" r="80" stroke-dasharray="' + (len * pct / 100).toFixed(1) + ' ' + len.toFixed(1) + '"' + (pct ? '' : ' stroke="none"') + '/></svg>' +
+      '<p class="ring-text" aria-hidden="true"><strong>' + pct + '%</strong><span>' + esc(t('ringWord')) + '</span></p>' + orbit + '</div>';
+  }
+
+  // The first thing on the page: the project, where it is, and one button for what comes next.
+  function renderHero(p, waiting) {
+    var steps = stepsOf(p);
+    var done = steps.filter(function (s) { return s.status === 'approved'; }).length;
+    var now = currentStep(steps);
+    var svc = serviceInfo(p);
+    var over = !now && steps.length > 0;
+    var line = over ? t('lineDone') : !now ? '' : t(now.status === 'waiting' ? 'lineWait' : now.status === 'in_progress' ? 'lineNow' : now.status === 'changes' ? 'lineChanges' : 'lineNext', { title: now.title });
+    var count = over ? t('allDone') : now ? t('stepOf', { n: steps.indexOf(now) + 1, total: steps.length }) : '';
+    var btn = waiting.length
+      ? '<a class="btn btn-hero" href="#needs-title" data-jump="needs-title">' + esc(t('reviewNow')) + ' <span class="count">' + waiting.length + '</span></a>'
+      : now ? '<button type="button" class="btn btn-hero" data-action="hero-step" data-id="' + esc(now.id) + '" data-focus-key="needs">' + esc(t('openStep', { title: now.title })) + '</button>'
+      : sharedFiles(p).length ? '<a class="btn btn-hero" href="#shared-title" data-jump="shared-title" data-focus-key="needs">' + esc(t('seeFiles')) + '</a>' : '';
+    var chips = (svc ? '<li class="chip">' + ico(svc.icon) + '<span>' + esc(svc.label) + '</span></li>' : '') +
+      (p.dueDate ? '<li class="chip">' + ico('cal') + '<span>' + esc(dueText(p.dueDate)) + '</span></li>' : '') +
+      (p.ownerName ? '<li class="chip">' + ico('user') + '<span>' + esc(p.ownerName) + '</span></li>' : '');
+    return '<header class="hero">' +
+      '<div class="hero-main">' +
+        '<h2 id="p-' + esc(p.id) + '" class="hero-title">' + esc(p.title) + '</h2>' +
+        (count ? '<p class="hero-count">' + esc(count) + '</p>' : '') +
+        (line ? '<p class="hero-line">' + esc(line) + '</p>' : '') +
+        (p.summary ? '<p class="hero-summary">' + esc(p.summary) + '</p>' : '') +
+        btn + (chips ? '<ul class="chips">' + chips + '</ul>' : '') +
+      '</div>' + mira(over ? 'ride-shore' : 'present-shore', 'mira-hero') + (steps.length ? ring(p, done, steps.length) : '') + '</header>';
+  }
+
+  // The process: one circle for each step on a line. A circle opens its step below the line.
+  function renderProcess(p) {
+    var steps = stepsOf(p);
+    if (!steps.length) return '';
+    var now = currentStep(steps);
+    var done = steps.filter(function (s) { return s.status === 'approved'; }).length;
+    var openId = state.openStep[p.id] || null;
+    var open = steps.filter(function (s) { return s.id === openId; })[0];
+    var items = steps.map(function (s, i) {
+      var id = esc(s.id);
+      var word = s.status === 'approved' ? 'wordDone' : s.status === 'waiting' ? 'wordWait' : s.status === 'changes' ? 'wordChanges' : s.status === 'in_progress' ? 'wordNow' : s === now ? 'wordNext' : 'wordLater';
+      return '<li class="pstep" id="step-' + id + '" data-status="' + esc(s.status) + '"' + (s === now ? ' data-now aria-current="step"' : '') + '>' +
+        '<button type="button" data-action="step" data-id="' + id + '" aria-expanded="' + (s === open ? 'true' : 'false') + '"' + (s === open ? ' aria-controls="step-open-' + id + '"' : '') + ' data-focus-key="step:' + id + '">' +
+          '<span class="pdot">' + (s.status === 'approved' ? ico('check') + '<span class="sr-only">' + (i + 1) + '</span>' : i + 1) + '</span>' +
+          '<span class="ptext"><span class="pword">' + esc(t(word)) + '</span><span class="pname">' + esc(s.title) + '</span></span></button></li>';
+    }).join('');
+    return '<div class="panel-head"><h3 class="panel-title">' + esc(t('process')) + '</h3><p class="panel-note">' + esc(t('stepsDone', { done: done, total: steps.length })) + '</p></div>' +
+      '<ol class="track" aria-label="' + esc(t('timeline')) + '">' + items + '</ol>' + (open ? stepOpen(p, open) : '');
+  }
+
+  // The step opened under the line: its state, its date, its description and its files.
+  function stepOpen(p, s) {
+    var files = stepFiles(p, s);
+    return '<div class="step-open" id="step-open-' + esc(s.id) + '">' +
+      '<div class="step-open-head"><h4 class="step-title">' + esc(s.title) + '</h4>' + statusTag(s.status) + (s.dueDate ? '<span class="step-due">' + esc(dueText(s.dueDate)) + '</span>' : '') + '</div>' +
+      (s.description ? '<p class="step-desc">' + esc(s.description) + '</p>' : '') +
+      (files.length ? '<ul class="thumbs">' + files.map(function (d) { return thumb(p, s, d, 'step'); }).join('') + '</ul>' : s.description ? '' : '<div class="step-none">' + mira('wave-blue', 'mira-small') + '<p>' + esc(t('stepEmpty')) + '</p></div>') + '</div>';
+  }
+
+  // The last thing the team wrote.
+  function renderLatest(p) {
+    var last = (p.comments || []).filter(function (c) { return c.authorRole === 'team'; }).sort(byCreated).pop();
+    if (!last) return '';
+    var name = String(last.authorName || '').trim();
+    return '<section class="panel latest" aria-labelledby="latest-title"><div class="panel-head"><h3 id="latest-title" class="panel-title">' + esc(t('latest')) + '</h3></div>' +
+      '<div class="latest-row">' + mira('face', 'mira-face') + '<div class="latest-text"><p class="comment-meta"><strong>' + esc(name) + '</strong><time datetime="' + esc(last.createdAt) + '">' + esc(fmtDate(last.createdAt)) + '</time></p>' +
+      '<p class="comment-body" dir="auto">' + esc(last.body) + '</p></div>' +
+      '<a class="btn btn-ghost" href="#comments-' + esc(p.id) + '" data-comment-on="" data-project="' + esc(p.id) + '">' + ico('chat') + '<span>' + esc(t('reply')) + '</span></a></div></section>';
+  }
+
+  // The newest files, as pictures. "See all" shows the rest.
+  function renderShared(p) {
+    var files = sharedFiles(p);
+    if (!files.length) return '';
+    var all = !!state.allFiles[p.id];
+    var shown = all ? files : files.slice(0, SHARED_SHOW);
+    return '<div class="panel-head"><h3 id="shared-title" class="panel-title" tabindex="-1">' + esc(t('shared')) + '</h3>' +
+      (files.length > SHARED_SHOW ? '<button type="button" class="btn btn-ghost btn-small" data-action="all-files" data-focus-key="all-files">' + esc(all ? t('seeLess') : t('seeAll', { n: files.length })) + '</button>' : '') + '</div>' +
+      '<ul class="thumbs">' + shown.map(function (x) { return thumb(p, x.s, x.d, 'grid'); }).join('') + '</ul>';
   }
 
   function renderProject(p) {
-    var steps = (p.steps || []).slice().sort(byPosition);
-    var done = steps.filter(function (s) { return s.status === 'approved'; }).length;
-    var svc = serviceInfo(p);
-    var chips = '<li class="chip">' + projectStatusTag(p.status) + '</li>' +
-      (svc ? '<li class="chip">' + ico(svc.icon) + '<span>' + esc(svc.label) + '</span></li>' : '') +
-      (p.dueDate ? '<li class="chip">' + ico('cal') + '<span>' + esc(dueText(p.dueDate)) + '</span></li>' : '') +
-      (p.ownerName ? '<li class="chip">' + ico('user') + '<span>' + th('ownerLine', { name: p.ownerName }) + '</span></li>' : '');
-    var rows = (p.priority ? factRow(t('factPriority'), esc(t('prio_' + p.priority))) : '') + (p.startDate ? factRow(t('factStart'), esc(fmtDay(p.startDate))) : '');
-    var mkey = 'proj:' + p.id;
-    var more = rows
-      ? '<details class="more" data-more="' + esc(mkey) + '"' + (state.openMore[mkey] ? ' open' : '') + '><summary>' + ico('chev', 'chev') + '<span>' + esc(t('details')) + '</span></summary><div class="more-body"><dl class="file-facts">' + rows + '</dl></div></details>'
-      : '';
-    var bar = steps.map(function (s) { return '<i data-status="' + esc(s.status) + '"></i>'; }).join('');
-    return '<section class="project" aria-labelledby="p-' + esc(p.id) + '">' +
-      '<header class="project-head">' +
-        '<h2 id="p-' + esc(p.id) + '" class="project-title">' + esc(p.title) + '</h2>' +
-        (p.summary ? '<p class="project-summary">' + esc(p.summary) + '</p>' : '') +
-        '<ul class="chips">' + chips + '</ul>' +
-        '<div class="head-foot"><p class="progress-line"><span class="pbar" aria-hidden="true">' + bar + '</span><span>' + esc(t('progressA')) + ' <strong>' + done + '</strong> ' + esc(t('progressB')) + ' <strong>' + steps.length + '</strong> ' + esc(t('progressC')) + '</span></p>' + more + '</div>' +
-      '</header>' +
-      '<ol class="timeline" aria-label="' + esc(t('timeline')) + '">' + steps.map(function (s) { return renderStep(p, s); }).join('') + '</ol>' +
+    var waiting = waitingItems([p]);
+    var shared = renderShared(p);
+    return '<article class="project" aria-labelledby="p-' + esc(p.id) + '">' +
+      renderHero(p, waiting) +
+      (waiting.length ? renderNeeds(waiting) : '') +
+      '<section class="panel" id="process">' + renderProcess(p) + '</section>' +
+      renderLatest(p) +
+      (shared ? '<section class="panel" id="shared" aria-labelledby="shared-title">' + shared + '</section>' : '') +
       renderThread(p) +
-      '</section>';
+      '</article>';
   }
 
   // "What we need from you": every file waiting for a decision, each as a card. It stays first.
-  function renderNeeds(items, multi) {
-    var heading = '<h2 id="needs-title" class="section-title" tabindex="-1" data-focus-key="needs">' + esc(t('needsTitle')) + '</h2>';
-    if (!items.length) {
-      return '<section class="needs needs-empty" aria-labelledby="needs-title">' + heading +
-        '<p class="needs-none">' + ico('check') + '<span>' + esc(t('needsNone')) + '</span></p></section>';
-    }
-    return '<section class="needs" aria-labelledby="needs-title">' +
-      '<div class="needs-head">' + heading + '<span class="badge" aria-hidden="true">' + items.length + '</span></div>' +
-      '<ul class="needs-list">' + items.map(function (w) { return needCard(w, multi); }).join('') + '</ul></section>';
+  function renderNeeds(items) {
+    return '<section class="panel needs" aria-labelledby="needs-title">' +
+      '<div class="needs-head"><h3 id="needs-title" class="panel-title" tabindex="-1" data-focus-key="needs">' + esc(t('needsTitle')) + '</h3><span class="badge" aria-hidden="true">' + items.length + '</span></div>' +
+      '<ul class="needs-list">' + items.map(function (w) { return needCard(w, false); }).join('') + '</ul></section>';
   }
 
   function fig(key, v) {
@@ -821,18 +944,21 @@
           : '') +
         '</li>';
     }).join('');
-    return '<section class="numbers" aria-labelledby="numbers-title">' +
-      '<h2 id="numbers-title" class="section-title">' + esc(t('numbers')) + '</h2>' +
+    return '<section class="panel numbers" aria-labelledby="numbers-title">' +
+      '<h2 id="numbers-title" class="panel-title">' + esc(t('numbers')) + '</h2>' +
       '<ul class="metric-list">' + rows + '</ul></section>';
   }
 
-  // Remember which closed parts the viewer opened (Details, steps), so a re-render keeps them as they were.
-  // A step's choice only counts while its status is the same: an approved step goes back to one line by itself.
+  // Remember which closed Details the viewer opened, so a re-render keeps them as they were.
   function captureOpen() {
     document.querySelectorAll('details[data-more]').forEach(function (node) { state.openMore[node.getAttribute('data-more')] = node.open; });
-    document.querySelectorAll('details[data-step]').forEach(function (node) {
-      state.stepView[node.getAttribute('data-step')] = { status: node.getAttribute('data-step-status'), open: node.open };
-    });
+  }
+
+  // The project on the page: the one that was chosen, or the first that waits for the client, or the first that is not done.
+  function projectNow() {
+    var list = (state.data && state.data.projects) || [];
+    var chosen = list.filter(function (p) { return p.id === state.project; })[0];
+    return chosen || list.filter(function (p) { return waitingItems([p]).length; })[0] || list.filter(function (p) { return p.status !== 'done'; })[0] || list[0] || null;
   }
 
   function renderView() {
@@ -840,44 +966,64 @@
     var d = state.data;
     var client = d.client || {};
     var projects = d.projects || [];
-    var items = waitingItems(projects);
+    var now = projectNow();
+    if (now) state.project = now.id;
     var html = '<div class="view">' +
       '<section class="intro" aria-labelledby="client-name">' +
+        '<p class="client-hello">' + th('hello', { name: load(NAME_KEY) || client.name || client.company || '' }) + '</p>' +
         '<h1 id="client-name" class="client-name">' + esc(client.company || client.name || '') + '</h1>' +
-        '<p class="client-hello">' + th('hello', { name: client.name || client.company || '' }) + '</p>' +
-      '</section>' +
-      renderNeeds(items, projects.length > 1);
-    if (!projects.length) html += '<p class="notice">' + esc(t('noProjects')) + '</p>';
-    projects.forEach(function (p) { html += renderProject(p); });
-    html += renderMetrics(d.metrics || []);
-    html += '</div>';
+        mira('wave-blue', 'mira-intro') + '</section>';
+    if (projects.length > 1) {
+      html += '<nav class="pnav" aria-label="' + esc(t('projectsNav')) + '">' + projects.map(function (p) {
+        var n = waitingItems([p]).length;
+        return '<button type="button" data-action="project" data-id="' + esc(p.id) + '" data-focus-key="project:' + esc(p.id) + '"' + (p === now ? ' aria-current="true"' : '') + '><span>' + esc(p.title) + '</span>' + (n ? '<span class="badge">' + n + '</span>' : '') + '</button>';
+      }).join('') + '</nav>';
+    }
+    html += now ? renderProject(now) : '<p class="panel notice">' + esc(t('noProjects')) + '</p>';
+    html += renderMetrics(d.metrics || []) + '</div>';
     el('view').innerHTML = html;
   }
 
-  // Draws one step's inside again (a file opened or closed) without touching the rest of the page.
-  function rerenderStep(p, s, focusKey) {
-    var li = el('step-' + s.id);
-    var body = li && li.querySelector('.step-body');
-    if (!body) return;
-    captureOpen();
-    body.innerHTML = stepBody(p, s);
-    resolveFiles(body);
-    if (focusKey) {
-      var nodes = li.querySelectorAll('[data-focus-key]');
-      for (var i = 0; i < nodes.length; i++) {
-        if (nodes[i].getAttribute('data-focus-key') === focusKey) { nodes[i].focus({ preventScroll: true }); break; }
-      }
-    }
+  function focusIn(root, key) {
+    var nodes = root.querySelectorAll('[data-focus-key]');
+    for (var i = 0; i < nodes.length; i++) if (nodes[i].getAttribute('data-focus-key') === key) { nodes[i].focus({ preventScroll: true }); return true; }
+    return false;
   }
 
-  // A file's picture opens it (and closes the one that was open); the picture again closes it.
-  function toggleFile(id) {
-    var ctx = findDeliverable(id);
-    if (!ctx) return;
-    var before = state.openFile ? findDeliverable(state.openFile) : null;
-    state.openFile = state.openFile === id ? null : id;
-    if (before && before.s.id !== ctx.s.id) rerenderStep(before.p, before.s, null);
-    rerenderStep(ctx.p, ctx.s, 'thumb:' + id);
+  // Draws one part of the page again without touching the rest.
+  function redraw(id, html, focusKey) {
+    var box = el(id);
+    if (!box) return;
+    box.innerHTML = html;
+    resolveFiles(box);
+    if (focusKey) focusIn(box, focusKey);
+  }
+
+  function openStep(id, keepOpen) {
+    var p = projectNow();
+    if (!p) return;
+    state.openStep[p.id] = state.openStep[p.id] === id && !keepOpen ? null : id;
+    redraw('process', renderProcess(p), 'step:' + id);
+    if (keepOpen) scrollToEl(el('process'));
+  }
+
+  function scrollToEl(node) {
+    if (node) node.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  // A file opens in a window in the middle. It is drawn again after a Like, so the numbers are right.
+  function fillFile() {
+    var ctx = state.openFile ? findDeliverable(state.openFile) : null;
+    if (!ctx) return false;
+    var box = el('dlg-file-body');
+    box.innerHTML = filePanel(ctx.p, ctx.s, ctx.d);
+    resolveFiles(box);
+    return true;
+  }
+
+  function openFile(id, opener) {
+    state.openFile = id;
+    if (fillFile()) openDialog('dlg-file', opener);
   }
 
   function composerFor(pid) {
@@ -900,10 +1046,11 @@
   function commentOn(pid, did) {
     var form = composerFor(pid);
     if (!form) return;
-    state.ctx[pid] = did;
+    if (el('dlg-file').open) { el('dlg-file')._opener = null; el('dlg-file')._openerKey = null; el('dlg-file').close(); }
+    state.ctx[pid] = did || null;
     applyContext(form);
     var ta = form.querySelector('textarea');
-    if (ta) ta.focus();
+    if (ta) { scrollToEl(form.closest('.thread')); ta.focus({ preventScroll: true }); }
   }
 
   function clearContext(form) {
@@ -942,6 +1089,8 @@
   }
 
   function showPreviewFallback(node, text) {
+    var orb = node.closest('.orb');
+    if (orb) { orb.remove(); return; }
     var small = node.closest('.thumb-pic');
     if (small) {
       small.innerHTML = '<span class="thumb-icon">' + ico(KIND_ICON[small.getAttribute('data-kind')] || 'doc', 'ico-big') + '</span>';
@@ -970,6 +1119,10 @@
     if (pb) { pb.hidden = !state.preview; pb.textContent = state.preview ? t('previewBanner') : ''; }
     if (state.data) renderView(); else renderSignin();
     resolveFiles(el('view'));
+    if (el('dlg-file').open) {
+      if (!state.data || !fillFile()) el('dlg-file').close();
+      else if (state.focusKey) { focusIn(el('dlg-file'), state.focusKey); state.focusKey = null; }
+    }
     if (state.focusKey) {
       var key = state.focusKey;
       state.focusKey = null;
@@ -997,8 +1150,10 @@
 
   function resetView() {
     state.openMore = {};
-    state.stepView = {};
-    state.openFile = null;
+    state.project = null;
+    state.openStep = {};
+    state.allFiles = {};
+    state.openFile = state.confirm = state.editing = state.removing = null;
     state.ctx = {};
     state.threadAll = {};
   }
@@ -1031,20 +1186,23 @@
     if (state.busy) return;
     var codeInput = el('in-code');
     var nameInput = el('in-name');
-    var code = codeInput ? codeInput.value.trim() : '';
+    var code = state.key || (codeInput ? codeInput.value.trim() : '');
     var name = nameInput ? nameInput.value.trim() : '';
     var err = el('err-signin');
-    if (!code) {
-      state.signinErr = { key: 'errCodeEmpty' };
+    if (!name || !code) {
+      state.signinErr = { key: name ? 'errCodeEmpty' : 'errNameEmpty' };
+      state.signinDraft = { name: name, code: code };
       renderSignin();
-      if (el('in-code')) el('in-code').focus();
+      var empty = el(name ? 'in-code' : 'in-name');
+      if (empty) empty.focus();
       return;
     }
     setBusy(true);
     var btn = el('signin-btn');
-    if (btn) { btn.disabled = true; btn.textContent = t('signingIn'); }
+    if (btn) { btn.disabled = true; btn.textContent = t('opening'); }
     PA.client.login({ slug: state.slug, code: code, name: name }).then(function () {
       writeSlug(state.slug);
+      store(NAME_KEY, name);
       state.signinErr = null;
       state.signinDraft = { name: '', code: '' };
       return PA.client.project();
@@ -1059,26 +1217,26 @@
       renderSignin();
       var again = el('err-signin');
       if (again) { again.textContent = errorText(e, 'signin'); again.hidden = false; }
-      if (el('in-code')) el('in-code').focus();
+      var field = el('in-code') || el('in-name');
+      if (field) field.focus();
       if (err) err.hidden = false;
     }).then(function () { setBusy(false); }, function () { setBusy(false); });
   }
 
-  function doReact(id, value, focusKey) {
+  function saveEdit(form) {
+    var ta = form.querySelector('textarea'), body = ta.value.trim(), err = form.querySelector('.field-error');
     if (state.busy) return;
-    var ctx = findDeliverable(id);
-    if (!ctx) return;
-    var mine = ctx.d.reactions && ctx.d.reactions.mine;
-    var next = mine === value ? null : value;
-    state.focusKey = focusKey || ('react:' + id + ':' + value);
+    if (!body) { showErr(err, t('commentEmpty')); ta.focus(); return; }
+    changeComment(PA.client.editComment(form.getAttribute('data-id'), body), 'commentSaved', err);
+  }
+
+  function changeComment(work, done, err) {
     setBusy(true);
-    PA.client.react({ deliverableId: id, value: next }).then(function () {
+    work.then(function () {
+      state.editing = state.removing = null;
+      announce(t(done));
       return refresh();
-    }).then(function () { setBusy(false); }, function (e) {
-      state.focusKey = null;
-      setBusy(false);
-      actionFail(e, null);
-    });
+    }).then(function () { setBusy(false); }, function (e) { setBusy(false); actionFail(e, err); });
   }
 
   function submitComment(form) {
@@ -1144,19 +1302,18 @@
   }
 
   function closeDialogs() {
-    ['dlg-approve', 'dlg-changes', 'dlg-shot'].forEach(function (id) {
+    ['dlg-changes', 'dlg-shot', 'dlg-file'].forEach(function (id) {
       var dlg = el(id);
       if (dlg && dlg.open) dlg.close();
     });
   }
 
-  function openApprove(id, opener) {
+  function approveYes(id) {
     var ctx = findDeliverable(id);
     if (!ctx) return;
-    state.action = { type: 'approve', id: id, stepId: ctx.s.id, stepTitle: ctx.s.title };
-    el('dlg-approve-text').textContent = t('approveText', { title: ctx.d.title, project: ctx.p.title, step: ctx.s.title });
-    hideErr(el('err-approve'));
-    openDialog('dlg-approve', opener);
+    state.action = { type: 'approve', id: id, stepId: ctx.s.id, stepTitle: ctx.d.title };
+    state.confirm = null;
+    runDecision('approve', null, null, null);
   }
 
   function openChanges(id, opener) {
@@ -1185,7 +1342,7 @@
       var others = Array.prototype.some.call(document.querySelectorAll('dialog[open]'), function (d) { return d !== dlg; });
       if (!others) state.focusKey = 'needs';
       if (state.action === a) state.action = null;
-      if (dlg.open) dlg.close();
+      if (dlg && dlg.open) dlg.close();
       announce(decision === 'approve' ? t('approveDone', { step: a.stepTitle }) : t('changesDone', { step: a.stepTitle }));
       return refresh();
     }).then(function () { setBusy(false); }, function (e) {
@@ -1239,7 +1396,14 @@
       announce(t('signinTitle'));
     });
 
-    view.addEventListener('click', function (e) {
+    function onClick(e) {
+      var jump = e.target.closest && e.target.closest('a[data-jump]');
+      if (jump) {
+        e.preventDefault();   // the address keeps the client's code after the #
+        var target = el(jump.getAttribute('data-jump'));
+        if (target) { scrollToEl(target.closest('.panel') || target); target.focus({ preventScroll: true }); }
+        return;
+      }
       var cmt = e.target.closest && e.target.closest('a[data-comment-on]');
       if (cmt) {
         e.preventDefault();
@@ -1250,21 +1414,35 @@
       if (!btn || btn.disabled) return;
       var action = btn.getAttribute('data-action');
       var id = btn.getAttribute('data-id');
-      if (action === 'react') doReact(id, btn.getAttribute('data-value'), btn.getAttribute('data-focus-key'));
-      else if (action === 'approve') openApprove(id, btn);
+      if (action === 'approve') askApprove(id, true);
+      else if (action === 'approve-no') askApprove(id, false);
+      else if (action === 'approve-yes') approveYes(id);
+      else if (action === 'edit') { state.editing = id; state.removing = null; state.focusKey = 'edit:' + id; btn.blur(); renderAll(); }
+      else if (action === 'remove') { state.removing = id; state.editing = null; state.focusKey = 'remove:' + id; btn.blur(); renderAll(); }
+      else if (action === 'edit-stop') { state.editing = state.removing = null; renderAll(); }
+      else if (action === 'remove-yes') { if (!state.busy) changeComment(PA.client.deleteComment(id), 'commentGone', null); }
       else if (action === 'changes') openChanges(id, btn);
       else if (action === 'shot') openShot(btn.getAttribute('data-ref'), btn.getAttribute('data-title'), btn);
-      else if (action === 'open-file') toggleFile(id);
-      else if (action === 'close-file') toggleFile(id);
+      else if (action === 'open-file') openFile(id, btn);
+      else if (action === 'close-file') el('dlg-file').close();
+      else if (action === 'step') openStep(id, false);
+      else if (action === 'hero-step') openStep(id, true);
+      else if (action === 'project') { state.project = id; state.focusKey = 'project:' + id; btn.blur(); renderAll(); }
+      else if (action === 'all-files') { var p = projectNow(); state.allFiles[p.id] = !state.allFiles[p.id]; redraw('shared', renderShared(p), 'all-files'); }
       else if (action === 'ctx-clear') clearContext(btn.closest('form'));
       else if (action === 'earlier') showEarlier(id);
-    });
+    }
+    view.addEventListener('click', onClick);
+    el('dlg-file').addEventListener('click', function (e) { if (e.target === this) this.close(); else onClick(e); });
 
-    view.addEventListener('submit', function (e) {
+    function onSubmit(e) {
       var form = e.target;
+      if (form.getAttribute('data-form') === 'edit-comment') { e.preventDefault(); saveEdit(form); return; }
       if (form.id === 'signin-form') { e.preventDefault(); signIn(form); }
       else if (form.getAttribute('data-form') === 'comment') { e.preventDefault(); submitComment(form); }
-    });
+    }
+    view.addEventListener('submit', onSubmit);
+    el('dlg-file').addEventListener('submit', onSubmit);
 
     view.addEventListener('input', function (e) {
       var node = e.target;
@@ -1280,19 +1458,14 @@
       }
     });
 
-    // Remember what the viewer opened or closed (Details, steps), so a re-render keeps it as it was.
-    view.addEventListener('toggle', function (e) {
+    // Remember what the viewer opened or closed (Details), so a re-render keeps it as it was.
+    function onToggle(e) {
       var node = e.target;
       if (!node.matches) return;
       if (node.matches('details[data-more]')) state.openMore[node.getAttribute('data-more')] = node.open;
-      else if (node.matches('details[data-step]')) state.stepView[node.getAttribute('data-step')] = { status: node.getAttribute('data-step-status'), open: node.open };
-    }, true);
-
-    el('dlg-approve').querySelector('form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!state.action || state.action.type !== 'approve') return;
-      runDecision('approve', null, el('err-approve'), el('dlg-approve'));
-    });
+    }
+    view.addEventListener('toggle', onToggle, true);
+    el('dlg-file').addEventListener('toggle', onToggle, true);
 
     el('form-changes').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1315,14 +1488,16 @@
       });
     });
 
-    ['dlg-approve', 'dlg-changes', 'dlg-shot'].forEach(function (id) {
+    ['dlg-changes', 'dlg-shot', 'dlg-file'].forEach(function (id) {
       el(id).addEventListener('close', function () {
         var dlg = el(id), opener = openerNow(dlg);
         dlg._opener = null;
         dlg._openerKey = null;
-        if (id !== 'dlg-shot') state.action = null;
+        var decides = id === 'dlg-changes';
+        if (id === 'dlg-file') { state.openFile = null; el('dlg-file-body').innerHTML = ''; }   // a playing video stops
+        if (decides) state.action = null;
         // A decision that re-renders the view sets its own focus target; otherwise return focus to this dialog's opener.
-        var decided = id !== 'dlg-shot' && !!state.focusKey;
+        var decided = decides && !!state.focusKey;
         // closing without a decision ends any pending focus target, so a late render cannot take focus later
         if (!decided) state.focusKey = null;
         if (!decided && opener && opener.isConnected) opener.focus();
@@ -1375,6 +1550,7 @@
       return;
     }
     state.slug = slugFromLocation();
+    state.key = state.slug ? keyFromLocation() : '';
     if (!state.slug || readSlug() !== state.slug) {
       renderAll();
       return;
@@ -1386,7 +1562,8 @@
     }, function (e) {
       state.data = null;
       writeSlug('');
-      state.signinErr = e && e.code === 'unauthorised' ? { key: 'errSessionEnded' } : e;
+      // the time is over: with the full link, the name is simply asked again
+      state.signinErr = e && e.code === 'unauthorised' ? (state.key ? null : { key: 'errSessionEnded' }) : e;
       renderAll();
     });
   }

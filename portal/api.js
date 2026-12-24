@@ -574,6 +574,7 @@
     return {
       id: c.id, name: c.name || null, company: c.company || null, email: c.email || null, slug: c.slug, createdAt: c.createdAt,
       phone: c.phone || null, whatsapp: c.whatsapp || null, industry: c.industry || null, website: c.website || null, notes: c.notes || null,
+      code: c.code ? formatCode(c.code) : null,
       contacts: (contacts || []).map(pubContact)
     };
   }
@@ -775,7 +776,26 @@
   async function localProject() {
     var doc = loadDoc();
     var cur = currentClient(doc);
-    return clientView(doc, cur.client);
+    var out = clientView(doc, cur.client), me = nameOf(cur.session);
+    (out.projects || []).forEach(function (p) { p.comments.forEach(function (c) { c.mine = c.authorRole === 'client' && c.authorName === me; }); });
+    return out;
+  }
+
+  // A comment that this person wrote. text null removes it; a note that came with "Needs changes" follows.
+  async function localChangeComment(id, input) {
+    var doc = loadDoc(), cur = currentClient(doc), body = input ? text(input.body, 'Comment', MAX.body) : null;
+    var c = doc.comments.find(function (x) {
+      var p = doc.projects.find(function (y) { return y.id === x.projectId; });
+      return x.id === id && p && p.clientId === cur.client.id && x.authorRole === 'client' && x.authorName === nameOf(cur.session);
+    });
+    if (!c) throw fail('not_found', 'Comment not found.');
+    doc.approvals.forEach(function (a) { if (a.deliverableId === c.deliverableId && a.decision === 'changes' && a.createdAt === c.createdAt) a.note = body; });
+    if (body === null) {
+      doc.comments = doc.comments.filter(function (x) { return x !== c; });
+      doc.notifications = doc.notifications.filter(function (n) { return !(n.kind === 'comment' && n.refId === id); });
+    } else c.body = body;
+    saveDoc(doc);
+    return body === null ? { ok: true } : { comment: pubComment(c) };
   }
 
   async function localApprove(input) {
@@ -785,12 +805,16 @@
     var own = ownDeliverable(doc, cur.client, input.deliverableId);
     var decision = oneOf(input.decision, DECISIONS, 'Decision');
     var note = optText(input.note, 'Note', MAX.note);
+    if (decision === 'changes' && !note) throw fail('invalid', 'Write what should change.');
+    if (['approved', 'published'].indexOf(own.deliverable.status) >= 0) throw fail('conflict', 'This is already approved.');
     var now = nowIso();
     var approval = { id: uid(), deliverableId: own.deliverable.id, decision: decision, byName: nameOf(cur.session), note: note, createdAt: now };
     doc.approvals.push(approval);
     var step = doc.steps.find(function (s) { return s.id === own.deliverable.stepId; });
-    if (step) { step.status = decision === 'approve' ? 'approved' : 'changes'; step.updatedAt = now; }
     own.deliverable.status = decision === 'approve' ? 'approved' : 'changes';
+    if (decision === 'changes') doc.comments.push({ id: uid(), projectId: own.project.id, deliverableId: own.deliverable.id, authorName: nameOf(cur.session), authorRole: 'client', body: note, createdAt: now });
+    var open = doc.deliverables.some(function (d) { return d.stepId === own.deliverable.stepId && ['approved', 'published'].indexOf(d.status) < 0; });
+    if (step && (decision === 'changes' || !open)) { step.status = decision === 'approve' ? 'approved' : 'changes'; step.updatedAt = now; }
     own.project.updatedAt = now;
     var body = decision === 'approve'
       ? who(cur.session, cur.client) + ' approved "' + own.deliverable.title + '" in ' + own.project.title + '.'
@@ -885,7 +909,7 @@
     } else {
       slug = freshSlug(doc, name, company);
     }
-    var client = { id: uid(), name: name, company: company, email: email, slug: slug, createdAt: nowIso(), codeSalt: salt, codeHash: hash, sv: 1 };
+    var client = { id: uid(), name: name, company: company, email: email, slug: slug, createdAt: nowIso(), code: code, codeSalt: salt, codeHash: hash, sv: 1 };
     Object.keys(details).forEach(function (k) { client[k] = details[k]; });
     doc.clients.push(client);
     saveDoc(doc);
@@ -945,6 +969,7 @@
     var hash = await codeHash(salt, code);
     var doc = loadDoc();
     var c = findOr(doc.clients, id, 'Client not found.');
+    c.code = code;
     c.codeSalt = salt;
     c.codeHash = hash;
     c.sv = (c.sv || 0) + 1;   // ends any signed-in session for this client
@@ -1745,14 +1770,17 @@
     react: localReact,
     /** Adds a comment to one of the client's projects, optionally on one deliverable. Resolves { comment }. */
     comment: localComment,
+    /** Corrects, or removes, a comment this person wrote. */
+    editComment: function (id, body) { return localChangeComment(id, { body: body }); },
+    deleteComment: function (id) { return localChangeComment(id, null); },
     /** Ends the client session in this browser. */
     logout: localLogout
   };
 
   var localAdmin = {
-    /** All clients (never the code or its hash), sorted by name. */
+    /** All clients with their link name and code (never the hash), sorted by name. */
     listClients: localListClients,
-    /** Creates a client and a code. A name or a company is needed (either one); the link name is made from them when not given. Resolves { client, code }; the code is shown once. */
+    /** Creates a client and a code. A name or a company is needed (either one); the link name is made from them when not given. Resolves { client, code }. */
     createClient: localCreateClient,
     /** Changes name, company, email, slug or the other details. A client keeps at least a name or a company. Resolves { client }. */
     updateClient: localUpdateClient,
@@ -1822,6 +1850,9 @@
     react: function (input) { return rq('POST', '/api/client/react', input || {}); },
     /** Adds a comment to one of the client's projects. Resolves { comment }. */
     comment: function (input) { return rq('POST', '/api/client/comment', input || {}); },
+    /** Corrects, or removes, a comment this person wrote. */
+    editComment: function (id, body) { return rq('PATCH', '/api/client/comments/' + encodeURIComponent(id), { body: body }); },
+    deleteComment: function (id) { return rq('DELETE', '/api/client/comments/' + encodeURIComponent(id)); },
     /** Ends the session and clears the cookie. */
     logout: function () { return rq('POST', '/api/client/logout', {}); }
   };
@@ -1829,7 +1860,7 @@
   var remoteAdmin = {
     /** All clients (never the code or its hash). */
     listClients: function () { return rq('GET', '/api/admin/clients'); },
-    /** Creates a client and a code. A name or a company is needed (either one). Resolves { client, code }; the code is shown once. */
+    /** Creates a client and a code. A name or a company is needed (either one). Resolves { client, code }. */
     createClient: function (input) { return rq('POST', '/api/admin/clients', input || {}); },
     /** Changes name, company, email or slug. Resolves { client }. */
     updateClient: function (id, patch) { return rq('PATCH', '/api/admin/clients/' + enc(id), patch || {}); },

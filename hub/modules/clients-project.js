@@ -20,7 +20,9 @@
   const h = (...a) => MA.h(...a);
   const esc = MA.esc;
   const api = () => window.PortalAPI;
-  const canEdit = () => MA.can('leads.edit');
+  const canEdit = () => MA.can('leads.edit') && MA.can('projects'), canReply = () => MA.can('leads.edit') && MA.can('messages');
+  /** The tabs this person may open. */
+  const TAB_NEEDS = { approvals: ['projects', 'approvals'], comments: 'messages' }, tabsNow = () => TABS.filter(v => MA.can(TAB_NEEDS[v] || 'projects'));
 
   /* ---------- constants (the portal contract, portal/API.md) ---------- */
   const TPL_KEYS = ['video', 'social', 'brand', 'web', 'campaign', 'photo', 'blank'];
@@ -168,6 +170,7 @@
   const pidNow = () => (S && S.pid) || null;
   /** One project's activity log, newest first (portal/API.md, listEvents). null when it could not be read. */
   async function eventsOf(pid) {
+    if (!MA.can('projects')) return [];
     try { const r = await api().admin.listEvents(pid); return Array.isArray(r && r.events) ? r.events : []; } catch (e) { return null; }
   }
   /** Loads every client and every project (with stages, deliverables, approvals, reactions and comments), and the activity of the project on screen. A newer load wins. */
@@ -215,7 +218,7 @@
     view.append(st.root);
     if (sub[1] === 'new') { mountWizardPage(st); return; }
     st.pid = sub[1] || null;
-    st.tab = TABS.includes(sub[2]) ? sub[2] : 'overview';
+    st.tab = tabsNow().includes(sub[2]) ? sub[2] : tabsNow()[0] || 'overview';
     // a review link (?deliverable=<id>) without a tab opens Steps, or Approvals when the deliverable waits for a decision (see mount)
     st.dl = linkedDel(ctx);
     st.dlTab = !!st.dl && !TABS.includes(sub[2]);
@@ -228,6 +231,7 @@
     if (!st.alive) return;
     const linked = st.dl ? ((projectById(st.pid) || {}).deliverables || []).find(x => x.id === st.dl) : null;
     if (st.dlTab) st.tab = linked && linked.status === 'in_review' ? 'approvals' : 'steps';
+    if (!tabsNow().includes(st.tab)) st.tab = tabsNow()[0];
     if (linked) st.open[linked.stepId] = true;   // a review link's file is shown, even in a step that is folded by default
     paint(st, '');
     reveal(st);
@@ -256,7 +260,7 @@
 
   /** Draws the whole workspace from the loaded data. focusKey: a data-k to focus afterwards. */
   function paint(st, focusKey) {
-    const p = st.pid ? projectById(st.pid) : null;
+    const p = st.pid && tabsNow().length ? projectById(st.pid) : null;
     if (!p) { st.root.replaceChildren(missingView()); return; }
     const c = clientById(p.clientId);
     st.panel = h('div.cp-panel');
@@ -320,7 +324,7 @@
     { value: 'comments', label: t('tabComments'), icon: TAB_ICON.comments, count: (p.comments || []).length ? MA.num(p.comments.length) : null },
     { value: 'files', label: t('tabFiles'), icon: TAB_ICON.files },
     { value: 'settings', label: t('tabSettings'), icon: TAB_ICON.settings },
-  ];
+  ].filter(x => tabsNow().includes(x.value));
 
   /** The title, the way back to the client, and the few facts that are set (client, status; priority, due date and owner only when they have a value). */
   function headBlock(st, p, c) {
@@ -751,7 +755,7 @@
 
   /** The comments tab. Opens on the first thread (the latest client message), so the messages show without a choice. */
   function ovComments(st, p) {
-    const can = canEdit();
+    const can = canReply();
     const threads = threadsOf(p);
     const cur = threads.find(x => x.id === st.thread) || threads[0];
     st.thread = cur.id;
@@ -969,7 +973,7 @@
       'cp.errTooLong': 'Keep it to {max} characters or fewer.', 'cp.errDate': 'Enter a real date, such as 2026-11-30.',
       'cp.errDueBeforeStart': 'The due date cannot be before the start date.', 'cp.fixFirst': 'Fix the fields marked in red.',
       'cp.fLang': 'Language', 'cp.langEn': 'English', 'cp.langAr': 'Arabic', 'cp.prioNone': 'Not set',
-      'cp.codeTitle': 'Client added', 'cp.codeLabel': 'Access code', 'cp.codeWarn': 'Shown once. Copy it now.', 'cp.codeLink': 'Portal link',
+      'cp.codeTitle': 'Client added', 'cp.codeLabel': 'Access code', 'cp.codeWarn': 'Copy the link and send it. The client only writes their name.', 'cp.codeLink': 'Portal link',
       'cp.copyCode': 'Copy code', 'cp.copyLink': 'Copy link', 'cp.codeCopied': 'Code copied', 'cp.linkCopied': 'Link copied', 'cp.codeDone': 'Done',
       'cp.errMaxStages': 'A project can have up to {max} steps.',
       'cp.currentFile': 'Current file:', 'cp.versionRaised': 'Version raised to {v} because the file was replaced.',
@@ -1087,7 +1091,7 @@
       'cp.errTooLong': 'اجعله {max} حرف أو أقل.', 'cp.errDate': 'أدخل تاريخاً صحيحاً، مثل 2026-11-30.',
       'cp.errDueBeforeStart': 'لا يمكن أن يسبق تاريخ الاستحقاق تاريخ البداية.', 'cp.fixFirst': 'صحّح الحقول المعلَّمة بالأحمر.',
       'cp.fLang': 'اللغة', 'cp.langEn': 'الإنجليزية', 'cp.langAr': 'العربية', 'cp.prioNone': 'غير محددة',
-      'cp.codeTitle': 'تمت إضافة العميل', 'cp.codeLabel': 'رمز الدخول', 'cp.codeWarn': 'يظهر مرة واحدة فقط. انسخه الآن.', 'cp.codeLink': 'رابط البوابة',
+      'cp.codeTitle': 'تمت إضافة العميل', 'cp.codeLabel': 'رمز الدخول', 'cp.codeWarn': 'انسخ الرابط وأرسله. يكتب العميل اسمه فقط.', 'cp.codeLink': 'رابط البوابة',
       'cp.copyCode': 'نسخ الرمز', 'cp.copyLink': 'نسخ الرابط', 'cp.codeCopied': 'نُسخ الرمز', 'cp.linkCopied': 'نُسخ الرابط', 'cp.codeDone': 'تم',
       'cp.errMaxStages': 'يمكن أن يضم المشروع {max} مرحلة كحد أقصى.',
       'cp.currentFile': 'الملف الحالي:', 'cp.versionRaised': 'رُفع الإصدار إلى {v} لأن الملف استُبدل.',
@@ -1203,7 +1207,7 @@
       'cp.errTooLong': 'تا {max} نویسه نگه دارید.', 'cp.errDate': 'یک تاریخ درست وارد کنید، مثل ۲۰۲۶-۱۱-۳۰.',
       'cp.errDueBeforeStart': 'تاریخ موعد نمی‌تواند قبل از تاریخ شروع باشد.', 'cp.fixFirst': 'فیلدهای قرمز را درست کنید.',
       'cp.fLang': 'زبان', 'cp.langEn': 'انگلیسی', 'cp.langAr': 'عربی', 'cp.prioNone': 'تعیین نشده',
-      'cp.codeTitle': 'مشتری افزوده شد', 'cp.codeLabel': 'رمز ورود', 'cp.codeWarn': 'فقط یک بار نشان داده می‌شود. همین حالا کپی‌اش کنید.', 'cp.codeLink': 'پیوند پورتال',
+      'cp.codeTitle': 'مشتری افزوده شد', 'cp.codeLabel': 'رمز ورود', 'cp.codeWarn': 'پیوند را کپی کنید و بفرستید. مشتری فقط نامش را می‌نویسد.', 'cp.codeLink': 'پیوند پورتال',
       'cp.copyCode': 'کپی رمز', 'cp.copyLink': 'کپی پیوند', 'cp.codeCopied': 'رمز کپی شد', 'cp.linkCopied': 'پیوند کپی شد', 'cp.codeDone': 'انجام شد',
       'cp.errMaxStages': 'پروژه حداکثر {max} مرحله می‌تواند داشته باشد.',
       'cp.currentFile': 'فایل فعلی:', 'cp.versionRaised': 'چون فایل جایگزین شد، نسخه به {v} رفت.',
@@ -1800,25 +1804,11 @@
     codeDialog(made.client, made.code, () => { WZ.focus = 'wz-title'; paintWiz({}); });
   }
 
-  /** The portal link of a client (the same address the Clients page copies). */
-  const portalUrl = slug => location.origin + (api() && api().mode === 'remote' ? '/portal/' + slug : '/portal/?c=' + slug);
-
-  /** The new client's access code. It is shown once and cannot be read again, so the dialog stays until it is closed on purpose. */
+  /** The new client's link and code. Both stay on the client's page. */
   function codeDialog(client, code, done) {
-    const link = portalUrl(client.slug);
-    const copyBtn = MA.ui.btn(t('copyCode'), { icon: 'copy', size: 'sm', onclick: () => MA.copy(code, t('codeCopied')) });
-    const codeBox = h('div.cp-codebox', h('code.cp-code', { dir: 'ltr' }, code), copyBtn);
-    const linkBox = h('div.cp-codebox', h('input.input', { value: link, readonly: true, dir: 'ltr', spellcheck: 'false' }),
-      MA.ui.btn(t('copyLink'), { icon: 'link', size: 'sm', onclick: () => MA.copy(link, t('linkCopied')) }));
     const L = MA.ui.modal({
       title: esc(t('codeTitle')),
-      body: h('div.cp-form',
-        h('p.cp-code-who', U(displayName(client))),
-        h('div.field', h('span.field-label', t('codeLabel')), codeBox),
-        h('p.small', t('codeWarn')),
-        MA.ui.field(t('codeLink'), linkBox)),
-      dismissable: false,
-      initial: () => copyBtn,
+      body: h('div.cp-form', h('p.cp-code-who', U(displayName(client))), h('p.small', t('codeWarn')), ...MA.clientsData.linkRows({ ...client, code: code || client.code })),
       onClose: done,
       actions: [{ label: t('codeDone'), kind: 'primary', icon: 'check' }],
     });

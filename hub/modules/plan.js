@@ -4,7 +4,7 @@
    Events: 'plan' { type: 'load'|'add'|'update'|'remove'|'depts', item, before } after every change, also when somebody else changed something.
    Roles: 'plan.edit' (owner, manager) adds, moves and changes anything. Team members see everything and change only the status, details,
    checklist and links of items they are assigned to; everyone may comment. The server checks the same rules.
-   Colour = priority (Urgent red, High orange, Normal blue, Low grey); the kind is the icon. A small icon shows Working on it, On hold or Done.
+   Colour = priority (High red, Normal blue, Low grey); the kind is the icon. A small icon shows Working on it, On hold or Done.
    Dates are Qatar calendar days ('YYYY-MM-DD'); times are Doha wall-clock 'HH:MM'. An item is late when its date (a campaign's
    end date, if it has one) is before today in Qatar and its status is not Done or Published. Weeks start on Sunday. */
 (() => {
@@ -13,16 +13,16 @@
 
   const DICT = {
     en: {
-      'plan.title': 'Schedule', 'plan.add': 'Add', 'plan.new': 'New item', 'plan.edit': 'Edit item', 'plan.view': 'View item', 'plan.open': 'Open',
+      'plan.title': 'Schedule', 'plan.add': 'Add', 'plan.new': 'New task', 'plan.addTask': 'Add task', 'plan.edit': 'Task', 'plan.view': 'Task', 'plan.open': 'Open',
       'plan.k.post': 'Post', 'plan.k.shoot': 'Shoot', 'plan.k.task': 'Task', 'plan.k.campaign': 'Campaign',
       'plan.s.idea': 'Idea', 'plan.s.writing': 'Writing', 'plan.s.production': 'Production', 'plan.s.editing': 'Editing', 'plan.s.review': 'Review', 'plan.s.scheduled': 'Scheduled', 'plan.s.published': 'Published',
       'plan.s.planned': 'To do', 'plan.s.progress': 'Working on it', 'plan.s.done': 'Done', 'plan.s.hold': 'On hold',
-      'plan.v.label': 'View', 'plan.v.month': 'Month', 'plan.v.week': 'Week', 'plan.v.list': 'List', 'plan.prev': 'Previous', 'plan.next': 'Next',
+      'plan.v.label': 'View', 'plan.v.month': 'Month', 'plan.v.list': 'List', 'plan.prev': 'Previous', 'plan.next': 'Next',
       'plan.f.mine': 'Mine', 'plan.f.overdue': 'Late', 'plan.f.filter': 'Filter', 'plan.f.person': 'Person', 'plan.f.dept': 'Department', 'plan.f.status': 'Status', 'plan.f.kind': 'Kind', 'plan.f.clear': 'Clear', 'plan.f.label': 'Filters', 'plan.f.remove': 'Remove filter {name}',
       'plan.search': 'Search the schedule', 'plan.nodate': 'No date', 'plan.overdue': 'Late', 'plan.tentative': 'Tentative', 'plan.confirmed': 'Confirmed',
       'plan.markConfirmed': 'Mark confirmed', 'plan.markTentative': 'Mark tentative',
-      'plan.fl.title': 'Title', 'plan.fl.date': 'Date', 'plan.fl.time': 'Time', 'plan.fl.doha': 'Doha', 'plan.fl.end': 'End date', 'plan.fl.location': 'Location', 'plan.fl.channel': 'Channel', 'plan.fl.people': 'People',
-      'plan.fl.dept': 'Department', 'plan.fl.client': 'Client', 'plan.fl.notes': 'Notes', 'plan.fl.links': 'Links and references', 'plan.fl.addLink': 'Add link', 'plan.fl.status': 'Status', 'plan.fl.kind': 'Kind', 'plan.fl.more': 'More details',
+      'plan.fl.title': 'Task', 'plan.fl.titlePh': 'What needs to be done?', 'plan.fl.addPerson': 'Add your team', 'plan.fl.date': 'Date', 'plan.fl.time': 'Time', 'plan.fl.doha': 'Doha', 'plan.fl.end': 'End date', 'plan.fl.location': 'Location', 'plan.fl.channel': 'Channel', 'plan.fl.people': 'Assigned to',
+      'plan.fl.dept': 'Department', 'plan.fl.client': 'Client', 'plan.fl.notes': 'Notes', 'plan.fl.links': 'Links and references', 'plan.fl.addLink': 'Add link', 'plan.fl.status': 'Status', 'plan.fl.kind': 'Type', 'plan.fl.more': 'More options',
       'plan.fl.tentHint': 'Not confirmed yet.', 'plan.fl.cal': 'In your calendar: {date}', 'plan.fl.removeLink': 'Remove link', 'plan.fl.link': 'Link',
       'plan.ch.website': 'Website', 'plan.ch.other': 'Other',
       'plan.moveTo': 'Move to date', 'plan.moveTitle': 'Move to which date?', 'plan.move': 'Move', 'plan.moved': 'Moved to {date}.', 'plan.unscheduled': 'Moved to No date.',
@@ -36,7 +36,7 @@
       'plan.noone': 'No one', 'plan.none': 'None', 'plan.badge': { one: '1 late', other: '{n} late' },
       'plan.col.title': 'Title', 'plan.col.kind': 'Kind', 'plan.col.date': 'Date', 'plan.col.people': 'People', 'plan.col.status': 'Status', 'plan.col.tent': 'Tentative', 'plan.col.actions': 'Actions',
       'plan.csv.time': 'Time', 'plan.csv.people': 'Assignees', 'plan.csv.notes': 'Notes',
-      'plan.fl.priority': 'Priority', 'plan.p.low': 'Low', 'plan.p.normal': 'Normal', 'plan.p.high': 'High', 'plan.p.urgent': 'Urgent', 'plan.f.priority': 'Priority', 'plan.col.priority': 'Priority', 'plan.prioritySet': 'Priority: {p}.',
+      'plan.fl.priority': 'Priority', 'plan.p.low': 'Low', 'plan.p.normal': 'Normal', 'plan.p.high': 'High', 'plan.f.priority': 'Priority', 'plan.col.priority': 'Priority', 'plan.prioritySet': 'Priority: {p}.',
       'plan.fl.details': 'Details', 'plan.fl.detailsPh': 'What needs doing, who to call, what to bring…', 'plan.fl.check': 'Checklist', 'plan.fl.addStep': 'Add a step', 'plan.fl.step': 'Step', 'plan.fl.removeStep': 'Remove step', 'plan.checkN': '{done} of {n} done',
       'plan.fl.linksHint': 'Briefs, moodboards, Drive folders, anything the team should look at.', 'plan.fl.openLink': 'Open link', 'plan.fl.newClient': 'New client…', 'plan.fl.clientName': 'Client name', 'plan.fl.noClient': 'No client',
       'plan.clients': 'Clients', 'plan.clientAdd': 'Add client', 'plan.clientRemove': 'Remove {name}', 'plan.clientsSaved': 'Clients saved.', 'plan.clientsHint': 'Saved clients show up in the Client list of every item. Clients from the Clients page are listed too.', 'plan.listsTip': 'Departments and clients',
@@ -46,16 +46,16 @@
       'plan.sort': 'Sort by {name}', 'plan.itemMenu': 'Actions for {name}',
     },
     ar: {
-      'plan.title': 'الجدول', 'plan.add': 'إضافة', 'plan.new': 'عنصر جديد', 'plan.edit': 'تعديل العنصر', 'plan.view': 'عرض العنصر', 'plan.open': 'فتح',
+      'plan.title': 'الجدول', 'plan.add': 'إضافة', 'plan.new': 'مهمة جديدة', 'plan.addTask': 'أضف المهمة', 'plan.edit': 'المهمة', 'plan.view': 'المهمة', 'plan.open': 'فتح',
       'plan.k.post': 'منشور', 'plan.k.shoot': 'تصوير', 'plan.k.task': 'مهمة', 'plan.k.campaign': 'حملة',
       'plan.s.idea': 'فكرة', 'plan.s.writing': 'كتابة', 'plan.s.production': 'إنتاج', 'plan.s.editing': 'مونتاج', 'plan.s.review': 'مراجعة', 'plan.s.scheduled': 'مجدول', 'plan.s.published': 'نُشر',
       'plan.s.planned': 'للتنفيذ', 'plan.s.progress': 'قيد العمل', 'plan.s.done': 'منجز', 'plan.s.hold': 'متوقف مؤقتاً',
-      'plan.v.label': 'العرض', 'plan.v.month': 'شهر', 'plan.v.week': 'أسبوع', 'plan.v.list': 'قائمة', 'plan.prev': 'السابق', 'plan.next': 'التالي',
+      'plan.v.label': 'العرض', 'plan.v.month': 'شهر', 'plan.v.list': 'قائمة', 'plan.prev': 'السابق', 'plan.next': 'التالي',
       'plan.f.mine': 'لي', 'plan.f.overdue': 'متأخر', 'plan.f.filter': 'تصفية', 'plan.f.person': 'الشخص', 'plan.f.dept': 'القسم', 'plan.f.status': 'الحالة', 'plan.f.kind': 'النوع', 'plan.f.clear': 'مسح', 'plan.f.label': 'عوامل التصفية', 'plan.f.remove': 'إزالة التصفية {name}',
       'plan.search': 'ابحث في الجدول', 'plan.nodate': 'بلا تاريخ', 'plan.overdue': 'متأخر', 'plan.tentative': 'مبدئي', 'plan.confirmed': 'مؤكد',
       'plan.markConfirmed': 'اجعله مؤكداً', 'plan.markTentative': 'اجعله مبدئياً',
-      'plan.fl.title': 'العنوان', 'plan.fl.date': 'التاريخ', 'plan.fl.time': 'الوقت', 'plan.fl.doha': 'الدوحة', 'plan.fl.end': 'تاريخ الانتهاء', 'plan.fl.location': 'الموقع', 'plan.fl.channel': 'القناة', 'plan.fl.people': 'الأشخاص',
-      'plan.fl.dept': 'القسم', 'plan.fl.client': 'العميل', 'plan.fl.notes': 'ملاحظات', 'plan.fl.links': 'روابط ومراجع', 'plan.fl.addLink': 'أضف رابطاً', 'plan.fl.status': 'الحالة', 'plan.fl.kind': 'النوع', 'plan.fl.more': 'تفاصيل أكثر',
+      'plan.fl.title': 'المهمة', 'plan.fl.titlePh': 'ما المطلوب؟', 'plan.fl.addPerson': 'أضف فريقك', 'plan.fl.date': 'التاريخ', 'plan.fl.time': 'الوقت', 'plan.fl.doha': 'الدوحة', 'plan.fl.end': 'تاريخ الانتهاء', 'plan.fl.location': 'الموقع', 'plan.fl.channel': 'القناة', 'plan.fl.people': 'أسندها إلى',
+      'plan.fl.dept': 'القسم', 'plan.fl.client': 'العميل', 'plan.fl.notes': 'ملاحظات', 'plan.fl.links': 'روابط ومراجع', 'plan.fl.addLink': 'أضف رابطاً', 'plan.fl.status': 'الحالة', 'plan.fl.kind': 'النوع', 'plan.fl.more': 'خيارات أكثر',
       'plan.fl.tentHint': 'لم يتأكد بعد.', 'plan.fl.cal': 'في تقويمك: {date}', 'plan.fl.removeLink': 'إزالة الرابط', 'plan.fl.link': 'رابط',
       'plan.ch.website': 'الموقع الإلكتروني', 'plan.ch.other': 'أخرى',
       'plan.moveTo': 'انقل إلى تاريخ', 'plan.moveTitle': 'إلى أي تاريخ؟', 'plan.move': 'انقل', 'plan.moved': 'نُقل إلى {date}.', 'plan.unscheduled': 'نُقل إلى «بلا تاريخ».',
@@ -69,7 +69,7 @@
       'plan.noone': 'لا أحد', 'plan.none': 'لا شيء', 'plan.badge': 'متأخرة: {n}',
       'plan.col.title': 'العنوان', 'plan.col.kind': 'النوع', 'plan.col.date': 'التاريخ', 'plan.col.people': 'الأشخاص', 'plan.col.status': 'الحالة', 'plan.col.tent': 'مبدئي', 'plan.col.actions': 'إجراءات',
       'plan.csv.time': 'الوقت', 'plan.csv.people': 'المكلّفون', 'plan.csv.notes': 'ملاحظات',
-      'plan.fl.priority': 'الأولوية', 'plan.p.low': 'منخفضة', 'plan.p.normal': 'عادية', 'plan.p.high': 'عالية', 'plan.p.urgent': 'عاجلة', 'plan.f.priority': 'الأولوية', 'plan.col.priority': 'الأولوية', 'plan.prioritySet': 'الأولوية: {p}.',
+      'plan.fl.priority': 'الأولوية', 'plan.p.low': 'منخفضة', 'plan.p.normal': 'عادية', 'plan.p.high': 'عالية', 'plan.f.priority': 'الأولوية', 'plan.col.priority': 'الأولوية', 'plan.prioritySet': 'الأولوية: {p}.',
       'plan.fl.details': 'التفاصيل', 'plan.fl.detailsPh': 'ما المطلوب، ومن نتصل به، وماذا نُحضر…', 'plan.fl.check': 'قائمة الخطوات', 'plan.fl.addStep': 'أضف خطوة', 'plan.fl.step': 'خطوة', 'plan.fl.removeStep': 'إزالة الخطوة', 'plan.checkN': '{done} من {n} منجزة',
       'plan.fl.linksHint': 'الموجزات ولوحات الإلهام ومجلدات Drive وكل ما يجب أن يراه الفريق.', 'plan.fl.openLink': 'افتح الرابط', 'plan.fl.newClient': 'عميل جديد…', 'plan.fl.clientName': 'اسم العميل', 'plan.fl.noClient': 'بدون عميل',
       'plan.clients': 'العملاء', 'plan.clientAdd': 'أضف عميلاً', 'plan.clientRemove': 'إزالة {name}', 'plan.clientsSaved': 'حُفظ العملاء.', 'plan.clientsHint': 'يظهر العملاء المحفوظون في قائمة العميل لكل عنصر. ويظهر أيضاً عملاء صفحة العملاء.', 'plan.listsTip': 'الأقسام والعملاء',
@@ -94,8 +94,9 @@
   const WORK = ['planned', 'progress', 'review', 'done', 'hold'];
   const STATUS = { post: ['idea', 'writing', 'production', 'editing', 'review', 'scheduled', 'published', 'hold'], shoot: WORK, task: WORK, campaign: WORK };
   const DONE = new Set(['done', 'published']);
-  const PRIORITIES = ['urgent', 'high', 'normal', 'low'], PRI_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
-  const PRI_ICON = { urgent: 'warn', high: 'flag' };
+  const PRIORITIES = ['high', 'normal', 'low'], PRI_RANK = { high: 1, normal: 2, low: 3 };
+  const priOf = v => v === 'urgent' ? 'high' : PRIORITIES.includes(v) ? v : 'normal'; // older items could be Urgent: they show as High
+  const PRI_ICON = { high: 'flag' };
   const CHANNELS = ['instagram', 'tiktok', 'linkedin', 'x', 'youtube', 'website', 'other'];
   const CH_NAME = { instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', x: 'X', youtube: 'YouTube' };
   const KIND_ICON = { post: 'pl-post', shoot: 'pl-shoot', task: 'pl-task', campaign: 'pl-campaign' };
@@ -128,7 +129,7 @@
       location: str(x.location, 200), channel: CHANNELS.includes(x.channel) ? x.channel : '',
       assignees: Array.isArray(x.assignees) ? [...new Set(x.assignees.filter(a => typeof a === 'string' && a))] : [],
       dept: str(x.dept, 80), client: normClient(x.client), tentative: !!x.tentative, notes: str(x.notes, 10000),
-      priority: PRIORITIES.includes(x.priority) ? x.priority : 'normal',
+      priority: priOf(x.priority),
       checklist: Array.isArray(x.checklist) ? x.checklist.filter(c => MA.isObj(c) && str(c.text, 300)).slice(0, 50).map((c, i) => ({ id: str(c.id, 40) || 'c' + i, text: str(c.text, 300), done: !!c.done })) : [],
       links: Array.isArray(x.links) ? x.links.map(s => String(s || '').trim()).filter(okUrl).slice(0, 20) : [],
       createdBy: str(x.createdBy, 80), createdAt: str(x.createdAt, 40), updatedAt: str(x.updatedAt, 40), statusBy: str(x.statusBy, 80), statusAt: str(x.statusAt, 40),
@@ -202,7 +203,7 @@
     /** Items assigned to the current person. */
     mine: () => { const me = myId(); return visible().filter(it => it.assignees.includes(me)).sort(byDate); },
     canEdit, canPatch, isMine, today: qToday,
-    statusName: s => t('s.' + s), kindName: k => t('k.' + k), priorityName: p => t('p.' + (PRIORITIES.includes(p) ? p : 'normal')),
+    statusName: s => t('s.' + s), kindName: k => t('k.' + k), priorityName: p => t('p.' + priOf(p)),
     channelName: c => CH_NAME[c] || (c ? t('ch.' + c) : ''),
     depts: () => MA.hub.depts || MA.clone(DEFAULT_DEPTS),
     deptName(id) { const d = P.depts().find(x => x.id === id); return d ? MA.L(d.name) : ''; },
@@ -250,18 +251,17 @@
   }
 
   /* ================= page state (kept while the Hub is open) ================= */
-  const VIEWS = ['month', 'week', 'list'];
-  const ST = { view: VIEWS.includes(MA.db.get(VIEW_KEY, 'month')) ? MA.db.get(VIEW_KEY, 'month') : 'month', anchor: qToday(), q: '', sort: { k: 'date', d: 1 }, tray: true,
+  const VIEWS = ['month', 'list'];
+  const ST = { view: VIEWS.includes(MA.db.get(VIEW_KEY, 'month')) ? MA.db.get(VIEW_KEY, 'month') : 'month', anchor: qToday(), sort: { k: 'date', d: 1 }, tray: true,
     f: { mine: false, overdue: false, kinds: [], person: '', dept: '', status: '', priority: '' }, role: null };
   /** "Mine" is where someone who can't edit starts; set again whenever the role changes. */
   const initFilters = () => { const r = MA.role(); if (ST.role === r) return; ST.role = r; ST.f = { mine: !canEdit(), overdue: false, kinds: [], person: '', dept: '', status: '', priority: '' }; };
-  const filterObj = () => ({ kinds: ST.f.kinds, person: ST.f.mine ? 'me' : ST.f.person, dept: ST.f.dept, status: ST.f.status, priority: ST.f.priority, overdue: ST.f.overdue, q: ST.q });
+  const filterObj = () => ({ kinds: ST.f.kinds, person: ST.f.mine ? 'me' : ST.f.person, dept: ST.f.dept, status: ST.f.status, priority: ST.f.priority, overdue: ST.f.overdue });
   function period() {
-    if (ST.view === 'week') { const s = add(ST.anchor, -wd(ST.anchor)); return { from: s, to: add(s, 6), ms: s, me: add(s, 6) }; }
     const ms = calStart(ST.anchor), me = calEnd(ST.anchor);
     return { from: add(ms, -wd(ms)), to: add(me, 6 - wd(me)), ms, me };
   }
-  /** The items the page shows now (CSV exports exactly these): filtered, and for Month/Week the days on screen plus the No date tray. */
+  /** The items the page shows now (CSV exports exactly these): filtered, and for Month the days on screen plus the No date tray. */
   function viewItems() {
     const all = P.list(filterObj()); if (ST.view === 'list') return sortList(all);
     const p = period(); return all.filter(it => !it.date || (it.date >= p.from && it.date <= p.to));
@@ -278,16 +278,15 @@
     view.append(root);
     const actions = [ui.iconBtn('download', { tip: t('csv'), onclick: () => exportCsv() })];
     if (canEdit()) actions.push(ui.iconBtn('settings', { tip: t('depts'), onclick: () => deptsModal() }));
-    root.append(ui.pageHead({ title: esc(t('title')), actions }));
+    root.append(ui.pageHead({ title: esc(t('title')), main: MA.newTaskBtn(), actions }));
     if (!canEdit()) root.append(h('p.pl-note', { html: MA.icon('info', 'sm') }, h('span', t('limited'))));
 
-    const seg = ui.seg(VIEWS.map(v => ({ value: v, label: t('v.' + v), icon: { month: 'calendar', week: 'columns', list: 'list' }[v] })), ST.view, v => { ST.view = v; MA.db.set(VIEW_KEY, v); draw(); }, { label: t('v.label') });
+    const seg = ui.seg(VIEWS.map(v => ({ value: v, label: t('v.' + v), icon: { month: 'calendar', list: 'list' }[v] })), ST.view, v => { ST.view = v; MA.db.set(VIEW_KEY, v); draw(); }, { label: t('v.label') });
     seg.classList.add('pl-views');
     const label = h('h2.pl-period', { 'aria-live': 'polite' });
-    const step = dir => { const p = period(); ST.anchor = ST.view === 'week' ? add(p.from, dir * 7) : dir < 0 ? calStart(add(p.ms, -1)) : add(p.me, 1); draw(); };
+    const step = dir => { const p = period(); ST.anchor = dir < 0 ? calStart(add(p.ms, -1)) : add(p.me, 1); draw(); };
     const nav = h('div.pl-nav', ui.iconBtn('chevLeft', { tip: t('prev'), size: 'sm', onclick: () => step(-1) }), ui.btn(MA.t('today'), { size: 'sm', kind: 'ghost', onclick: () => { ST.anchor = qToday(); draw(); } }), ui.iconBtn('chevRight', { tip: t('next'), size: 'sm', onclick: () => step(1) }), label);
-    const search = h('input.input.sm.pl-search', { type: 'search', placeholder: t('search'), 'aria-label': t('search'), value: ST.q, oninput: MA.debounce(e => { ST.q = e.target.value; draw(); }, 120) });
-    const bar = h('div.pl-bar', seg, nav, search);
+    const bar = h('div.pl-bar', seg, nav);
     const filters = h('div.pl-filters', { role: 'group', 'aria-label': t('f.label') });
     const body = h('div.pl-body');
     root.append(bar, filters, body);
@@ -318,8 +317,8 @@
   }
 
   /* ---- filter chips ---- */
-  function chipBtn(label, on, onclick, { fk, icon, kind, count } = {}) {
-    const b = h('button.tag.pl-fchip', { type: 'button', 'aria-pressed': String(!!on), dataset: kind ? { fk, kind } : { fk }, onclick, html: (icon ? MA.icon(icon, 'sm') : '') + `<span>${esc(label)}</span>` + (count ? `<span class="pl-fn">${esc(MA.num(count))}</span>` : '') });
+  function chipBtn(label, on, onclick, { fk, icon, count } = {}) {
+    const b = h('button.tag.pl-fchip', { type: 'button', 'aria-pressed': String(!!on), dataset: { fk }, onclick, html: (icon ? MA.icon(icon, 'sm') : '') + `<span>${esc(label)}</span>` + (count ? `<span class="pl-fn">${esc(MA.num(count))}</span>` : '') });
     return b;
   }
   function drawFilters() {
@@ -327,23 +326,24 @@
     const toggle = k => () => { F[k] = !F[k]; if (k === 'mine' && F.mine) F.person = ''; draw(); };
     const nOver = P.list({ ...filterObj(), overdue: true }).length;
     el.append(chipBtn(t('f.mine'), F.mine, toggle('mine'), { fk: 'f:mine', icon: 'user' }), chipBtn(t('f.overdue'), F.overdue, toggle('overdue'), { fk: 'f:overdue', icon: 'warn', count: nOver }));
-    for (const k of KINDS) el.append(chipBtn(t('k.' + k), F.kinds.includes(k), () => { F.kinds = F.kinds.includes(k) ? F.kinds.filter(x => x !== k) : [...F.kinds, k]; draw(); }, { fk: 'f:k:' + k, icon: KIND_ICON[k], kind: k }));
     const more = ui.btn(t('f.filter'), { icon: 'filter', size: 'sm', kind: 'ghost' }); more.dataset.fk = 'f:more'; more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false');
     more.addEventListener('click', e => filterMenu(e.currentTarget));
     el.append(more);
     // active extra filters as removable chips
-    const extra = [];
+    const extra = F.kinds.map(k => ['kinds', t('k.' + k)]);
     if (F.person) extra.push(['person', memberName(F.person) || F.person]);
     if (F.dept) extra.push(['dept', P.deptName(F.dept) || F.dept]);
     if (F.status) extra.push(['status', t('s.' + F.status)]);
     if (F.priority) extra.push(['priority', t('fl.priority') + ': ' + t('p.' + F.priority)]);
-    for (const [k, name] of extra) el.append(h('span.tag.on.pl-xchip', h('span', name), h('button', { type: 'button', 'aria-label': t('f.remove', { name }), dataset: { fk: 'fx:' + k }, html: MA.icon('close', 'sm'), onclick: () => { F[k] = ''; draw(); S?.filters.querySelector('[data-fk="f:more"]')?.focus(); } })));
-    if (F.mine || F.overdue || F.kinds.length || extra.length) el.append(ui.btn(t('f.clear'), { size: 'sm', kind: 'ghost', onclick: () => { ST.f = { mine: false, overdue: false, kinds: [], person: '', dept: '', status: '', priority: '' }; draw(); S?.filters.querySelector('[data-fk="f:mine"]')?.focus(); } }));
+    for (const [k, name] of extra) el.append(h('span.tag.on.pl-xchip', h('span', name), h('button', { type: 'button', 'aria-label': t('f.remove', { name }), dataset: { fk: 'fx:' + k }, html: MA.icon('close', 'sm'), onclick: () => { F[k] = k === 'kinds' ? [] : ''; draw(); S?.filters.querySelector('[data-fk="f:more"]')?.focus(); } })));
+    if (F.mine || F.overdue || extra.length) el.append(ui.btn(t('f.clear'), { size: 'sm', kind: 'ghost', onclick: () => { ST.f = { mine: false, overdue: false, kinds: [], person: '', dept: '', status: '', priority: '' }; draw(); S?.filters.querySelector('[data-fk="f:mine"]')?.focus(); } }));
   }
   function filterMenu(anchor) {
     const F = ST.f, items = [{ heading: t('f.person') }];
     items.push({ label: t('f.mine'), checked: F.mine, run: () => { F.mine = !F.mine; F.person = ''; draw(); } });
     for (const m of MA.team.all()) if (m.id !== myId()) items.push({ label: MA.team.display(m), checked: !F.mine && F.person === m.id, run: () => { F.mine = false; F.person = F.person === m.id ? '' : m.id; draw(); } });
+    items.push('-', { heading: t('fl.kind') });
+    for (const k of KINDS) items.push({ label: t('k.' + k), checked: F.kinds.includes(k), run: () => { F.kinds = F.kinds.includes(k) ? [] : [k]; draw(); } });
     items.push('-', { heading: t('f.dept') });
     for (const d of P.depts()) items.push({ label: MA.L(d.name), checked: F.dept === d.id, run: () => { F.dept = F.dept === d.id ? '' : d.id; draw(); } });
     items.push('-', { heading: t('f.status') });
@@ -366,7 +366,7 @@
       return;
     }
     const p = period();
-    S.label.textContent = ST.view === 'week' ? `${fmt(p.from, { day: 'numeric', month: 'short' })} – ${fmt(p.to, { day: 'numeric', month: 'short', year: 'numeric' })}` : monthYear(p.ms);
+    S.label.textContent = monthYear(p.ms);
     const dated = all.filter(it => it.date && it.date >= p.from && it.date <= p.to), undated = all.filter(it => !it.date);
     body.append(legend(), calendar(p, dated));
     body.append(tray(undated));
@@ -381,7 +381,7 @@
     return h('div.pl-legend', { role: 'note', 'aria-label': t('lg.label') }, ...PRIORITIES.map(pr => h('span.pl-lgi', h('span.pl-dot', { dataset: { pri: pr } }), h('span', t('p.' + pr)))),
       h('span.pl-lgsep'), st('working', 'pl-working', t('lg.working')), st('hold', 'pause', t('s.hold')), st('done', 'check', t('s.done')));
   }
-  /** An item on the calendar: kind icon + title (+ time, Overdue, Tentative in the week view). Click → its menu. Drag → another day. */
+  /** An item on the calendar: kind icon + title (long: also the time, Late, Tentative and people). Click → its menu. Drag → another day. */
   function chip(it, long = false) {
     const over = isOverdue(it), done = DONE.has(it.status), stg = stageOf(it);
     const parts = [it.title, t('k.' + it.kind), t('s.' + it.status)];
@@ -406,19 +406,19 @@
   function calendar(p, items) {
     const today = qToday(), byDay = new Map();
     for (const it of items) (byDay.get(it.date) || byDay.set(it.date, []).get(it.date)).push(it);
-    const cal = h('div.pl-cal', { class: ST.view === 'week' ? 'week' : 'month' });
+    const cal = h('div.pl-cal.month');
     const head = h('div.pl-wds', { 'aria-hidden': 'true' });
     for (let i = 0; i < 7; i++) head.append(h('span', fmt(add('2023-01-01', i), { weekday: 'short' }))); // 1 Jan 2023 was a Sunday
     cal.append(head);
     const grid = h('div.pl-grid');
-    const limit = ST.view === 'week' ? 99 : 3;
+    const limit = 3;
     for (let ds = p.from; ds <= p.to; ds = add(ds, 1)) {
-      const list = byDay.get(ds) || [], out = ST.view === 'month' && (ds < p.ms || ds > p.me);
+      const list = byDay.get(ds) || [], out = ds < p.ms || ds > p.me;
       const cell = h('div.pl-day', { role: 'group', 'aria-label': fmt(ds, { weekday: 'long', day: 'numeric', month: 'long' }) + (ds === today ? ' · ' + MA.t('today') : ''), class: [out && 'out', ds === today && 'today'].filter(Boolean).join(' ') || null,
         dataset: { date: ds, drop: ds }, 'aria-current': ds === today ? 'date' : null });
-      cell.append(h('div.pl-dh', h('span.pl-dn-num', dayNum(ds)), ST.view === 'week' ? h('span.pl-wdn', fmt(ds, { weekday: 'short' })) : null));
+      cell.append(h('div.pl-dh', h('span.pl-dn-num', dayNum(ds))));
       const box = h('div.pl-items');
-      list.slice(0, limit).forEach(it => box.append(chip(it, ST.view === 'week')));
+      list.slice(0, limit).forEach(it => box.append(chip(it)));
       if (list.length > limit) {
         const n = list.length - limit, more = h('button.pl-moreday', { type: 'button', dataset: { fk: 'more:' + ds }, 'aria-label': t('moreDay', { n: MA.num(n), date: fmt(ds, { day: 'numeric', month: 'long' }) }) }, t('moreN', { n: MA.num(n) }));
         more.addEventListener('click', e => { const pop = h('div.pl-daypop', h('p.label', fmt(ds, { weekday: 'long', day: 'numeric', month: 'long' })), list.map(it => chip(it, true))); ui.pop(e.currentTarget, pop, { width: 280, label: fmt(ds, { day: 'numeric', month: 'long' }) }); });
@@ -545,8 +545,9 @@
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.closest('.modal')?.querySelector('.modal-foot .btn.primary')?.click(); } });
   }
 
-  /* ---- add / edit panel ---- */
+  /* ---- add / edit window, in the middle of the screen: the task, its details and links, who, priority, date and client. The rest is under "More options". ---- */
   let pcCache = null;
+  MA.on('access', () => { pcCache = null; });
   /** Clients from the Clients page (PortalAPI), as [{ id, label }]; [] when there are none or it is slow. */
   async function portalClients() {
     const api = window.PortalAPI?.admin; if (!api?.listClients) return [];
@@ -574,7 +575,7 @@
       const rtl = getComputedStyle(kinds).direction === 'rtl', fwd = e.key === 'ArrowDown' || (e.key === 'ArrowRight') !== rtl;
       const i = KINDS.indexOf(F.kind), k = KINDS[(i + (fwd ? 1 : -1) + 4) % 4]; setKind(k); kindBtns[KINDS.indexOf(k)].focus();
     });
-    const title = h('input.input.pl-title', { value: it?.title || '', maxlength: 200, disabled: dis, autofocus: !dis, 'aria-describedby': null });
+    const title = h('input.input.pl-title', { value: it?.title || '', maxlength: 200, dir: 'auto', placeholder: t('fl.titlePh'), disabled: dis, autofocus: !dis, 'aria-describedby': null });
     const date = h('input.input', { type: 'date', value: it ? it.date : (preset.date || ''), disabled: dis });
     const calHint = h('p.hint.pl-calhint');
     const syncCal = () => { const v = date.value, cal = MA.prefs.get('calendar'); calHint.hidden = !(v && DATE_RE.test(v) && cal && cal !== 'gregory'); if (!calHint.hidden) calHint.textContent = t('fl.cal', { date: fmt(v, { day: 'numeric', month: 'long', year: 'numeric' }) }); };
@@ -588,7 +589,8 @@
     const channel = ui.select([{ value: '', label: t('none') }, ...CHANNELS.map(c => ({ value: c, label: P.channelName(c) }))], it?.channel || '', () => {}); channel.disabled = dis;
     const people = h('div.pl-people', { role: 'group' });
     const chosen = new Set(it?.assignees || preset.assignees || []);
-    for (const m of MA.team.all()) people.append(h('label.pl-person', h('input.check', { type: 'checkbox', value: m.id, checked: chosen.has(m.id), disabled: dis }), ui.avatar(m, 'sm'), h('span', MA.team.display(m))));
+    const team = MA.team.all(), meFirst = [...team.filter(m => m.id === myId()), ...team.filter(m => m.id !== myId())];
+    for (const m of meFirst) people.append(h('label.pl-person', h('input.check', { type: 'checkbox', value: m.id, checked: chosen.has(m.id), disabled: dis }), ui.avatar(m, 'sm'), h('span', MA.team.display(m))));
     const dept = ui.select([{ value: '', label: t('none') }, ...P.depts().map(d => ({ value: d.id, label: MA.L(d.name) }))], it?.dept || (it ? '' : P.depts()[0]?.id || ''), () => {}); dept.disabled = dis;
     // client: pick one from the saved list (and the Clients page), or "New client…" and type it: it is saved for next time
     const curClient = it?.client || preset.client || null;
@@ -604,7 +606,7 @@
       clientOpts = [...seen.values()].sort((a, b) => a.label.localeCompare(b.label, MA.locale()));
       const match = curClient?.label ? seen.get(MA.fold(curClient.label)) : null;
       clientSel.innerHTML = '';
-      clientSel.append(h('option', { value: '' }, t('fl.noClient')), ...(dis ? [] : [h('option', { value: '__new' }, '+ ' + t('fl.newClient'))]), ...clientOpts.map(o => h('option', { value: o.value }, o.label)));
+      clientSel.append(h('option', { value: '' }, t('fl.noClient')), ...(dis || !MA.hub.me?.allClients ? [] : [h('option', { value: '__new' }, '+ ' + t('fl.newClient'))]), ...clientOpts.map(o => h('option', { value: o.value }, o.label)));
       clientSel.value = keep && [...clientSel.options].some(o => o.value === keep) ? keep : (match ? match.value : '');
     };
     clientSel.addEventListener('change', () => { clientNew.hidden = clientSel.value !== '__new'; if (!clientNew.hidden) clientNew.focus(); });
@@ -618,10 +620,10 @@
     };
     const clientBox = h('div.pl-client', clientSel, clientNew);
     const tent = ui.switch(it ? it.tentative : false, () => {}, esc(t('tentative')), { disabled: dis });
-    const notes = h('textarea.textarea.pl-details', { rows: 5, disabled: !patch, maxlength: 10000, placeholder: patch ? t('fl.detailsPh') : '' }); notes.value = it?.notes || '';
-    // priority: four buttons; who can't edit sees it but can't change it
+    const notes = h('textarea.textarea.pl-details', { rows: 3, dir: 'auto', 'aria-label': t('fl.details'), disabled: !patch, maxlength: 10000, placeholder: patch ? t('fl.detailsPh') : '' }); notes.value = it?.notes || '';
+    // priority: three buttons; who can't edit sees it but can't change it
     let pri = it?.priority || preset.priority || 'normal';
-    const priSeg = ui.seg(PRIORITIES.map(pr => ({ value: pr, label: t('p.' + pr) })), pri, v => { pri = v; }, { label: t('fl.priority'), disabled: dis });
+    const priSeg = ui.seg([...PRIORITIES].reverse().map(pr => ({ value: pr, label: t('p.' + pr) })), pri, v => { pri = v; }, { label: t('fl.priority'), disabled: dis });
     priSeg.classList.add('pl-pris');
     // checklist: steps with a tick box. Assignees may tick; only editors add, rename or remove steps.
     const checkBox = h('div.pl-checklist');
@@ -649,19 +651,23 @@
     const dateF = fld(t('fl.date'), date); dateF.append(calHint);
     const endF = fld(t('fl.end'), end, { kinds: ['campaign'] }); endF.append(errEl('end'));
     const timeF = fld(t('fl.time'), h('div.input-group', time, h('span.addon', t('fl.doha'))));
-    const linksF = h('div.field', h('span.field-label', t('fl.links')), canLink ? h('p.hint', t('fl.linksHint')) : null, linksBox, addLink, errEl('links'));
+    errEl('links');
     const statusF = fld(t('fl.status'), status);
     if (it?.statusAt) { const who = MA.team.name(it.statusBy); statusF.append(h('p.hint', who ? t('st.by', { name: who, when: MA.ago(it.statusAt) }) : t('st.when', { when: MA.ago(it.statusAt) }))); }
     const clientF = full || curClient ? fld(t('fl.client'), clientBox) : null;
     const peopleF = h('div.field', h('span.field-label', { id: MA.uid('plp') }, t('fl.people')), people); people.setAttribute('aria-labelledby', peopleF.firstChild.id);
-    const moreId = MA.uid('plmore'), openMore = !!it;
+    const moreId = MA.uid('plmore');
+    if (edit && team.length < 2) people.append(ui.btn(t('fl.addPerson'), { icon: 'plus', size: 'sm', kind: 'ghost', onclick: () => { L.close(); MA.go('#/team?add=1'); } }));
     const priF = h('div.field', h('span.field-label', { id: MA.uid('plpr') }, t('fl.priority')), priSeg); priSeg.setAttribute('aria-labelledby', priF.firstChild.id);
-    const detailsF = fld(t('fl.details'), notes);
     const checkF = (it?.checklist?.length || !dis) ? h('div.field', h('span.field-label', t('fl.check')), checkBox, addStep) : null;
-    const moreSec = h('div.pl-moresec', { id: moreId, hidden: !openMore },
-      endF, fld(t('fl.location'), location, { kinds: ['shoot'] }), fld(t('fl.channel'), channel, { kinds: ['post'] }),
-      fld(t('fl.dept'), dept), h('div.field.pl-tentf', tent, h('p.hint', t('fl.tentHint'))));
-    const moreBtn = h('button.pl-morebtn', { type: 'button', 'aria-expanded': String(openMore), 'aria-controls': moreId, html: `${MA.icon('chevDown', 'sm chev')}<span>${esc(t('fl.more'))}</span>`,
+    const kindF = h('div.field', h('span.field-label', t('fl.kind')), kinds), showLinks = it?.links?.length || canLink;
+    /** A line of the window: an icon and a word, then the control. */
+    const line = (icon, f, cls = '') => { if (!f) return null; f.classList.add('pl-line'); if (cls) f.classList.add(cls); f.firstElementChild.prepend(h('span.pl-li', { html: MA.icon(icon, 'sm') })); return f; };
+    const noteBox = h('div.pl-notebox', notes, showLinks ? h('div.pl-notelinks', linksBox, addLink, errs.links) : null);
+    const hasCheck = !!it?.checklist?.length;
+    const moreSec = h('div.pl-moresec', { id: moreId, hidden: true }, kindF, hasCheck ? null : checkF, timeF, endF, it ? null : statusF,
+      fld(t('fl.location'), location, { kinds: ['shoot'] }), fld(t('fl.channel'), channel, { kinds: ['post'] }), fld(t('fl.dept'), dept), h('div.field.pl-tentf', tent, h('p.hint', t('fl.tentHint'))));
+    const moreBtn = h('button.pl-morebtn', { type: 'button', 'aria-expanded': 'false', 'aria-controls': moreId, html: `${MA.icon('chevDown', 'sm chev')}<span>${esc(t('fl.more'))}</span>`,
       onclick: () => { const o = moreSec.hidden; moreSec.hidden = !o; moreBtn.setAttribute('aria-expanded', String(o)); } });
     function setKind(k) {
       F.kind = k; kindBtns.forEach(b => { const on = b.dataset.kind === k; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
@@ -706,21 +712,18 @@
       finish(L, res, t(it ? 'saved' : 'added'));
     };
     title.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(L); } });
-    const L = ui.drawer({ title: esc(it ? (full ? t('edit') : t('view')) : t('new')), width: 500,
-      initial: () => full ? title : (patch ? status : null),
-      render: body => {
+    const acts = [];
+    if (it && edit) acts.push({ label: MA.t('delete'), icon: 'trash', kind: 'ghost danger', run: () => { L.close(); del(it); } });
+    if (full || patch) acts.push({ label: MA.t('cancel'), kind: 'ghost' }, { label: it ? MA.t('save') : t('addTask'), kind: 'primary', run: () => { submit(L); return false; } });
+    else acts.push({ label: MA.t('close') });
+    const L = ui.modal({ title: esc(it ? (full ? t('edit') : t('view')) : t('new')), size: 'pl-drawer', actions: acts, dismissable: !(full || patch), // a click beside the window never loses what was typed
+      initial: () => full && !it ? title : null,
+      body: body => {
         body.classList.add('pl-form');
         if (!full) body.append(h('p.pl-note', { html: MA.icon(patch ? 'info' : 'eye', 'sm') }, h('span', patch ? t('limited') : t('viewOnly'))));
         if (it && isOverdue(it)) body.append(h('p.pl-over.pl-overline', { html: MA.icon('warn', 'sm') }, h('span', t('overdue'))));
-        body.append(...[kinds, titleF, h('div.pl-2', dateF, timeF), priF, peopleF, statusF, clientF, detailsF, checkF, (it?.links?.length || canLink) ? linksF : null, moreBtn, moreSec, it ? talk(it) : null].filter(Boolean));
-      },
-      foot: (foot, Lr) => {
-        if (it && edit) foot.append(ui.btn(MA.t('delete'), { icon: 'trash', kind: 'ghost danger', onclick: () => { Lr.close(); del(it); } }));
-        foot.append(h('span.grow'));
-        if (full || patch) foot.append(ui.btn(MA.t('cancel'), { kind: 'ghost', onclick: () => Lr.close() }), ui.btn(MA.t('save'), { kind: 'primary', icon: 'check', onclick: () => submit(Lr) }));
-        else foot.append(ui.btn(MA.t('close'), { onclick: () => Lr.close() }));
+        body.append(...[titleF, noteBox, line('users', peopleF), it ? line('pl-working', statusF) : null, line('flag', priF), line('calendar', dateF), line('user', clientF), hasCheck ? checkF : null, moreBtn, moreSec, it ? talk(it) : null].filter(Boolean));
       } });
-    L.el.classList.add('pl-drawer');
     return L;
   }
 
@@ -729,7 +732,7 @@
   const logLine = l => {
     const name = '\u2068' + (MA.team.name(l.userId) || '…') + '\u2069';
     if (l.kind === 'date') return l.value ? t('log.date', { name, value: shortDate(l.value) }) : t('log.nodate', { name });
-    return t('log.' + l.kind, { name, value: l.kind === 'status' ? t('s.' + l.value) : l.kind === 'priority' ? t('p.' + l.value) : '' });
+    return t('log.' + l.kind, { name, value: l.kind === 'status' ? t('s.' + l.value) : l.kind === 'priority' ? t('p.' + priOf(l.value)) : '' });
   };
   P.logLine = logLine;
   function talk(it) {
@@ -791,11 +794,13 @@
   MA.openItem = id => { const it = P.get(id); if (it) openForm(it); else MA.toast(esc(t('gone')), { tone: 'bad' }); };
   /** The panel for an item, or for a new one (it = null; preset: { kind, date, status, assignees, client }). */
   MA.planForm = openForm;
+  /** The "New task" button of a page. preset(): what the page already knows (person, client). */
+  MA.newTaskBtn = preset => canEdit() ? ui.btn(t('new'), { icon: 'plus', kind: 'primary', onclick: () => openForm(null, preset?.() || {}) }) : null;
   Object.assign(P, { shortDate, fmtTime, KIND_ICON, itemMenu, setStatus, finalStatus, DONE_SET: DONE });
   MA.module({
-    id: 'schedule', group: 'work', order: 20, icon: 'calendar', shortcut: 'g s',
+    id: 'schedule', group: 'work', order: 20, icon: 'calendar', perm: 'schedule', shortcut: 'g s',
     title: { en: 'Schedule', ar: 'الجدول' },
-    keywords: 'schedule plan calendar content posts shoots campaigns month week الجدول الخطة تقويم محتوى تصوير حملات',
+    keywords: 'schedule plan calendar content posts shoots campaigns month الجدول الخطة تقويم محتوى تصوير حملات',
     render,
     update(ctx) { if (!S?.root.isConnected) return false; handleQuery(ctx); return true; },
     search(q) {
