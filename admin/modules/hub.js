@@ -1,7 +1,7 @@
 /* =====================================================================
    MIRAS admin — Team Hub (#/hub)
    The schedule, tasks, clients and team moved out of the admin to their own place: /hub/ (everyone signs in there with
-   their own email and password). This page opens it, and makes the owner's one-use sign-in link: the first one, or a new one
+   their own username or email, and password). This page opens it, and makes the owner's one-use sign-in link: the first one, or a new one
    when an owner forgot the password. Everyone else is added inside the Hub.
    Server: GET / POST /admin/api/admin/hub-owner (behind the admin's own sign-in).
    ===================================================================== */
@@ -20,13 +20,13 @@
     newLink: ['New sign-in link', 'رابط دخول جديد', 'پیوند ورود تازه'],
     newLinkHint: ['Use this if the owner forgot the password. The old password works until the new link is used.', 'استخدمه إذا نسي المالك كلمة المرور. تبقى كلمة المرور القديمة صالحة حتى يُستخدم الرابط الجديد.', 'اگر مالک گذرواژه را فراموش کرده، از این استفاده کنید. گذرواژهٔ قبلی تا وقتی از پیوند تازه استفاده نشده کار می‌کند.'],
     first: ['Set up the Hub', 'جهّز المركز', 'راه‌اندازی هاب'],
-    firstText: ['Write your name and email. You get a link that works once: open it and choose your own password. Then add your team inside the Hub.', 'اكتب اسمك وبريدك. ستحصل على رابط يعمل مرة واحدة: افتحه واختر كلمة مرورك. بعدها أضف فريقك من داخل المركز.', 'نام و ایمیلتان را بنویسید. پیوندی می‌گیرید که یک بار کار می‌کند: بازش کنید و گذرواژهٔ خودتان را انتخاب کنید. بعد تیمتان را داخل هاب اضافه کنید.'],
-    name: ['Your name', 'اسمك', 'نام شما'], email: ['Your email', 'بريدك الإلكتروني', 'ایمیل شما'],
+    firstText: ['Write your name, and a username or your email. You get a link that works once: open it and choose your own password. Then add your team inside the Hub.', 'اكتب اسمك، واسم مستخدم أو بريدك. ستحصل على رابط يعمل مرة واحدة: افتحه واختر كلمة مرورك. بعدها أضف فريقك من داخل المركز.', 'نامتان و یک نام کاربری یا ایمیلتان را بنویسید. پیوندی می‌گیرید که یک بار کار می‌کند: بازش کنید و گذرواژهٔ خودتان را انتخاب کنید. بعد تیمتان را داخل هاب اضافه کنید.'],
+    name: ['Your name', 'اسمك', 'نام شما'], email: ['Username or email', 'اسم المستخدم أو البريد', 'نام کاربری یا ایمیل'],
     make: ['Make my link', 'أنشئ رابطي', 'پیوند من را بساز'],
     linkTitle: ['Link for {name}', 'رابط {name}', 'پیوند {name}'],
     linkText: ['It works once, for 7 days. Do not share it: whoever opens it becomes the owner.', 'يعمل مرة واحدة لمدة 7 أيام. لا تشاركه: من يفتحه يصبح المالك.', 'یک بار و تا ۷ روز کار می‌کند. آن را به کسی ندهید: هر کس بازش کند مالک می‌شود.'],
     copy: ['Copy link', 'نسخ الرابط', 'کپی پیوند'], copied: ['Link copied.', 'تم نسخ الرابط.', 'پیوند کپی شد.'], openLink: ['Open the link', 'افتح الرابط', 'باز کردن پیوند'],
-    needName: ['Write a name.', 'اكتب اسماً.', 'یک نام بنویسید.'], needEmail: ['Write a full email address.', 'اكتب بريداً إلكترونياً كاملاً.', 'یک ایمیل کامل بنویسید.'],
+    needName: ['Write a name.', 'اكتب اسماً.', 'یک نام بنویسید.'], needEmail: ['Write a username (3 or more English letters or numbers, no spaces) or a full email.', 'اكتب اسم مستخدم (٣ أحرف إنجليزية أو أرقام أو أكثر، دون مسافات) أو بريداً كاملاً.', 'یک نام کاربری (۳ حرف انگلیسی یا عدد یا بیشتر، بدون فاصله) یا یک ایمیل کامل بنویسید.'],
     failed: ['The Hub’s server does not answer. Try again in a minute.', 'خادم المركز لا يستجيب. حاول بعد دقيقة.', 'سرور هاب پاسخ نمی‌دهد. یک دقیقهٔ دیگر دوباره امتحان کنید.'],
   };
   const pick = i => Object.fromEntries(Object.entries(I).map(([k, v]) => ['hub.' + k, v[i]]));
@@ -74,14 +74,14 @@
   }
 
   function firstForm(again) {
-    const name = h('input.input', { autocomplete: 'name', dir: 'auto', maxlength: 120 }), email = h('input.input', { type: 'email', dir: 'ltr', autocomplete: 'email', maxlength: 200 });
+    const name = h('input.input', { autocomplete: 'name', dir: 'auto', maxlength: 120 }), email = h('input.input', { type: 'text', autocapitalize: 'none', spellcheck: 'false', dir: 'ltr', autocomplete: 'username', maxlength: 200 });
     const err = h('p.err.small', { hidden: true, role: 'alert' }), btn = h('button.btn.primary', { type: 'submit' }, t('make'));
     const say = (msg, el) => { err.hidden = false; err.textContent = msg; el?.focus(); };
     return h('form.stack', { novalidate: true, onsubmit: async e => {
       e.preventDefault(); err.hidden = true;
       const n = name.value.trim(), m = email.value.trim();
       if (!n) return say(t('needName'), name);
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return say(t('needEmail'), email);
+      if (!/^([^@\s]+@[^@\s]+\.[^@\s]+|[a-z0-9][a-z0-9._-]{2,39})$/i.test(m)) return say(t('needEmail'), email);
       btn.disabled = true;
       try { const d = await call('POST', { name: n, email: m }); linkDialog(n, d.token, again); } catch (x) { say(x.message); } finally { btn.disabled = false; }
     } }, h('h2.h3', t('first')), h('p.muted', t('firstText')), h('div.grid.c2', MA.ui.field(t('name'), name), MA.ui.field(t('email'), email)), err, h('div', btn));

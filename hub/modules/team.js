@@ -5,14 +5,14 @@
   const MA = window.MA, h = MA.h, esc = MA.esc, ui = MA.ui, P = MA.plan;
   MA.i18n.add({
     en: {
-      'tm.add': 'Add a person', 'tm.name': 'Name', 'tm.email': 'Email', 'tm.title': 'Job title', 'tm.titlePh': 'Designer, editor…', 'tm.role': 'Role', 'tm.color': 'Color',
+      'tm.add': 'Add a person', 'tm.name': 'Name', 'tm.email': 'Username or email', 'tm.title': 'Job title', 'tm.titlePh': 'Designer, editor…', 'tm.role': 'Role', 'tm.color': 'Color',
       'tm.r.owner': 'Sees and changes everything, and adds managers and owners.', 'tm.r.manager': 'Sees and changes all the work and clients, and adds team members.', 'tm.r.member': 'Sees the schedule and client progress. Changes only their own tasks. Never sees client phone numbers or codes.',
       'tm.open': 'Open', 'tm.week': 'Next 7 days', 'tm.late': 'Late', 'tm.now': 'Working on now', 'tm.nothing': 'Nothing started.', 'tm.busy': 'Has a lot', 'tm.free': 'Has room', 'tm.hint': '“Has a lot” means much more work due in the next 7 days than the others, with late work counted too.', 'tm.wait': 'Has not joined yet', 'tm.linkOver': 'The link has expired', 'tm.noOne': 'Nobody has these yet', 'tm.see': 'See them',
       'tm.link': 'Link for {name}', 'tm.linkText': 'Send this link to {name} yourself, for example on WhatsApp. It works once, for 7 days. {name} chooses a password and is in.', 'tm.copy': 'Copy link', 'tm.copied': 'Link copied.', 'tm.newLink': 'New link', 'tm.newLinkText': 'Make a new link for {name}? They choose a new password with it. The old password works until then.', 'tm.make': 'Make the link',
       'tm.edit': 'Edit details', 'tm.remove': 'Remove from the team', 'tm.removeQ': 'Remove {name}?', 'tm.removeText': 'They can’t sign in any more, starting now. Their name stays on old work. You can add them again later.', 'tm.removed': '{name} was removed.', 'tm.saved': 'Saved.', 'tm.gone': 'This person is not in the team', 'tm.back': 'Back to Team', 'tm.seen': 'Last here {when}', 'tm.never': 'Not here yet', 'tm.work': 'Open work', 'tm.noWork': 'No open work.', 'tm.give': 'Give a task', 'tm.finished': 'Finished in the last 30 days: {n}', 'tm.you': 'You',
     },
     ar: {
-      'tm.add': 'أضف شخصاً', 'tm.name': 'الاسم', 'tm.email': 'البريد الإلكتروني', 'tm.title': 'المسمى الوظيفي', 'tm.titlePh': 'مصمم، محرر…', 'tm.role': 'الدور', 'tm.color': 'اللون',
+      'tm.add': 'أضف شخصاً', 'tm.name': 'الاسم', 'tm.email': 'اسم المستخدم أو البريد الإلكتروني', 'tm.title': 'المسمى الوظيفي', 'tm.titlePh': 'مصمم، محرر…', 'tm.role': 'الدور', 'tm.color': 'اللون',
       'tm.r.owner': 'يرى كل شيء ويغيّره، ويضيف المديرين والمالكين.', 'tm.r.manager': 'يرى كل العمل والعملاء ويغيّرهم، ويضيف أعضاء الفريق.', 'tm.r.member': 'يرى الجدول وتقدّم العملاء، ويغيّر مهامه فقط. لا يرى أرقام هواتف العملاء ولا رموزهم.',
       'tm.open': 'مفتوح', 'tm.week': 'الأيام السبعة القادمة', 'tm.late': 'متأخر', 'tm.now': 'يعمل الآن على', 'tm.nothing': 'لم يبدأ شيئاً.', 'tm.busy': 'لديه الكثير', 'tm.free': 'لديه متسع', 'tm.hint': '«لديه الكثير» تعني أن عمله في الأيام السبعة القادمة، مع المتأخر، أكثر بكثير من غيره.', 'tm.wait': 'لم ينضم بعد', 'tm.linkOver': 'انتهت صلاحية الرابط', 'tm.noOne': 'مهام بلا مكلّف', 'tm.see': 'اعرضها',
       'tm.link': 'رابط {name}', 'tm.linkText': 'أرسل هذا الرابط إلى {name} بنفسك، عبر واتساب مثلاً. يعمل مرة واحدة خلال ٧ أيام، ومنه تُختار كلمة المرور.', 'tm.copy': 'نسخ الرابط', 'tm.copied': 'نُسخ الرابط.', 'tm.newLink': 'رابط جديد', 'tm.newLinkText': 'إنشاء رابط جديد لـ{name}؟ تُختار به كلمة مرور جديدة، وتبقى القديمة صالحة حتى ذلك الحين.', 'tm.make': 'أنشئ الرابط',
@@ -77,7 +77,7 @@
   /* ================= adding and changing people ================= */
   /** Add (u = null) or change a person. You may change your own name, job title and color; an owner also changes roles. */
   function personDialog(u) {
-    const me = u && u.id === MA.team.me().id, name = h('input.input', { value: u?.name || '', maxlength: 80, autocomplete: 'off', dir: 'auto' }), email = h('input.input', { type: 'email', maxlength: 200, autocomplete: 'off', dir: 'ltr' }), title = h('input.input', { value: u?.title || '', maxlength: 80, placeholder: t('titlePh'), dir: 'auto' });
+    const me = u && u.id === MA.team.me().id, name = h('input.input', { value: u?.name || '', maxlength: 80, autocomplete: 'off', dir: 'auto' }), email = h('input.input', { type: 'text', autocapitalize: 'none', spellcheck: 'false', maxlength: 200, autocomplete: 'off', dir: 'ltr' }), title = h('input.input', { value: u?.title || '', maxlength: 80, placeholder: t('titlePh'), dir: 'auto' });
     let role = u?.role || 'member', color = u?.color || '';
     const roles = !u ? (isOwner() ? ['member', 'manager', 'owner'] : ['member']) : isOwner() ? ['member', 'manager', 'owner'] : [];
     const say = h('p.hint', t('r.' + role)), roleSel = ui.select(roles.map(r => ({ value: r, label: MA.t('role.' + r) })), role, v => { role = v; say.textContent = t('r.' + v); });
