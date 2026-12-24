@@ -30,7 +30,7 @@
   K('side.approvals', 'Approvals', 'الموافقات', 'تأییدها');
   K('side.inbox', 'Client inbox', 'وارد العملاء', 'صندوق ورودی مشتری‌ها');
   K('side.waiting', '{n} waiting', 'بانتظار المراجعة: {n}', 'در انتظار: {n}');
-  K('nav.dir', 'Directory', 'الدليل', 'فهرست');
+  K('nav.dir', 'All clients', 'كل العملاء', 'فهرست');
   K('nav.projects', 'Projects', 'المشاريع', 'پروژه‌ها');
   K('nav.approvals', 'Approvals', 'الموافقات', 'تأییدها');
   K('nav.inbox', 'Inbox', 'الوارد', 'صندوق ورودی');
@@ -343,7 +343,8 @@
   const PRI = ['low', 'normal', 'high'];
   const DSTAT = ['draft', 'in_review', 'approved', 'changes', 'published'];
   const PLATFORMS = ['instagram', 'facebook', 'tiktok', 'linkedin', 'youtube', 'x', 'snapchat', 'website', 'other'];
-  const TABS = ['overview', 'projects', 'numbers', 'share'];
+  /** The link and the code are for people who may change clients. */
+  const tabsNow = () => ['overview', 'projects', 'numbers', ...(canEdit() ? ['share'] : [])];
   const TAB_ICON = { overview: 'grid', projects: 'board', numbers: 'chart', share: 'link' };
   /** The old tab addresses still work: each opens the tab that holds that content now. */
   const TAB_ALIAS = { social: 'numbers', access: 'share', contacts: 'overview', activity: 'overview' };
@@ -355,7 +356,7 @@
   const IMAGE_ACCEPT = IMAGE_TYPES.join(',');
   const MAX_BYTES = 25 * 1024 * 1024;
   const DAY = 864e5;
-  const SEEN_KEY = 'clients.seen', SENT_KEY = 'clients.sent';
+  const SEEN_KEY = 'clients.seen';
   const ERR_KEY = { unauthorised: 'err.unauthorised', not_found: 'err.notFound', invalid: 'err.invalid', conflict: 'err.conflict' };
 
   /** A client is shown as its name, else its company (either one is enough; the API keeps at least one). */
@@ -437,7 +438,6 @@
   const projectsOf = cid => C.projects.filter(p => p.clientId === cid).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
   const notesOf = cid => C.notes.filter(n => n.clientId === cid);
   const clientName = cid => dn(clientById(cid)) || t('unknownClient');
-  const sentMap = () => MA.db.get(SENT_KEY, {}) || {};
   const linkOf = n => '#/clients/projects/' + n.projectId;
   const deliverableOf = (p, id) => (p && id ? p.deliverables.find(d => d.id === id) || null : null);
   const stepOf = (p, id) => (p && id ? p.steps.find(s => s.id === id) || null : null);
@@ -449,7 +449,7 @@
     const dues = active.map(p => p.dueDate).filter(Boolean).sort();
     const times = [ms(c.createdAt), ...ps.map(p => ms(p.updatedAt)), ...ns.map(n => ms(n.createdAt))];
     ps.forEach(p => p.comments.forEach(x => times.push(ms(x.createdAt))));
-    const sent = sentMap()[c.id] || null;
+    const sent = c.linkSentAt || null;
     const portal = ns.length ? 'used' : sent ? 'sent' : 'not_sent';
     return { projects: ps, active, due: dues[0] || null, last: Math.max(...times), unread: ns.filter(n => !n.readAt).length, portal, sentAt: sent };
   }
@@ -470,6 +470,7 @@
     }
     try { syncBell(); } catch (e) { console.error('[clients] bell sync failed', e); }
     MA.renderNav && MA.renderNav();
+    MA.emit('clients.loaded');
     return C;
   }
 
@@ -589,7 +590,7 @@
   }
   /** Background refresh: keeps the bell and the sidebar counts current without redrawing the page under the user. */
   async function quietSync() {
-    if (!api() || syncing) return;
+    if (!api() || syncing || !MA.hub.me) return; // nobody is signed in: nothing to ask for
     syncing = true;
     try { await load(); } finally { syncing = false; }
   }
@@ -609,7 +610,7 @@
     if (s.length === 1 && s[0] === 'inbox') return { page: 'inbox' };
     if (s.length === 3 && s[1] === 'projects') return { page: 'legacy', cid: s[0], pid: s[2] };   // the old project address
     if (s.length === 1) return { page: 'client', cid: s[0], tab: 'overview' };
-    if (s.length === 2 && TABS.includes(s[1])) return { page: 'client', cid: s[0], tab: s[1] };
+    if (s.length === 2 && tabsNow().includes(s[1])) return { page: 'client', cid: s[0], tab: s[1] };
     if (s.length === 2 && TAB_ALIAS[s[1]]) return { page: 'client', cid: s[0], tab: TAB_ALIAS[s[1]], from: s[1] };   // an old address: redirected to the tab that holds it now
     return { page: 'missing' };
   }
@@ -693,7 +694,7 @@
     st.ctx.query.delete('new');
     MA.setQuery({ new: '' });
     if (!canEdit()) return;
-    Promise.resolve(MA.site.ready).then(() => setTimeout(() => { if (S && where(S.ctx).page === 'dir' && canEdit()) clientDialog(null); }, 0));
+    Promise.resolve().then(() => setTimeout(() => { if (S && where(S.ctx).page === 'dir' && canEdit()) clientDialog(null); }, 0));
   }
 
   function bindKeys() {
@@ -802,10 +803,8 @@
   }
 
   /* ---------- sharing and the one-time code ---------- */
-  function markSent(cid, on) {
-    const m = { ...sentMap() };
-    if (on) m[cid] = new Date().toISOString(); else delete m[cid];
-    MA.db.set(SENT_KEY, m);
+  async function markSent(cid, on) {
+    try { await api().admin.updateClient(cid, { linkSent: on }); await load(); } catch (e) { fail(e); return; }
     MA.toast(esc(t(on ? 'acc.marked' : 'acc.unmarked')));
     if (S) paintMain(S);
   }
@@ -1114,7 +1113,7 @@
       h('td', nextDue),
       h('td', h('time', { datetime: new Date(s.last).toISOString() }, MA.ago(new Date(s.last).toISOString()))),
       h('td', MA.ui.badge(t('portal.' + s.portal), PORTAL_TONE[s.portal])),
-      h('td.shrink', h('div.cl-row-act', MA.ui.iconBtn('link', { tip: t('dir.copyLink'), onclick: () => shareLink(c) }))));
+      h('td.shrink', h('div.cl-row-act', c.slug ? MA.ui.iconBtn('link', { tip: t('dir.copyLink'), onclick: () => shareLink(c) }) : null)));
   }
 
   /** No clients yet: one big button, and (in local mode) a quiet way to look around with sample data. */
@@ -1196,7 +1195,7 @@
     const sub = [coOf(c), c.industry].filter(Boolean).join(' · ');
     const head = MA.ui.pageHead({ title: esc(dn(c)), sub: esc(sub), actions: [
       can ? keyed(MA.ui.btn(t('ws.newProject'), { icon: 'plus', kind: 'primary', onclick: () => openWizard(c.id) }), 'new-project') : null,
-      MA.ui.btn(t('ws.share'), { icon: 'link', onclick: () => shareLink(c) }),
+      c.slug ? MA.ui.btn(t('ws.share'), { icon: 'link', onclick: () => shareLink(c) }) : null,
       previewBtn(c),
       more,
     ].filter(Boolean) });
@@ -1205,7 +1204,7 @@
     const panel = h('div.cl-panel', { id: 'cl-panel-' + c.id });
     const bodyFor = { overview: tabOverview, projects: tabProjects, numbers: tabNumbers, share: tabShare };
     panel.append(bodyFor[w.tab](c, s));
-    const tabs = MA.ui.tabs(TABS.map(v => ({ value: v, label: t('ws.tab.' + v), icon: TAB_ICON[v], count: v === 'projects' ? MA.num(s.projects.length) : null })), w.tab,
+    const tabs = MA.ui.tabs(tabsNow().map(v => ({ value: v, label: t('ws.tab.' + v), icon: TAB_ICON[v], count: v === 'projects' ? MA.num(s.projects.length) : null })), w.tab,
       v => MA.go('#/clients/' + c.id + (v === 'overview' ? '' : '/' + v)), { label: t('ws.tabs'), panel });
     return h('div.stack', head, status, tabs, panel);
   }
@@ -1267,7 +1266,7 @@
       ...row(t('form.industry'), c.industry ? MA.siteText(c.industry, 'auto') : null), ...row(t('form.website'), web),
       ...row(t('form.email'), c.email ? h('a', { href: 'mailto:' + c.email, dir: 'ltr' }, c.email) : null),
       ...row(t('form.phone'), c.phone ? h('span', { dir: 'ltr' }, c.phone) : null), ...row(t('form.whatsapp'), c.whatsapp ? h('span', { dir: 'ltr' }, c.whatsapp) : null),
-      ...row(t('ov.linkName'), h('span.cl-mono', { dir: 'ltr' }, c.slug)), ...row(t('ov.added'), dateIso(c.createdAt)));
+      ...row(t('ov.linkName'), c.slug ? h('span.cl-mono', { dir: 'ltr' }, c.slug) : null), ...row(t('ov.added'), dateIso(c.createdAt)));
     const full = contacts.length >= 20;
     const addBtn = can ? MA.ui.btn(t('ct.add'), { icon: 'plus', size: 'sm', disabled: full, onclick: () => contactDialog(c, null) }) : null;
     const list = contacts.length
@@ -1688,7 +1687,7 @@
   /** {en, ar, fa} for one dictionary key (the sidebar reads every language at once). */
   const L3 = k => ({ en: DICT.en['clients.' + k], ar: DICT.ar['clients.' + k], fa: DICT.fa['clients.' + k] });
   const mod = {
-    id: ID, group: 'clients', order: 25, icon: 'team', perm: 'leads.view', shortcut: 'g k',
+    id: ID, group: 'clients', order: 40, icon: 'team', perm: 'leads.view', shortcut: 'g k',
     title: { en: 'Clients', ar: 'العملاء', fa: 'مشتری‌ها' },
     keywords: 'clients client portal projects board approvals review queue inbox code link numbers social contacts notes activity العملاء المشاريع الموافقات الوارد مشتری پروژه‌ها',
     badge() { const n = C.unread; return n ? { n, quiet: false, label: t('bell.badge', { n: MA.num(n) }) } : null; },
@@ -1725,6 +1724,8 @@
     },
   };
   MA.module(mod);
+  /** For Home: the loaded records, and what waits for a client's answer. */
+  MA.clientsData = { C, reviewItems, clientName, doneSteps, linkTo: p => '#/clients/projects/' + p.id };
 
   // The bell and the sidebar counts follow the portal store: at boot, on request, when another tab changes it, and every 20 s.
   MA.on('boot', () => { quietSync(); });

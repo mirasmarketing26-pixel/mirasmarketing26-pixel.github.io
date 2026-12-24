@@ -1004,7 +1004,7 @@
 
   /** Clients waiting on us: up to a few lines, each a client, what they did, and when. Opens that project. */
   const CW_ICON = { changes: 'edit', comment: 'chat', approved: 'check', like: 'star', dislike: 'down' };
-  widget({ id: 'clientsWait', cat: 'leads', icon: 'team', perm: 'leads.view', sizes: ['M', 'L', 'W'], size: 'M', on: ['ov:clients'], opts: [optRows(5)], link: 'clients',
+  widget({ id: 'clientsWait', cat: 'leads', icon: 'team', perm: 'leads.view', sizes: ['M', 'L', 'W'], size: 'M', on: ['ov:clients'], opts: [optRows(5)], link: 'clients', avail: () => clientsOk(),
     title: { en: 'Clients waiting on us', ar: 'عملاء ينتظروننا', fa: 'مشتریان منتظر ما' },
     desc: { en: 'Approvals, comments and likes from clients that need the team.', ar: 'موافقات وتعليقات وإعجابات من العملاء تحتاج إلى الفريق.', fa: 'تأییدها، دیدگاه‌ها و پسندهای مشتری‌ها که به تیم نیاز دارند.' },
     render(b, x) {
@@ -1077,22 +1077,24 @@
   /* =================== presets =================== */
   const PRESETS = {
     // the first screen: few things, big numbers, one obvious thing to do. Each number once (Today holds the counts; the sea band is "visitors today")
-    simple: { en: 'Simple', ar: 'بسيط', fa: 'ساده', tiles: [['today', 'W'], ['waiting', 'M'], ['clientsWait', 'M'], ['visitors', 'S']] },
+    simple: { en: 'Simple', ar: 'بسيط', fa: 'ساده', tiles: [['today', 'W'], ['waiting', 'M'], ['visitors', 'S'], ['changes', 'S']] },
     // each number once: the sea band is the one "visitors today" summary and the header line is the one studio clock
     founder: { en: 'Founder', ar: 'المؤسس', fa: 'بنیان‌گذار', tiles: [['waiting', 'W'], ['pipeline', 'M'], ['won', 'S'], ['changes', 'S'], ['visitorsChart', 'L'], ['channels', 'M'], ['reach', 'M'], ['activity', 'M'], ['live', 'S'], ['backup', 'S']] },
     producer: { en: 'Producer', ar: 'المنتج', fa: 'تهیه‌کننده', tiles: [['changes', 'M'], ['clock', 'S'], ['quick', 'S'], ['arabic', 'L'], ['activity', 'M'], ['notes', 'M'], ['newest', 'M'], ['swells', 'M']] },
     content: { en: 'Content editor', ar: 'محرّر المحتوى', fa: 'ویراستار محتوا', tiles: [['changes', 'M'], ['arabic', 'M'], ['activity', 'L'], ['reach', 'M'], ['quick', 'M'], ['notes', 'M'], ['languages', 'S'], ['clock', 'S']] },
     sales: { en: 'Sales', ar: 'المبيعات', fa: 'فروش', tiles: [['waiting', 'W'], ['pipeline', 'M'], ['won', 'S'], ['live', 'S'], ['newest', 'L'], ['channels', 'M'], ['funnel', 'M'], ['swells', 'S'], ['services', 'M'], ['notes', 'M'], ['quick', 'M']] },
     // a team member without the website and settings (the Viewer role): their day, their week, the clock and a notepad
-    crew: { en: 'Team member', ar: 'عضو الفريق', fa: 'عضو تیم', tiles: [['today', 'W'], ['plan', 'W'], ['clock', 'S'], ['notes', 'M']] },
+    crew: { en: 'Team member', ar: 'عضو الفريق', fa: 'عضو تیم', tiles: [['today', 'W'], ['clock', 'S'], ['notes', 'M']] },
     blank: { en: 'Blank', ar: 'لوحة فارغة', fa: 'تابلوی خالی', tiles: [] },
   };
   const presetLayout = id => ({ v: 1, preset: id, tiles: PRESETS[id].tiles.map(([w, size]) => ({ id: w, w, size, s: {} })) });
+  /** Tiles of the Plan and Clients pages, which moved to the Hub: left out of a saved board. */
+  const GONE = w => ['plan', 'clientsWait'].includes(w) && !safe(W[w].avail, false);
   function loadLayout() {
     const raw = MA.db.get(KEY(), null);
     if (!raw || !Array.isArray(raw.tiles)) return presetLayout(MA.can('admin.view') ? 'simple' : 'crew');   // nothing saved yet: the Simple layout, or Team member for a Viewer (a saved layout is never touched)
     const seen = new Set();
-    return { v: 1, preset: raw.preset || '', tiles: raw.tiles.filter(t => t && W[t.w] && t.id && !seen.has(t.id) && seen.add(t.id))
+    return { v: 1, preset: raw.preset || '', tiles: raw.tiles.filter(t => t && W[t.w] && !GONE(t.w) && t.id && !seen.has(t.id) && seen.add(t.id))
       .map(t => ({ id: String(t.id), w: t.w, size: W[t.w].sizes.includes(t.size) ? t.size : W[t.w].size, s: MA.isObj(t.s) ? t.s : {} })) };
   }
 

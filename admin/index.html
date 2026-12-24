@@ -27,9 +27,6 @@
 <link rel="stylesheet" href="modules/settings.css">
 <link rel="stylesheet" href="modules/team.css">
 <link rel="stylesheet" href="modules/history.css">
-<link rel="stylesheet" href="modules/clients.css">
-<link rel="stylesheet" href="modules/clients-project.css">
-<link rel="stylesheet" href="modules/plan.css">
 <script>
   /* apply saved appearance before first paint (no flash of the wrong theme) */
   try { const p = JSON.parse(localStorage.getItem('miras.admin.prefs') || '{}'), d = document.documentElement;
@@ -44,14 +41,6 @@
 </script>
 <script defer src="core.js"></script>
 <script defer src="data.js"></script>
-<script>
-  // Client portal data. On the live site: the online database (on Bluehost), reached through /admin/api/ on this site,
-  // so the browser sends the admin sign-in with every call. Anywhere else (local preview, tests): this browser only.
-  (function () {
-    if (/^((www\.)?mirasmarketing\.com|miras-website-delta\.vercel\.app)$/.test(location.hostname)) window.PORTAL_API_BASE = location.origin + '/admin';
-  })();
-</script>
-<script defer src="../portal/api.js"></script>
 <script defer src="modules/overview.js"></script>
 <script defer src="modules/inbox.js"></script>
 <script defer src="modules/analytics.js"></script>
@@ -65,10 +54,7 @@
 <script defer src="modules/settings.js"></script>
 <script defer src="modules/team.js"></script>
 <script defer src="modules/history.js"></script>
-<script defer src="../portal/templates.js"></script>
-<script defer src="modules/clients.js"></script>
-<script defer src="modules/clients-project.js"></script>
-<script defer src="modules/plan.js"></script>
+<script defer src="modules/hub.js"></script>
 </head>
 <body>
 <div id="app"></div>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIRAS Hub</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#F4F0E7">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Martian+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="modules/clients.css">
+<link rel="stylesheet" href="modules/clients-project.css">
+<link rel="stylesheet" href="modules/plan.css">
+<link rel="stylesheet" href="hub.css">
+<script>
+  /* saved appearance before the first paint */
+  try { const p = JSON.parse(localStorage.getItem('miras.hub.prefs') || '{}'), d = document.documentElement;
+    const dark = p.theme === 'dark' || ((p.theme || 'system') === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    d.dataset.theme = dark ? 'dark' : 'light'; d.dataset.sidebar = p.sidebar || 'expanded'; if (p.lang === 'ar') { d.lang = 'ar'; d.dir = 'rtl'; }
+  } catch (e) {}
+  /* the Clients pages use the same online database as the clients' own page, reached through /hub/api/ with the person's sign-in */
+  if (/^((www\.)?mirasmarketing\.com|miras-website-delta\.vercel\.app)$/.test(location.hostname)) window.PORTAL_API_BASE = location.origin + '/hub';
+  document.addEventListener('DOMContentLoaded', () => window.MA && MA.boot());
+</script>
+<script defer src="core.js"></script>
+<script defer src="store.js"></script>
+<script defer src="modules/signin.js"></script>
+<script defer src="../portal/api.js"></script>
+<script defer src="../portal/templates.js"></script>
+<script defer src="modules/plan.js"></script>
+<script defer src="modules/tasks.js"></script>
+<script defer src="modules/clients.js"></script>
+<script defer src="modules/clients-project.js"></script>
+<script defer src="modules/home.js"></script>
+<script defer src="modules/team.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:40px;font:16px system-ui">The MIRAS Hub needs JavaScript.</p></noscript>
+</body>
+</html>

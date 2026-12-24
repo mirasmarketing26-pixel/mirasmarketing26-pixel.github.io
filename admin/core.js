@@ -576,11 +576,11 @@
     admin: ['admin.view', 'content.edit', 'content.publish', 'leads.view', 'leads.edit', 'analytics.view', 'media.edit', 'settings.edit', 'team.manage', 'plan.edit'],
     editor: ['admin.view', 'content.edit', 'media.edit', 'analytics.view', 'leads.view', 'plan.edit'],
     sales: ['admin.view', 'leads.view', 'leads.edit', 'analytics.view'],
-    viewer: [], // the Plan (their own items) and a safe Overview, nothing else
+    viewer: [], // a safe Overview, nothing else (the schedule and tasks are in the Hub: /hub/)
   };
-  // plan.edit: add, move and change any Plan item. Without it, people see the whole plan and change only status and notes of items assigned to them (modules/plan.js).
+  // plan.edit: kept for the follower counts on Analytics (the Plan itself moved to the Hub).
   // admin.view: the website pages, publish history, the team, settings and the site preview/publish buttons. Without it a person
-  // sees only the Overview (no confidential tiles) and the Plan; pages they can't open are left out of the sidebar, search and the bell.
+  // sees only the Overview (no confidential tiles); pages they can't open are left out of the sidebar, search and the bell.
   MA.PERMS = ['admin.view', 'content.edit', 'content.publish', 'leads.view', 'leads.edit', 'analytics.view', 'media.edit', 'settings.edit', 'team.manage', 'plan.edit'];
   MA.role = () => prefs.viewAs || MA.team?.me?.()?.role || 'owner';
   MA.can = perm => { if (!perm) return true; const p = MA.ROLES[MA.role()] || []; return p.includes('*') || p.includes(perm); };

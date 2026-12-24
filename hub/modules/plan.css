@@ -1,12 +1,12 @@
-/* MIRAS admin — Plan (plan): calendar, list, add/edit panel.
+/* MIRAS Hub: the plan: calendar, list, add/edit panel.
    Kinds have their own colour (a soft fill with an edge and icon in the strong colour); text on a chip is always --ink, so it keeps 7:1.
    Tentative = dashed edge plus the word. Overdue = --bad text with the warn icon. Weeks start on Sunday; logical properties for RTL. */
 html{--pl-post:#2B3BF0;--pl-post-bg:#E8EAFE;--pl-shoot:#B8360A;--pl-shoot-bg:#FFE9E0;--pl-task:#0F7A55;--pl-task-bg:#DFF3EA;--pl-campaign:#0D0F2E;--pl-campaign-bg:#E9E5DA}
 html[data-theme=dark]{--pl-post:#8098FD;--pl-post-bg:#2B3058;--pl-shoot:#FF8A5E;--pl-shoot-bg:#47291E;--pl-task:#7FE3BC;--pl-task-bg:#1D3A30;--pl-campaign:#F2EADB;--pl-campaign-bg:#3E3B35}
-:is(.m-plan,.pl-drawer,.pop) [data-kind=post]{--plk:var(--pl-post);--plkb:var(--pl-post-bg)}
-:is(.m-plan,.pl-drawer,.pop) [data-kind=shoot]{--plk:var(--pl-shoot);--plkb:var(--pl-shoot-bg)}
-:is(.m-plan,.pl-drawer,.pop) [data-kind=task]{--plk:var(--pl-task);--plkb:var(--pl-task-bg)}
-:is(.m-plan,.pl-drawer,.pop) [data-kind=campaign]{--plk:var(--pl-campaign);--plkb:var(--pl-campaign-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=post]{--plk:var(--pl-post);--plkb:var(--pl-post-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=shoot]{--plk:var(--pl-shoot);--plkb:var(--pl-shoot-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=task]{--plk:var(--pl-task);--plkb:var(--pl-task-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=campaign]{--plk:var(--pl-campaign);--plkb:var(--pl-campaign-bg)}
 
 .m-plan{max-width:1280px;min-width:0}
 .pl-note{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:var(--r2);background:var(--info-bg);color:var(--ink);margin-bottom:var(--gap);font-size:.93rem}
@@ -201,11 +201,11 @@ html[dir=rtl] .pl-person{padding:4px 4px 4px 12px}
    Done items turn grey with a green edge and a check. Working on it = half-filled circle, On hold = pause. */
 html{--pr-urgent:#D11F35;--pr-urgent-bg:#FDE5E8;--pr-high:#D46B00;--pr-high-bg:#FFEDD9;--pr-normal:#2B3BF0;--pr-normal-bg:#E8EAFE;--pr-low:#878CA0;--pr-low-bg:#EFF0F4}
 html[data-theme=dark]{--pr-urgent:#FF6E7E;--pr-urgent-bg:#4B2028;--pr-high:#FFA85C;--pr-high-bg:#4A321C;--pr-normal:#8098FD;--pr-normal-bg:#2B3058;--pr-low:#A4A9BD;--pr-low-bg:#33353F}
-:is(.m-plan,.pl-drawer,.pop) [data-kind]{--plk:var(--ink2);--plkb:var(--panel2)}
-:is(.m-plan,.pl-drawer,.pop) [data-pri=urgent]{--plp:var(--pr-urgent);--plpb:var(--pr-urgent-bg)}
-:is(.m-plan,.pl-drawer,.pop) [data-pri=high]{--plp:var(--pr-high);--plpb:var(--pr-high-bg)}
-:is(.m-plan,.pl-drawer,.pop) [data-pri=normal]{--plp:var(--pr-normal);--plpb:var(--pr-normal-bg)}
-:is(.m-plan,.pl-drawer,.pop) [data-pri=low]{--plp:var(--pr-low);--plpb:var(--pr-low-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind]{--plk:var(--ink2);--plkb:var(--panel2)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=urgent]{--plp:var(--pr-urgent);--plpb:var(--pr-urgent-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=high]{--plp:var(--pr-high);--plpb:var(--pr-high-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=normal]{--plp:var(--pr-normal);--plpb:var(--pr-normal-bg)}
+:is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-pri=low]{--plp:var(--pr-low);--plpb:var(--pr-low-bg)}
 .pl-chip[data-pri]{background:var(--plpb);border-inline-start-color:var(--plp)}
 .pl-chip.tent[data-pri]{border-inline-start:3px dashed var(--plp)}
 .pl-chip.done[data-pri]{background:var(--panel2);border-inline-start-color:var(--good)}
