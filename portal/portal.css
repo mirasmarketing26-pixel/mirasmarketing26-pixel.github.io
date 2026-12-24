@@ -189,8 +189,8 @@ html[dir="rtl"] .btn { font-size: 16px; font-weight: 600; }
 .btn-primary:hover { background: #1C29C4; border-color: #1C29C4; }
 .btn-ghost:hover { background: var(--deep); color: var(--shore); }
 .btn-small { min-height: 44px; padding: 8px 14px; font-size: 15px; }
-.top .btn-ghost { border-color: color-mix(in srgb, var(--shore) 60%, transparent); color: var(--shore); }
-.top .btn-ghost:hover { background: var(--shore); color: var(--deep); border-color: var(--shore); }
+.top .btn-ghost { border-color: color-mix(in srgb, var(--sand) 60%, transparent); color: var(--sand); }
+.top .btn-ghost:hover { background: var(--sand); color: var(--night); border-color: var(--sand); }
 .btn[disabled] { opacity: .6; cursor: progress; }
 .btn-toggle { min-width: 44px; }
 .btn-toggle[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: var(--shore); }
@@ -246,7 +246,7 @@ html[dir="rtl"] .counter { font-family: var(--mono); }
   max-width: 13ch;
 }
 html[dir="rtl"] .signin-title { font-weight: 600; letter-spacing: 0; line-height: 1.3; font-size: clamp(36px, 7vw, 76px); }
-.signin-lead { margin-top: 22px; max-width: 40ch; font: 400 clamp(18px, 2vw, 22px)/1.45 var(--body); color: color-mix(in srgb, var(--shore) 84%, transparent); }
+.signin-lead { margin-top: 22px; max-width: 40ch; font: 400 clamp(18px, 2vw, 22px)/1.45 var(--body); color: color-mix(in srgb, var(--sand) 84%, transparent); }
 .signin-body {
   position: relative;
   max-width: var(--max);
