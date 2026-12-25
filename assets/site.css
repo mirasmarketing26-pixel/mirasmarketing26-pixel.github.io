@@ -45,6 +45,9 @@ html[dir=rtl] .wordmark{--src:url(arabic-nav.png?v=r3);aspect-ratio:2400/1001}
 .nav.on-dark{color:var(--shore)}
 .nav.on-flare .pill.flare{background:var(--deep);color:var(--flare)}
 .nav.solid{background:var(--shore);color:var(--deep);box-shadow:0 1px 0 color-mix(in srgb,var(--deep) 14%,transparent)}
+/* the phone menu is Deep, so the header over it is too, whatever the page behind (its Close button has to show) */
+.nav:has(.menu-btn[aria-expanded=true]){background:var(--deep);color:var(--shore);box-shadow:none}
+.nav:has(.menu-btn[aria-expanded=true]) .pill.flare{background:var(--flare);color:var(--deep)}
 .nav.away{transform:translateY(-110%)}
 .nav:focus-within{transform:none}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;min-height:44px;padding-inline:9px;margin-inline:-9px} /* a 44px touch target; the negative margin keeps the logo where it was */
@@ -91,9 +94,9 @@ html[lang=ar] .mnav .mnav-sub a{font:500 21px/1.4 var(--ar)}
 .nav-links .nav-fly a:hover,.nav-links .nav-fly a:focus-visible,.nav-links .nav-fly a[aria-current=page]{opacity:1}
 .nav-links .nav-fly a[aria-current=page]::after{bottom:8px;inset-inline-end:auto;width:24px}
 html[lang=ar] .nav-links .nav-fly a{font-family:var(--ar)}
-/* the single-service pages (.nav-p) come first; a hairline sets them off from the four disciplines (.nav-g) */
-.nav-fly .nav-p + .nav-g,.mnav-sub .nav-p + .nav-g{border-top:1px solid color-mix(in srgb,var(--shore) 20%,transparent)}
-.mnav-sub .nav-p + .nav-g{margin-top:4px}
+/* Digital, the monthly umbrella over the other services, closes the list under a hairline */
+.nav-fly a:last-child,.mnav-sub a:last-child{border-top:1px solid color-mix(in srgb,var(--shore) 20%,transparent)}
+.mnav-sub a:last-child{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.nav-fly{transition:none!important;transform:none}}
 @media (max-width:900px){.nav-links{display:none}.lang{margin-inline-start:auto}.menu-btn{display:block}}
 @media (max-width:520px){.brand .wordmark{display:none}.nav{gap:14px}.nav .pill{padding:0 14px}}

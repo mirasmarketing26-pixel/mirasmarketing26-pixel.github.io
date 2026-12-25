@@ -4,7 +4,7 @@
      The address follows the language: ?lang=ar in the address bar, the canonical and og:url, and on links to the site's
      own pages; English has no lang. A browser set to Arabic on the English site is offered Arabic in a thin bar.
    - Content: assets/content.js (published from the admin) overrides the page. content.pages[<body data-page>].text,
-     content.shared.text, content.work, content.studio, content.theme, content.tagline and content.schedule apply here.
+     content.shared.text, content.studio, content.theme, content.tagline and content.schedule apply here.
      ?cms=preview and ?cms=export speak the same postMessage protocol as index.html.
    - Studio hours, briefs (keepLead/track), first-touch attribution, analytics behind a consent bar.
    - Nav and menu. Every animation (motifs, wave titles, the footer, the nav's frame work) runs on the one loop in
@@ -138,14 +138,14 @@
     'f.copy': '© 2026 MIRAS · mirasmarketing.com',
     's.strategy': 'Strategy', 's.branding': 'Branding', 's.content': 'Content', 's.digital': 'Digital',
     's.websites': 'Website design', 's.seo': 'SEO', 's.social': 'Social media', 's.ads': 'Paid ads',
-    'c.concept': 'Concept', 'c.all': 'All', 'cta.l': 'Start a project', 'cta.t': 'What’s your next project?', 'cta.d': 'Send us a few lines. We reply within one working day.', 'cta.b': 'Start a project', 'cta.w': 'See the work',
+    'c.all': 'All', 'cta.l': 'Start a project', 'cta.t': 'What’s your next project?', 'cta.d': 'Send us a few lines. We reply within one working day.', 'cta.b': 'Start a project', 'cta.w': 'See the work',
     'ft.ask': 'Tell us what you’re working on.', 'ft.reply': 'We reply within one working day.', 'sv.ask': 'Ask about this', 'a11y.main': 'Skip to content',
     'aria.main': 'Main', 'aria.footer': 'Footer', 'aria.legal': 'Legal', 'aria.brand': 'MIRAS', 'brand.name': 'MIRAS',
     'l.privacy': 'Privacy policy', 'l.terms': 'Terms &amp; conditions', 'l.cookies': 'Cookie policy',
   };
   /* Arabic glossary, the same on every page, in index.html and in work.js: a brief → «الطلب» (never «موجز») · the social service →
      «إدارة حسابات التواصل الاجتماعي» (short tag «سوشيال ميديا») · paid ads → «الإعلانات الممولة» · websites → «تصميم المواقع وصفحات
-     الهبوط» · Reels → «ريلز» · Concept → «مشروع مفاهيمي». English service names: Social media setup & management · Paid ads & SEO ·
+     الهبوط» · Reels → «ريلز». English service names: Social media setup & management · Paid ads & SEO ·
      Campaign ideas (the idea; buying and running the ads is Paid ads, advertising.html). Page names in menus (s.websites, s.seo,
      s.social, s.ads): Website design · SEO · Social media · Paid ads / «تصميم المواقع» · «تحسين محركات البحث» (in running copy
      «تحسين محركات البحث (SEO)») · «السوشيال ميديا» · «الإعلانات الممولة». A row or link that opens a service page uses these shared
@@ -157,7 +157,7 @@
     'f.copy': '© 2026 ميراس · mirasmarketing.com',
     's.strategy': 'الاستراتيجية', 's.branding': 'العلامة التجارية', 's.content': 'المحتوى', 's.digital': 'التسويق الرقمي',
     's.websites': 'تصميم المواقع', 's.seo': 'تحسين محركات البحث', 's.social': 'السوشيال ميديا', 's.ads': 'الإعلانات الممولة',
-    'c.concept': 'مشروع مفاهيمي', 'c.all': 'الكل', 'cta.l': 'ابدأ مشروعك', 'cta.t': 'ما مشروعك القادم؟', 'cta.d': 'أرسل لنا بضعة أسطر، وسنردّ خلال يوم عمل واحد.', 'cta.b': 'ابدأ مشروعك', 'cta.w': 'شاهد الأعمال',
+    'c.all': 'الكل', 'cta.l': 'ابدأ مشروعك', 'cta.t': 'ما مشروعك القادم؟', 'cta.d': 'أرسل لنا بضعة أسطر، وسنردّ خلال يوم عمل واحد.', 'cta.b': 'ابدأ مشروعك', 'cta.w': 'شاهد الأعمال',
     'ft.ask': 'أخبرنا بما تعمل عليه.', 'ft.reply': 'نردّ خلال يوم عمل واحد.', 'sv.ask': 'اسأل عن هذه الخدمة', 'a11y.main': 'انتقل إلى المحتوى',
     'aria.main': 'القائمة الرئيسية', 'aria.footer': 'روابط التذييل', 'aria.legal': 'روابط قانونية', 'aria.brand': 'ميراس', 'brand.name': 'ميراس',
     'l.privacy': 'سياسة الخصوصية', 'l.terms': 'الشروط والأحكام', 'l.cookies': 'سياسة ملفات تعريف الارتباط',
@@ -188,13 +188,11 @@
   const STUDIO_DEF = { email: DEFAULT_EMAIL, whatsapp: '', phoneLabel: '', timezone: 'Asia/Qatar', open: '09:00', close: '18:00', days: [0, 1, 2, 3, 4],
                        formEndpoint: '', analytics: { provider: '', id: '', src: '' },
                        exceptions: [], consent: false, privacyUrl: 'privacy.html', formFields: { phone: false, budget: false } };
-  const MW = window.MIRAS_WORK || null; // assets/work.js, on the pages that show projects
 
   const DEFAULTS = clone({
     schema: 'miras.content', version: 1,
     pages: { [PAGE]: { text: { en: PEN, ar: PAR }, media: MEDIA_DEF } },
     shared: { text: { en: SHARED_EN, ar: SHARED_AR } },
-    ...(MW ? { work: MW.defaults, workHome: MW.homeDefaults } : {}),
     studio: STUDIO_DEF, theme: C_DEF, tagline: TAGLINE_DEF, schedule: [],
   });
 
@@ -243,7 +241,6 @@
       return { [PAGE]: { text: dict(p.text === undefined ? {} : p.text, d.text),
         media: Object.fromEntries(Object.entries(d.media).map(([k, def]) => [k, media[k] === undefined ? def : safeUrl(media[k], true) ?? def])) } };
     },
-    ...(MW ? { work: v => MW.normalize(v), workHome: v => MW.normalizeHome(v) } : {}),
     studio: normStudio,
     theme: v => { if (!isObj(v)) throw new TypeError('expected colours'); return Object.fromEntries(Object.entries(C_DEF).map(([k, d]) => [k, COLOR.test(str(v[k]) ?? '') ? v[k] : d])); },
     tagline: v => { if (!isObj(v)) throw new TypeError('expected { en, ar }'); return conform(v, DEFAULTS.tagline); },
@@ -252,7 +249,6 @@
   const APPLY = {
     shared(v) { SHARED_TEXT = v.text; },
     pages(v) { PAGE_TEXT = v[PAGE].text; MEDIA = v[PAGE].media; },
-    ...(MW ? { work(v) { MW.use(v); }, workHome(v) { MW.use([...window.WORK], v); } } : {}),
     studio(v) { refill(STUDIO, v); },
     theme(v) {
       let moved = false;
@@ -266,7 +262,6 @@
     return clone({
       schema: 'miras.content', version: 1,
       pages: { [PAGE]: { text: PAGE_TEXT, media: MEDIA } }, shared: { text: SHARED_TEXT },
-      ...(MW ? { work: window.WORK, workHome: MW.homeSlugs } : {}),
       studio: STUDIO, theme: C, tagline: TAGLINE, schedule: SCHEDULE,
     });
   }
@@ -373,7 +368,7 @@
     /** set the page's meta description (plain text), e.g. from a project's line in the current language */
     meta: s => { if (META && s != null) META.setAttribute('content', String(s).replace(/\s+/g, ' ').trim().slice(0, 300)); },
     settle: el => settle(el),
-    /** write the canonical and og:url again (project.html calls it once it has written the project's address pair) */
+    /** write the canonical and og:url again  */
     address: () => syncHead(M.lang),
   };
 
@@ -459,12 +454,12 @@
     $$('a[data-cms="studio.email"]').forEach(a => { a.href = 'mailto:' + STUDIO.email; a.textContent = STUDIO.email; a.dir = 'ltr'; });
     paintSwitch(l);
     const t = window.PAGE_TITLE; if (t) document.title = t[l] || t.en;
-    // before the page hooks, so a page can still write its own (project.html: MIRAS.meta(line) in its onLang hook)
+    // before the page hooks, so a page can still write its own
     if (META) { const v = pick('meta.d', l); if (v != null) META.setAttribute('content', textOf(v)); }
     paintConsent();
     hooks.forEach(fn => fn(l));
     syncShare(l);
-    // after the page hooks: project.html writes its address pair there, and the hooks draw cards and links
+    // after the page hooks: the hooks draw links
     syncHead(l); linksLang(); watchLinks(l === 'ar');
     $$('[data-settle].settle').forEach(el => { el.classList.remove('settle'); settle(el); });
     showUploads();
@@ -787,19 +782,19 @@ html.cms-inspect [data-i18n]:hover,html.cms-inspect [data-cms]:hover{outline:2px
   }
   // the service pages, one tap from anywhere: an indented list under Services in the phone menu and a hover/focus flyout
   // under Services on desktop (the words are shared keys, so the language switch translates them). Services itself opens
-  // services.html. The four single-service pages come first, websites and SEO leading (.nav-p), then the four disciplines
-  // (.nav-g; Digital is the monthly umbrella over the first four). [file, key]; data-page is the file's name
-  const SERVICE_PAGES = [['websites', 's.websites'], ['seo', 's.seo'], ['social-media', 's.social'], ['advertising', 's.ads']];
-  const DISCS = [['strategy', 's.strategy'], ['branding', 's.branding'], ['content', 's.content'], ['digital', 's.digital']];
-  M.servicePages = [...SERVICE_PAGES, ...DISCS].map(([page, key]) => ({ page, file: page + '.html', key }));
+  // services.html. Strategy comes first, then the order a project runs in; Digital, the monthly umbrella over the others, closes
+  // the list under a hairline. .nav-g marks the four disciplines, .nav-p the single-service pages. [file, key, class]; data-page is the file's name
+  const SERVICE_PAGES = [['strategy', 's.strategy', 'nav-g'], ['branding', 's.branding', 'nav-g'], ['websites', 's.websites', 'nav-p'], ['seo', 's.seo', 'nav-p'],
+    ['content', 's.content', 'nav-g'], ['social-media', 's.social', 'nav-p'], ['advertising', 's.ads', 'nav-p'], ['digital', 's.digital', 'nav-g']];
+  M.servicePages = SERVICE_PAGES.map(([page, key]) => ({ page, file: page + '.html', key }));
   (() => {
-    const link = cls => ([k, key]) => {
+    const link = ([k, key, cls]) => {
       const a = document.createElement('a'), svc = $('.nav-links a[data-i18n="n.services"], #mnav a[data-i18n="n.services"]');
       a.href = ((svc?.getAttribute('href') || '').startsWith('/') ? '/' : '') + k + '.html'; a.dataset.i18n = key; a.textContent = SHARED_EN[key]; a.className = cls;
       if (PAGE === k) a.setAttribute('aria-current', 'page');
       return a;
     };
-    const links = () => [...SERVICE_PAGES.map(link('nav-p')), ...DISCS.map(link('nav-g'))];
+    const links = () => SERVICE_PAGES.map(link);
     const ms = $('#mnav a[data-i18n="n.services"]');
     if (ms && !$('#mnav .mnav-sub')) { const sub = document.createElement('div'); sub.className = 'mnav-sub'; sub.append(...links()); ms.after(sub); }
     const ds = $('.nav-links a[data-i18n="n.services"]');
@@ -898,5 +893,9 @@ html.cms-inspect [data-i18n]:hover,html.cms-inspect [data-cms]:hover{outline:2px
       e.preventDefault(); e.stopPropagation();
       post({ type: 'miras:pick', page: PAGE, key: keyOf(el), lang: M.lang });
     }, true);
+  }
+  // the pointer, its wave, and Mira who rides one when it rests (assets/cursor.js, cursor.css). A mouse only: phones and tablets never download it
+  if (!cmsMode && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const sc = document.createElement('script'); sc.src = ASSETS + 'cursor.js?v=r9'; sc.async = true; document.body.append(sc);
   }
 })();

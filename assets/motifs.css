@@ -11,7 +11,7 @@
           Headlines: one clause, ≤ 7 words. Leads: one sentence, ≤ 20 words. Word-by-word settle only on j0.t.
    Layout 12 columns, gutter clamp(16px,2vw,28px), margin --m. Headers use Scale (headline ≥ 9 cols, lead in 7–12) or
           Counterweight (headline 1–7, a real visual in 8–12). No dead right half, no equal 4-up or 2×2 card grids.
-          Every page has one grid break. border-radius ≤ 2px except the sun, Mira art, ripple ellipses, the Saffar
+          Every page has one grid break. border-radius ≤ 2px except the sun, Mira art, ripple ellipses, the
           phone frame. Touch targets ≥ 44px. No horizontal page scroll.
    Colour Tide #2B3BF0 · Deep #0D0F2E · Shore #F2EADB · Flare #FF5A23 · Foam #BFF0DD · Tide60 #8098FD. Flare shows in
           the first two viewports of every page, beyond the nav button.
@@ -161,7 +161,7 @@ a:hover .arrow,a:focus-visible .arrow{transform:translateX(4px)}
 html[dir=rtl] .arrow{transform:scaleX(-1)}
 html[dir=rtl] a:hover .arrow,html[dir=rtl] a:focus-visible .arrow{transform:scaleX(-1) translateX(4px)}
 
-/* ---------- cards and concept boards (the key-art SVG comes from work.js) ---------- */
+/* ---------- cards and boards ---------- */
 .cards{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(28px,3vw,44px) var(--gut)}
 .card{--ratio:4/3;grid-column:span 6;display:block;text-decoration:none;color:inherit}
 .card.wide{--ratio:21/9;grid-column:span 12}

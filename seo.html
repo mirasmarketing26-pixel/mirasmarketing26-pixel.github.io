@@ -33,12 +33,11 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,300..600&family=Martian+Mono:wght@400&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,300..600&family=Martian+Mono:wght@400&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="assets/motifs.css?v=r3">
-<link rel="stylesheet" href="assets/site.css?v=r4">
+<link rel="stylesheet" href="assets/site.css?v=r5">
 <script>try{var q=new URLSearchParams(location.search).get('lang'),l=q==='ar'||q==='en'?q:localStorage.getItem('miras-lang')==='ar'?'ar':'en';if(l==='ar'){var d=document.documentElement;d.lang='ar';d.dir='rtl';d.classList.add('pre-lang')}}catch(e){}</script>
 <style>
 /* seo.html (r2): the depth chart hero (on Deep) with the page's ask, what we work on, who it suits, what to expect month by
-   month, what we need from you (the ask again), questions, what pairs well with it. No related concepts: none of them
-   is search work. Shared rules: motifs.css, site.css. */
+   month, what we need from you (the ask again), questions, what pairs well with it. */
 
 .hero > .sr-only{position:absolute}
 .hero > .lead{text-wrap:pretty} /* no one-word last line */
@@ -88,7 +87,7 @@ html[lang=ar] .steps .svc-row > h3{font:var(--fs-sub)}
 /* phones: the card badge is 13px in both languages (Arabic already was) */
 @media (max-width:759px){html .badge,html .board .badge{font-size:13px}}
 
-/* the Next band previews Social media: the contact strip, tilted like its hero, runs off the page edge (as on branding.html) */
+/* the Next band previews Content: the contact strip, tilted like its hero, runs off the page edge */
 .next{overflow-x:clip}
 .next-art > .reel.mini{--fh:clamp(96px,8.6vw,124px);top:50%;bottom:auto;left:0;right:calc(-1 * var(--m));width:auto;max-width:none;height:auto;transform:translateY(-50%) rotate(-3deg)}
 html[dir=rtl] .next-art > .reel.mini{left:calc(-1 * var(--m));right:0;display:flex;justify-content:flex-end;transform:translateY(-50%) rotate(3deg)} /* frames run off the left edge */
@@ -179,7 +178,7 @@ html[dir=rtl] .next-art > .reel.mini{left:calc(-1 * var(--m));right:0;display:fl
     </div>
   </section>
 
-  <a class="next t-flare band edge-top" href="social-media.html"><p class="small" data-i18n="nx.l">Next</p><p class="display"><span data-i18n="nx.t">Social media</span><span class="arrow" aria-hidden="true">→</span></p><span class="next-art" aria-hidden="true"><div class="motif reel" data-motif="reel" data-opts='{"mini":true}' data-frames="57,129,193"></div></span></a>
+  <a class="next t-foam band edge-top" href="content.html"><p class="small" data-i18n="nx.l">Next</p><p class="display"><span data-i18n="nx.t">Content</span><span class="arrow" aria-hidden="true">→</span></p><span class="next-art" aria-hidden="true"><div class="motif reel" data-motif="reel" data-opts='{"mini":true}' data-frames="49,105,217"></div></span></a>
 </main>
 <footer class="foot t-deep" id="foot">
   <div class="foot-ask">
@@ -193,7 +192,7 @@ html[dir=rtl] .next-art > .reel.mini{left:calc(-1 * var(--m));right:0;display:fl
   </div>
   <div class="foot-row">
     <p class="foot-tag"><span lang="en" data-cms="tagline.en">From the swell to the shore.</span> <span class="arx" lang="ar" dir="rtl" data-cms="tagline.ar">من الموج إلى الشاطئ.</span></p>
-    <nav aria-label="Footer" data-i18n-aria="aria.footer"><a href="work.html" data-i18n="n.work">Work</a><a href="websites.html" data-i18n="s.websites">Website design</a><a href="seo.html" data-i18n="s.seo">SEO</a><a href="social-media.html" data-i18n="s.social">Social media</a><a href="advertising.html" data-i18n="s.ads">Paid ads</a><a href="strategy.html" data-i18n="s.strategy">Strategy</a><a href="branding.html" data-i18n="s.branding">Branding</a><a href="content.html" data-i18n="s.content">Content</a><a href="digital.html" data-i18n="s.digital">Digital</a><a href="about.html" data-i18n="n.about">About</a><a href="contact.html" data-i18n="n.contact">Contact</a></nav>
+    <nav aria-label="Footer" data-i18n-aria="aria.footer"><a href="work.html" data-i18n="n.work">Work</a><a href="strategy.html" data-i18n="s.strategy">Strategy</a><a href="branding.html" data-i18n="s.branding">Branding</a><a href="websites.html" data-i18n="s.websites">Website design</a><a href="seo.html" data-i18n="s.seo">SEO</a><a href="content.html" data-i18n="s.content">Content</a><a href="social-media.html" data-i18n="s.social">Social media</a><a href="advertising.html" data-i18n="s.ads">Paid ads</a><a href="digital.html" data-i18n="s.digital">Digital</a><a href="about.html" data-i18n="n.about">About</a><a href="contact.html" data-i18n="n.contact">Contact</a></nav>
     <nav class="foot-legal" aria-label="Legal" data-i18n-aria="aria.legal"><a href="privacy.html" data-i18n="l.privacy">Privacy policy</a><a href="terms.html" data-i18n="l.terms">Terms &amp; conditions</a><a href="cookies.html" data-i18n="l.cookies">Cookie policy</a></nav>
     <p data-i18n="f.copy">© 2026 MIRAS · mirasmarketing.com</p>
   </div>
@@ -292,13 +291,12 @@ html[dir=rtl] .next-art > .reel.mini{left:calc(-1 * var(--m));right:0;display:fl
 "pd.0.d": "موقع سريع بلغتين، مبنيّ ليقرأه جوجل من يومه الأول.",
 "pd.1.d": "نصوص وصور وفيديو يصنعها فريقنا، لتكون صفحاتك جديرة بأن يجدها الناس.",
 "nx.l": "التالي",
-"nx.t": "السوشيال ميديا"
+"nx.t": "المحتوى"
 };</script>
 <!-- Published content from the admin (admin/). It holds only what differs from this page; null means none. -->
 <script src="assets/content.js"></script>
-<script src="assets/work.js?v=r4"></script>
 <script src="assets/motifs.js?v=r3"></script>
-<script src="assets/site.js?v=r4"></script>
+<script src="assets/site.js?v=r5"></script>
 <script>
 (() => {
   const M = window.MIRAS, $ = M.$;

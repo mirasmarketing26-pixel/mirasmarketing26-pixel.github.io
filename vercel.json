@@ -23,6 +23,8 @@
     { "source": "/about/", "destination": "/about.html", "permanent": true },
     { "source": "/work", "destination": "/work.html", "permanent": true },
     { "source": "/work/", "destination": "/work.html", "permanent": true },
+    { "source": "/project.html", "destination": "/work.html", "permanent": true },
+    { "source": "/project", "destination": "/work.html", "permanent": true },
     { "source": "/strategy", "destination": "/strategy.html", "permanent": true },
     { "source": "/strategy/", "destination": "/strategy.html", "permanent": true },
     { "source": "/branding", "destination": "/branding.html", "permanent": true },
@@ -50,7 +52,6 @@
     { "source": "/index.html", "missing": [{ "type": "query", "key": "cms" }], "destination": "/", "permanent": true }
   ],
   "headers": [
-    { "source": "/assets/film/(.*)", "has": [{ "type": "query", "key": "v" }], "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/assets/work/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+    { "source": "/assets/film/(.*)", "has": [{ "type": "query", "key": "v" }], "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]
 }

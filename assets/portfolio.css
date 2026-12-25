@@ -1,0 +1,95 @@
+/* MIRAS: client work (assets/portfolio.js). The shelf (one row that runs off the page), the wall (the Work page) and the
+   viewer. Pictures keep their own shape: --r is width / height, so nothing is cropped and nothing jumps. */
+.pf-row{list-style:none;margin:0;padding:0;display:flex}
+.pf a{display:block;color:inherit;text-decoration:none}
+.pf-pic{position:relative;display:block;overflow:hidden;aspect-ratio:var(--r);background:color-mix(in srgb,var(--fg,var(--deep)) 12%,transparent)}
+.pf-pic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.pf-pic::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 0 var(--flare);transition:box-shadow .3s var(--ease);pointer-events:none}
+.pf-play{position:absolute;inset-inline-start:0;bottom:0;width:44px;height:44px;background:var(--flare);color:var(--deep);transition:background-color .3s var(--ease),color .3s var(--ease)}
+.pf-word{position:absolute;inset:0;display:flex;align-items:flex-end;padding:18px;font:var(--fs-head);letter-spacing:var(--ls-head);overflow-wrap:anywhere}
+.pf-pic.is-drawn{background:var(--deep);color:var(--shore)}
+.t-deep .pf-pic.is-drawn{background:var(--tide)}
+.pf-pic.is-drawn:has(.pf-play) .pf-word{padding-bottom:58px}
+.pf-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:14px}
+.pf-n{font:var(--fs-sub);letter-spacing:var(--ls-sub);min-width:0;overflow-wrap:anywhere}
+.pf-a{display:inline-flex;gap:8px;font:var(--fs-small);color:var(--soft)}
+html[lang=ar] .pf-a{font-family:var(--ar)}
+@media (hover:hover) and (pointer:fine){
+  .pf a:hover .pf-pic::after{box-shadow:inset 0 0 0 6px var(--flare)}
+  .t-flare .pf a:hover .pf-pic::after{box-shadow:inset 0 0 0 6px var(--deep)}
+  .pf a:hover .pf-a{color:var(--fg)}
+}
+.t-flare .pf-play{background:var(--deep);color:var(--flare)}
+
+/* the shelf: every picture the same height, its width its own; the row runs off the end edge of the page */
+.pf-shelf{--h:clamp(230px,46vh,440px);min-width:0}
+.pf-shelf .pf-row{gap:var(--gut);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-inline-end:var(--m);scroll-padding-inline:var(--sp,0px)}
+.pf-shelf .pf-row::-webkit-scrollbar{display:none}
+.pf-shelf .pf{flex:none;width:min(calc(var(--h) * var(--r)),calc(100vw - 2 * var(--m)));scroll-snap-align:start}
+.pf-shelf a:focus-visible{outline-offset:-3px}
+.pf-nav{display:flex;gap:8px;margin-top:20px}
+.pf-nav[hidden]{display:none}
+.pf-nav button{display:grid;place-items:center;width:52px;height:44px;border:1.5px solid currentColor;border-radius:2px;background:none;color:inherit;cursor:pointer;font:500 17px/1 var(--sans);transition:background-color .3s var(--ease),color .3s var(--ease),opacity .3s var(--ease)}
+.pf-nav button:first-child .arrow{transform:scaleX(-1)}
+html[dir=rtl] .pf-nav button:first-child .arrow{transform:none}
+.pf-nav button:disabled{opacity:.3;cursor:default}
+.pf-nav button:not(:disabled):hover{background:var(--fg);color:var(--bg)}
+@media (max-width:759px){.pf-shelf{--h:clamp(220px,38vh,320px)}}
+
+/* on a page's own margins the row still runs off the end edge */
+.wrap > .pf-shelf{margin-inline:calc(-1 * var(--m))}
+.wrap > .pf-shelf .pf-row{padding-inline:var(--m);--sp:var(--m)}
+.wrap > .pf-shelf .pf-nav{margin-inline:var(--m)}
+/* a page without work yet: the section is not there, so a Deep "Next" band would sit on the Deep section above it. It turns Shore */
+[data-work-section][hidden] + .next.t-deep{--bg:var(--shore);--fg:var(--deep);--soft:color-mix(in srgb,var(--deep) 72%,transparent);--hair:color-mix(in srgb,var(--deep) 15%,transparent);--ring:var(--tide);--acc:var(--tide)}
+
+/* the wall: rows of equal height, each picture at its own shape; phones keep two to a row */
+.pf-wall .pf-row{--h:clamp(260px,27vw,430px);flex-wrap:wrap;gap:clamp(34px,4vw,60px) var(--gut)}
+.pf-wall .pf{flex:calc(var(--r) * 100) 1 calc(var(--h) * var(--r));max-width:calc(var(--h) * var(--r) * 1.6);min-width:0}
+.pf-wall .pf-row::after{content:"";flex:1000000 1 0;height:0}
+@media (max-width:759px){
+  .pf-wall .pf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px;align-items:start}
+  .pf-wall .pf-row::after{content:none}
+  .pf-wall .pf{max-width:none}
+  .pf-wall .pf-t{margin-top:10px}
+  .pf-wall .pf-word{padding:12px;font-size:26px}
+  .pf-wall .pf-pic.is-drawn:has(.pf-play) .pf-word{padding-bottom:52px}
+}
+
+/* the viewer */
+html:has(.pv[open]){overflow:hidden}
+.pv{--bg:var(--deep);--fg:var(--shore);--soft:color-mix(in srgb,var(--shore) 74%,transparent);--ring:var(--foam);position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--deep);color:var(--shore);clip-path:inset(0);overflow:hidden}
+.pv::backdrop{background:var(--deep)}
+@media (prefers-reduced-motion:no-preference){.pv[open]{animation:pv-in .5s var(--ease)}@keyframes pv-in{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}}
+.pv-in{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:clamp(84px,11vh,120px) var(--m) clamp(60px,10vh,120px);outline:0}
+.pv-top{position:absolute;z-index:2;top:16px;inset-inline-end:var(--m)}
+.pv-x{min-height:44px;padding:0 18px;border:0;border-radius:2px;background:var(--flare);color:var(--deep);cursor:pointer;font:600 15px/1 var(--sans)}
+.pv-x:hover{background:var(--shore)}
+html[lang=ar] .pv-x{font-family:var(--ar)}
+.pv header{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut);row-gap:12px;align-items:end;margin-bottom:clamp(28px,5vh,56px)}
+.pv h2{grid-column:1 / span 9;margin:0;font:var(--fs-display);letter-spacing:var(--ls-display);text-wrap:balance;overflow-wrap:anywhere}
+.pv-s{grid-column:10 / -1;justify-self:end;margin:0;color:var(--soft);font:var(--fs-lead)}
+.pv-text{grid-column:1 / span 7;font:var(--fs-lead);color:var(--soft)}
+.pv-text p + p{margin-top:.7em}
+.pv-list{display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(24px,3vw,48px) var(--gut)}
+.pv figure{margin:0;max-width:100%}
+.pv-film{flex:none;width:min(100%,calc(78vh * var(--r,1.7778)))}
+.pv-pic img,.pv-site img{display:block;width:auto;height:auto;max-width:100%;max-height:86vh}
+.pv-box{position:relative;width:100%;aspect-ratio:var(--r);background:#000}
+.pv-box iframe,.pv-go,.pv-go img{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pv-go{padding:0;background:var(--tide);color:var(--shore);cursor:pointer;overflow:hidden;text-align:start}
+.pv-go img{object-fit:cover}
+.pv-go .pf-play{width:72px;height:72px}
+.pv-go:hover .pf-play{background:var(--shore)}
+.pv figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:14px;color:var(--soft);font:var(--fs-body)}
+.pv figcaption a:not(.pill){color:var(--shore);text-decoration-color:var(--flare);text-decoration-thickness:1.5px;text-underline-offset:.25em}
+/* tall films and photos stand beside the title, which stays in view */
+@media (min-width:900px){
+  .pv.is-tall .pv-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut);align-items:start}
+  .pv.is-tall header{grid-column:1 / span 5;display:flex;flex-direction:column;align-items:flex-start;gap:18px;position:sticky;top:0;margin:0}
+  .pv.is-tall h2{font:var(--fs-head);font-size:clamp(44px,5.4vw,96px);line-height:.96;letter-spacing:var(--ls-display)}
+  html[lang=ar] .pv.is-tall h2{font-size:clamp(36px,4.2vw,72px);line-height:1.25}
+  .pv.is-tall .pv-s{order:3}
+  .pv.is-tall .pv-list{grid-column:6 / -1}
+}
+@media (max-width:759px){.pv h2,.pv-text{grid-column:1 / -1}.pv-s{grid-column:1 / -1;justify-self:start;grid-row:2}.pv-go .pf-play{width:56px;height:56px}}
