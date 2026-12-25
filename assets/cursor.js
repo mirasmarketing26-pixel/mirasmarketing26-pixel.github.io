@@ -219,11 +219,11 @@
   // after the ride: her hand opens beside her face and the fingers dip one after another, like a wave coming in, and back again;
   // then she points ahead and draws a small wave in the air, from far out back to her
   const BIG = 1.75, FINGERS = [{ o: 56, a: -15, l: 160 }, { o: 2, a: 3, l: 176 }, { o: -52, a: 21, l: 148 }, { o: 58, a: -66, l: 118 }], ORDER = [2, 1, 0, 3]; // index, middle, ring, thumb: where it grows, its way, its length
-  const LINE = u => [49 - 20 * u, -50 - 4.2 * sin(TAU * 1.5 * u) * (1 - .35 * u)];
+  const LINE = u => [50 - 20 * u, -53 - 4.2 * sin(TAU * 1.5 * u) * (1 - .35 * u)];
   function gesture(t) { // t: seconds since the hand began to move
     const come = ease(span(t, 0, .62)), aim = ease(span(t, 2, 2.42)), pen = ease(span(t, 2.36, 3.4)), dip = (i, a, o) => sin(PI * span(t, a + o * .1, a + .52 + o * .1)) ** 2 * .54;
-    const fold = ORDER.map((o, i) => { const open = 1 - ease(span(t, .3 + o * .07, .72 + o * .07)), wave = max(dip(i, .74, o), dip(i, 1.3, 3 - o)); return lerp(max(open, wave), [0, .9, .92, .5][i], aim); });
-    return { come, aim, pen, fold, dir: lerp(-78 + 5 * sin(PI * span(t, .7, 2)), -20, aim), ripple: span(t, 3.3, 3.9) };
+    const fold = ORDER.map((o, i) => { const open = 1 - ease(span(t, .3 + o * .07, .72 + o * .07)), wave = max(dip(i, .74, o), dip(i, 1.3, 3 - o)); return lerp(max(open, wave), [0, .9, .95, 1][i], aim); });
+    return { come, aim, pen, fold, dir: lerp(-78 + 5 * sin(PI * span(t, .7, 2)), -34, aim), ripple: span(t, 3.3, 3.9) };
   }
   // the fingers for a palm at 0 0, in units: [tip, root, knuckle]
   const hand = (H, dir) => FINGERS.map((F, i) => {
