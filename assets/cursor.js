@@ -3,8 +3,8 @@
      grounds, cream on dark ones. Over anything you can press it grows and turns orange.
    - Moving: a thin wave trails it and flows back into it as it stops.
    - Resting: the pointer dives, a wave swells on the same spot and a tiny Mira rides it: the water runs under her, she takes off
-     once, lands, and the crest rolls over in front of her. Then her fingers ripple one after another, and one finger draws a
-     small wave in the air. Then everything is still.
+     once, lands, and the crest rolls over in front of her. Then she lifts one finger and calls a wave out of the water:
+     it turns around her, behind her and in front, and gathers into a drop on her fingertip. Then everything is still.
    - Over small words she makes a short ride, half the size, and the pointer is back. Over a link the pointer stays a pointer.
    The next move, scroll, key or click turns her back into the pointer at once.
    Mouse only, never with reduced motion, and no work at all while nothing moves. One SVG layer, no canvas.
@@ -21,9 +21,9 @@
 
   /* ================= colours: by what is really under the pointer. b = light ground, c = dark, d = orange ================= */
   const INK = { // ribbon: the strand behind, the strand in front · mira: body, shade, light, eyes
-    b: { ribbon: ['#8098FD', '#2B3BF0'], mira: ['#2B3BF0', '#2329D9', '#8098FD', '#B4E4FB'] },
-    c: { ribbon: ['#8098FD', '#F2EADB'], mira: ['#F2EADB', '#DBCFB8', '#FFFFFF', '#2B3BF0'] },
-    d: { ribbon: ['#0D0F2E', '#F2EADB'], mira: ['#F2EADB', '#DBCFB8', '#FFFFFF', '#2B3BF0'] },
+    b: { ribbon: ['#8098FD', '#2B3BF0'], wave: ['#8098FD', '#2B3BF0', '#BFF0DD'], bead: '#8098FD', mira: ['#2B3BF0', '#2329D9', '#8098FD', '#B4E4FB'] },
+    c: { ribbon: ['#8098FD', '#F2EADB'], wave: ['#8098FD', '#F2EADB', '#BFF0DD'], bead: '#8098FD', mira: ['#F2EADB', '#DBCFB8', '#FFFFFF', '#2B3BF0'] },
+    d: { ribbon: ['#0D0F2E', '#F2EADB'], wave: ['#F2EADB', '#2B3BF0', '#BFF0DD'], bead: '#2B3BF0', mira: ['#F2EADB', '#DBCFB8', '#FFFFFF', '#2B3BF0'] },
   };
   const FIELD = '.t-tide,.t-shore,.t-deep,.t-foam,.t-flare,.sea', SHAPE = /^(path|rect|circle|ellipse|polygon)$/;
   const lum = c => { const [r, g, b] = c.map(v => (v / 255) ** 2.2); return .2126 * r + .7152 * g + .0722 * b; };
@@ -99,22 +99,25 @@
     mk('rect', { x: -300, y: -400, width: 600, height: 400.4 }, mk('clipPath', { id: 'mc-air' }, mk('defs', {}, root))); // what is above the water shows
     const rib = [0, 1].map(() => mk('path', {}, root)), rings = [0, 1].map(() => mk('ellipse', { fill: 'none' }, root));
     const stage = mk('g', { display: 'none' }, root), air = mk('g', { 'clip-path': 'url(#mc-air)' }, stage), world = mk('g', {}, stage), P = (c, g, d) => mk('path', { d: d || '', 'data-c': c }, g);
-    const ripple = mk('ellipse', { fill: 'none', 'data-s': 0, cx: 0, cy: 0 }, world), behind = P(2, world), her = mk('g', { 'clip-path': 'url(#mc-air)' }, world);
+    const ripple = mk('ellipse', { fill: 'none', 'data-s': 0, cx: 0, cy: 0 }, world), behind = P(2, world), turnFar = [0, 1, 2].map(() => mk('path', {}, world)), her = mk('g', { 'clip-path': 'url(#mc-air)' }, world);
     const limb = g => [150, 196].map(w => mk('path', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-w': w, 'data-s': 0 }, g));
     const far = limb(her), body = P(0, her), glow = P(2, her), neck = P(1, her), head = mk('g', {}, her);
     const skull = P(0, head), hair = LIGHTS.map(() => P(2, head));
     mk('ellipse', { cx: 958, cy: 638, rx: 330, ry: 284, 'data-c': 1 }, head);
     const face = mk('g', {}, head), eyes = [[840, 664, 75, 128, 0], [1255, 677, 54, 121, 10]].map(e => mk('ellipse', { rx: e[2], ry: e[3], 'data-c': 3 }, mk('g', { transform: `translate(${e[0]} ${e[1]}) rotate(${e[4]})` }, face)));
     P(3, face, 'M977 829C1010 848 1060 852 1097 834C1070 868 1008 874 977 829Z');
-    const near = limb(her), roll = mk('g', { 'clip-path': 'url(#mc-air)' }, world), crest = P(0, roll), foam = P(2, roll), swell = P(0, world), streaks = [0, 1, 2].map(() => P(2, world)), hand = mk('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-s': 0, display: 'none' }, world), line = P(0, world);
+    const near = limb(her), roll = mk('g', { 'clip-path': 'url(#mc-air)' }, world), crest = P(0, roll), foam = P(2, roll), swell = P(0, world), streaks = [0, 1, 2].map(() => P(2, world)), hand = mk('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-s': 0, display: 'none' }, world), bead = mk('g', { display: 'none' }, world);
     for (const w of [176, 72, 74, 70, 72]) mk('path', { 'stroke-width': w }, hand); // palm, index, middle, ring, thumb
-    const drops = Array.from({ length: 16 }, (_, i) => mk('circle', { 'data-c': i % 4 === 3 ? 2 : 0 }, world)), fin = P(0, air, FIN);
-    E = { rib, rings, stage, world, ripple, behind, far, body, glow, neck, near, head, skull, hair, face, eyes, hand, line, crest, foam, swell, streaks, drops, fin };
+    mk('circle', { r: 3.6 }, bead); mk('path', { d: 'M-2 -.2C-1.9 -1.35 -1.2 -1.95 -.2 -2.05', fill: 'none', stroke: '#FFFFFF', 'stroke-width': .95, 'stroke-linecap': 'round' }, bead);
+    const drops = Array.from({ length: 16 }, (_, i) => mk('circle', { 'data-c': i % 4 === 3 ? 2 : 0 }, world)), turnNear = [0, 1, 2].map(() => mk('path', {}, world)), fin = P(0, air, FIN);
+    E = { rib, rings, stage, world, ripple, behind, far, body, glow, neck, near, head, skull, hair, face, eyes, hand, bead, turnFar, turnNear, crest, foam, swell, streaks, drops, fin };
     D.body.append(root);
   }
   function paint(t) {
     E.stage.querySelectorAll('[data-c]').forEach(n => n.setAttribute('fill', INK[t].mira[n.dataset.c]));
     E.stage.querySelectorAll('[data-s]').forEach(n => n.setAttribute('stroke', INK[t].mira[n.dataset.s]));
+    for (const g of [E.turnFar, E.turnNear]) g.forEach((n, j) => n.setAttribute('fill', INK[t].wave[j]));
+    E.bead.firstChild.setAttribute('fill', INK[t].bead);
   }
 
   /* ================= the ribbon: a chain that trails the cursor, two thin strands of one wave ================= */
@@ -183,7 +186,7 @@
   /* ================= she rides a wave. Pixels from the middle of the foot of the wave, up is negative, always drawn as if she
      rides to the right (to the left is mirrored). The wave runs under her, so she stays where the cursor was ================= */
   const U = .03, LONG = 1450, M = 15, HOP = .42; // pixels per unit of her drawing; how long her body is, in units; points along it; the pointer dives
-  const RIDE = { grow: [.26, 1.05], rise: .4, run: [.5, 1], calm: [2.6, 3.9], air: [1.62, 2.42], hand: 3.4, end: 7.3 }, SHORT = { ...RIDE, hand: 0, calm: [9, 10], air: [9, 10], sink: [1.35, 1.9], back: 1.75, end: 2.15 };
+  const RIDE = { grow: [.26, 1.05], rise: .4, run: [.5, 1], calm: [2.6, 3.9], air: [1.62, 2.42], hand: 3.4, end: 7.5 }, SHORT = { ...RIDE, hand: 0, calm: [9, 10], air: [9, 10], sink: [1.35, 1.9], back: 1.75, end: 2.15 };
   // how far the water has run at the time t: it gathers speed, then slows to a stop
   const SPEED = 78, runOf = (R, t) => { const [a, b] = R.run, [c, d] = R.calm, I = x => x * x * x * x * (x * x - 3 * x + 2.5); // I: the area under ease()
     const up = t < b ? (b - a) * I(span(t, a, b)) : (b - a) / 2 + min(t, c) - b; return SPEED * (t <= c ? up : up + (d - c) * (span(t, c, d) - I(span(t, c, d)))); };
@@ -214,16 +217,49 @@
     const wing = ease(span(t, .75, 1.25)) * (1 - down), aloft = bell(span(t, R.air[0] - .05, R.air[1] + .1));
     return { W, B, feet: [x, y], out: up > .05 && down < .98, turn: (lean - .4) * .7 + .06 + slope * .15, hair: (sin(TAU * W.run / 88) * .1 + .06) * W.calmly - clamp((up - 1) * -.6, 0, .7) + aloft * .14,
       arms: [lerp(158, 84, wing) - sway * 13 - aloft * 22, lerp(158, 66, wing) - sway * 11 - aloft * 18], long: [lerp(300, 520, wing), lerp(300, 650, wing)], look: [.8, .15 * W.calmly],
-      wink: max(1 - span(t, .5, .66), bell(span(t, 6.9, 7.12))), hand: R.hand && t > R.hand ? gesture(t - R.hand) : null };
+      wink: max(1 - span(t, .5, .66), bell(span(t, 6.15, 6.35))), hand: R.hand && t > R.hand ? gesture(t - R.hand) : null };
   }
-  // after the ride: her hand opens beside her face and the fingers dip one after another, like a wave coming in, and back again;
-  // then she points ahead and draws a small wave in the air, from far out back to her
-  const BIG = 1.75, FINGERS = [{ o: 56, a: -15, l: 160 }, { o: 2, a: 3, l: 176 }, { o: -52, a: 21, l: 148 }, { o: 58, a: -66, l: 118 }], ORDER = [2, 1, 0, 3]; // index, middle, ring, thumb: where it grows, its way, its length
-  const LINE = u => [50 - 20 * u, -53 - 4.2 * sin(TAU * 1.5 * u) * (1 - .35 * u)];
-  function gesture(t) { // t: seconds since the hand began to move
-    const come = ease(span(t, 0, .62)), aim = ease(span(t, 2, 2.42)), pen = ease(span(t, 2.36, 3.4)), dip = (i, a, o) => sin(PI * span(t, a + o * .1, a + .52 + o * .1)) ** 2 * .54;
-    const fold = ORDER.map((o, i) => { const open = 1 - ease(span(t, .3 + o * .07, .72 + o * .07)), wave = max(dip(i, .74, o), dip(i, 1.3, 3 - o)); return lerp(max(open, wave), [0, .9, .95, 1][i], aim); });
-    return { come, aim, pen, fold, dir: lerp(-78 + 5 * sin(PI * span(t, .7, 2)), -34, aim), ripple: span(t, 3.3, 3.9) };
+  // after the ride she lifts one finger and calls a wave out of the water. It turns around her, behind her and in front, and
+  // gathers into a drop on her fingertip. Seconds from the moment her hand begins to move
+  const BIG = 1.75, FINGERS = [{ o: 56, a: -15, l: 160 }, { o: 2, a: 3, l: 176 }, { o: -52, a: 21, l: 148 }, { o: 58, a: -66, l: 118 }]; // index, middle, ring, thumb: where it grows, its way, its length
+  const CALL = { turn: [.5, 2.6], gather: [2.4, 3.05], bead: [2.7, 3.7] }, ROUND = 38, CROWN = [-2.3, -12.5]; // CROWN: the middle of her head, from her neck
+  const smooth = x => x * x * x * (x * (x * 6 - 15) + 10);
+  function around(t) { // the head of the wave: pixels from the middle of her head; z is behind (-) or in front (+)
+    const u = span(t, ...CALL.turn), e = lerp(u, u * u * (3 - 2 * u), .55), a = PI * .5 + 1.75 * TAU * e, R = ROUND * out3(span(u, 0, .3));
+    const y = lerp(36, -1.2, smooth(e)); // out of the water, up to her hand
+    return { x: cos(a) * R + 1.8, y: y + sin(a) * R * .34, z: sin(a) + .05 };
+  }
+  function gesture(t) { // her hand, measured from her neck; it follows the wave a little
+    const w = around(t), v = smooth(span(t, ...CALL.gather)), hold = ease(span(t, CALL.turn[0] - .1, CALL.turn[0] + .4)) * (1 - v), cx = w.x / ROUND, open = 1 - ease(span(t, .22, .62));
+    return { t, w, v, hold, come: ease(span(t, 0, .6)), aim: 1, fold: [open, .9, .95, max(open, .22)], dir: lerp(-72, -80, v) + cx * 13 * hold, palm: [lerp(26, 27.5, v) + cx * 3.6 * hold, lerp(.5, 3, v) + w.z * 2.7 * hold] };
+  }
+  const tipOf = H => { const q = hand(H, H.dir)[0], k = U * lerp(.8, BIG, H.come); return [H.palm[0] + q[0] * k, H.palm[1] + q[1] * k]; };
+  function lead(t) { // the same from her neck, on its way to her fingertip
+    const w = around(t), v = smooth(span(t, ...CALL.gather)), x = w.x + CROWN[0], y = w.y + CROWN[1]; if (!v) return { x, y, z: w.z };
+    const q = tipOf(gesture(t)); return { x: lerp(x, q[0], v), y: lerp(y, q[1] - 1.8, v), z: lerp(w.z, 1, v) };
+  }
+  const SWIRL = [{ w: 7.2, a: 1.3, p: 1 }, { w: 5.2, a: 1, p: 0 }, { w: 1.6, a: .85, p: -.7 }], T = 34;
+  function swirl(H, neck) {
+    const ways = [...E.turnFar, ...E.turnNear], C = []; if (!H || H.t < CALL.turn[0]) { ways.forEach(n => hide(n, true)); hide(E.bead, true); return; }
+    for (let i = 0; i < T; i++) { const c = lead(H.t - i * .0262); C.push({ x: c.x + neck[0], y: c.y + neck[1], z: c.z }); } // each point is where the head was a moment ago
+    const s = [0]; for (let i = 1; i < T; i++) s.push(s[i - 1] + hypot(C[i].x - C[i - 1].x, C[i].y - C[i - 1].y));
+    const L = s[T - 1], off = L < 1.6; ways.forEach(n => hide(n, off));
+    if (!off) {
+      const full = clamp(L / 120, 0, 1), fat = clamp(L / 52, 0, 1), amp = 3.1 * full, wl = 7 + 4.6 * clamp(L / 450, 0, 1);
+      const runs = []; for (let i = 0, a = 0; i < T; i++) if (i === T - 1 || (C[i + 1].z < 0) !== (C[a].z < 0)) { runs.push([a, min(T - 1, i + 1), C[a].z < 0]); a = i + 1; } // where it goes behind her
+      SWIRL.forEach((Y, j) => {
+        const A = [], B = [], d = ['', ''];
+        for (let i = 0; i < T; i++) {
+          const a = C[max(0, i - 1)], b = C[min(T - 1, i + 1)], q = hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / q, ny = (b.x - a.x) / q, u = s[i] / L;
+          const o = amp * Y.a * sin(PI * u ** .8) * sin(s[i] / wl - H.t * 7 + Y.p), w = Y.w * fat * sin(PI * u ** .62) * .5 + (i === 0 || i === T - 1 ? 0 : .1);
+          A.push([C[i].x + nx * (o + w), C[i].y + ny * (o + w)]); B.push([C[i].x + nx * (o - w), C[i].y + ny * (o - w)]);
+        }
+        for (const [a, b, back] of runs) if (b > a) d[back ? 0 : 1] += loop(A.slice(a, b + 1), B.slice(a, b + 1));
+        E.turnFar[j].setAttribute('d', d[0]); E.turnNear[j].setAttribute('d', d[1]);
+      });
+    }
+    const k = out3(span(H.t, ...CALL.bead)), q = tipOf(H); hide(E.bead, k < .02); // the drop grows as the wave runs into it
+    if (k >= .02) E.bead.setAttribute('transform', `translate(${f2(neck[0] + q[0])} ${f2(neck[1] + q[1] - 1.8 - 3.1 * k)}) scale(${k.toFixed(3)})`);
   }
   // the fingers for a palm at 0 0, in units: [tip, root, knuckle]
   const hand = (H, dir) => FINGERS.map((F, i) => {
@@ -234,19 +270,10 @@
     const k = U * lerp(.8, BIG, H.come), a = dir * RAD, c = cos(a), n = sin(a); E.hand.setAttribute('transform', `translate(${f2(x)} ${f2(y)}) scale(${k.toFixed(5)})`);
     [`M${f1(-c * 14)} ${f1(-n * 14)}L${f1(c * 16)} ${f1(n * 16)}`, ...hand(H, dir).map(p => `M${f1(p[2])} ${f1(p[3])}Q${f1(p[4])} ${f1(p[5])} ${f1(p[0])} ${f1(p[1])}`)].forEach((v, i) => E.hand.children[i].setAttribute('d', v));
   }
-  function trace(H) { // the wave she draws: thin where it begins, and one ripple runs along it when it is done
-    if (!H || H.pen < .02) { hide(E.line, true); return; }
-    hide(E.line, false); const A = [], B = [], n = 26;
-    for (let i = 0; i <= n; i++) { const u = i / n * H.pen, a = LINE(max(0, u - .01)), b = LINE(u + .01), q = hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / q, ny = (b[0] - a[0]) / q, [x, y] = LINE(u), w = .25 + .95 * ease(span(u, 0, .5)) * (1 - .75 * ease(span(u, .72, 1))) + .7 * bell((u - lerp(-.25, 1, H.ripple)) / .25); A.push([x + nx * w, y + ny * w]); B.push([x - nx * w, y - ny * w]); }
-    E.line.setAttribute('d', loop(A, B));
-  }
   function arm(g, side, B, deg, long, H) { // from the shoulder; 0 degrees = up along her body, 180 = down along it
     const [x, y] = B[1], fx = B[0][0] - B[2][0], fy = B[0][1] - B[2][1], l = hypot(fx, fy) || 1, ux = fx / l, uy = fy / l, nx = -uy * side, ny = ux * side, w = 120 * U, len = long * U;
     const sx = x + ux * .6 + nx * w, sy = y + uy * .6 + ny * w, a = deg * RAD, dx = ux * cos(a) + nx * sin(a), dy = uy * cos(a) + ny * sin(a); let hx = sx + dx * len, hy = sy + dy * len;
-    if (H) { // the palm goes up beside her face, then to where the finger touches the line
-      const k = U * lerp(.8, BIG, H.come), way = lerp(atan2(dy, dx) / RAD, H.dir, H.come), tip = hand(H, H.dir)[0], q = LINE(H.pen), up = [B[0][0] + 27, B[0][1] - 5];
-      hx = lerp(hx, lerp(up[0], q[0] - tip[0] * k, H.aim), H.come); hy = lerp(hy, lerp(up[1], q[1] - tip[1] * k + 1.6, H.aim), H.come); fingers(H, hx, hy, way);
-    }
+    if (H) { hx = lerp(hx, B[0][0] + H.palm[0], H.come); hy = lerp(hy, B[0][1] + H.palm[1], H.come); fingers(H, hx, hy, lerp(atan2(dy, dx) / RAD, H.dir, H.come)); } // the palm goes up beside her face
     if (side > 0) hide(E.hand, !H);
     const bow = lerp(len * .16, 5.5, H ? H.come : 0), mx = (sx + hx) / 2 - ux * bow, my = (sy + hy) / 2 - uy * bow; // a soft elbow
     g[0].setAttribute('d', `M${f2(sx)} ${f2(sy)}Q${f2(mx)} ${f2(my)} ${f2(hx)} ${f2(hy)}`);
@@ -275,7 +302,7 @@
   }
   function draw(p) {
     const { B } = p, L = [], R = [], G = [[], []], nrm = [];
-    wave(p.W); [...E.far, E.body, E.glow, E.neck, ...E.near, E.head].forEach(n => hide(n, !p.out)); if (!p.out) { hide(E.hand, true); hide(E.line, true); return; }
+    wave(p.W); [...E.far, E.body, E.glow, E.neck, ...E.near, E.head].forEach(n => hide(n, !p.out)); if (!p.out) { hide(E.hand, true); swirl(null); return; }
     for (let i = 0; i < M; i++) {
       const a = B[max(0, i - 1)], b = B[min(M - 1, i + 1)], q = hypot(a[0] - b[0], a[1] - b[1]) || 1, nx = -(a[1] - b[1]) / q, ny = (a[0] - b[0]) / q, d = i / (M - 1) * LONG, w = wide(d) * U; nrm.push([nx, ny]);
       L.push([B[i][0] - nx * w, B[i][1] - ny * w]); R.push([B[i][0] + nx * w, B[i][1] + ny * w]);
@@ -285,7 +312,11 @@
     // the shade her head throws on her chest
     const c = B[0], n = nrm[0], b = B[3], nb = nrm[3], w0 = 118 * U, m = B[2], nm = nrm[2];
     E.neck.setAttribute('d', `M${f2(c[0] - n[0] * w0)} ${f2(c[1] - n[1] * w0)}Q${f2(m[0] + nm[0] * .8)} ${f2(m[1] + nm[1] * .8)} ${f2(b[0] - nb[0] * .4)} ${f2(b[1] - nb[1] * .4)}Q${f2(m[0] + nm[0] * 4.8)} ${f2(m[1] + nm[1] * 4.8)} ${f2(c[0] + n[0] * w0)} ${f2(c[1] + n[1] * w0)}Z`);
-    arm(E.far, -1, B, p.arms[0], p.long[0]); arm(E.near, 1, B, p.arms[1], p.long[1], p.hand); trace(p.hand);
+    arm(E.far, -1, B, p.arms[0], p.long[0]); arm(E.near, 1, B, p.arms[1], p.long[1], p.hand); swirl(p.hand, c);
+    if (p.hand) {
+      const H = p.hand, l = lead(H.t), lx = l.x - CROWN[0], ly = l.y - CROWN[1], m = max(9, hypot(lx, ly)), go = ease(span(H.t, .15, .65));
+      p.look = [lerp(p.look[0], clamp(lx / m * 46, -52, 30) / 34, go), lerp(p.look[1], clamp(ly / m * 30, -30, 22) / 40, go)]; p.turn += H.hold * H.w.x * .0019;
+    }
     E.head.setAttribute('transform', `translate(${f2(c[0])} ${f2(c[1])}) rotate(${f2(p.turn / RAD)}) scale(${U}) translate(-868 -938)`);
     E.skull.setAttribute('d', bend(HEAD, p.hair)); E.hair.forEach((h, i) => h.setAttribute('d', bend(LIGHTS[i], p.hair)));
     E.face.setAttribute('transform', `translate(${f1(p.look[0] * 34)} ${f1(p.look[1] * 40)})`); E.eyes.forEach(e => e.setAttribute('transform', `scale(1 ${max(.05, 1 - p.wink * .95).toFixed(3)})`));

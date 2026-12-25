@@ -896,6 +896,6 @@ html.cms-inspect [data-i18n]:hover,html.cms-inspect [data-cms]:hover{outline:2px
   }
   // the pointer, its wave, and Mira who rides one when it rests (assets/cursor.js, cursor.css). A mouse only: phones and tablets never download it
   if (!cmsMode && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const sc = document.createElement('script'); sc.src = ASSETS + 'cursor.js?v=r9'; sc.async = true; document.body.append(sc);
+    const sc = document.createElement('script'); sc.src = ASSETS + 'cursor.js?v=r10'; sc.async = true; document.body.append(sc);
   }
 })();
