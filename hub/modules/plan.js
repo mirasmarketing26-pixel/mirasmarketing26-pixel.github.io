@@ -40,7 +40,7 @@
       'plan.fl.details': 'Details', 'plan.fl.detailsPh': 'What needs doing, who to call, what to bring…', 'plan.fl.check': 'Checklist', 'plan.fl.addStep': 'Add a step', 'plan.fl.step': 'Step', 'plan.fl.removeStep': 'Remove step', 'plan.checkN': '{done} of {n} done',
       'plan.fl.linksHint': 'Briefs, moodboards, Drive folders, anything the team should look at.', 'plan.fl.openLink': 'Open link', 'plan.fl.newClient': 'New client…', 'plan.fl.clientName': 'Client name', 'plan.fl.noClient': 'No client',
       'plan.clients': 'Clients', 'plan.clientAdd': 'Add client', 'plan.clientRemove': 'Remove {name}', 'plan.clientsSaved': 'Clients saved.', 'plan.clientsHint': 'Saved clients show up in the Client list of every item. Clients from the Clients page are listed too.', 'plan.listsTip': 'Departments and clients',
-      'plan.markDone': 'Mark as done', 'plan.st.by': 'Last change by {name}, {when}', 'plan.st.when': 'Last change {when}', 'plan.lg.working': 'Working on it', 'plan.lg.label': 'Colour key', 'plan.col.client': 'Client', 'plan.csv.links': 'Links',
+      'plan.markDone': 'Mark as done', 'plan.st.by': 'Last change by {name}, {when}', 'plan.st.when': 'Last change {when}', 'plan.col.client': 'Client', 'plan.csv.links': 'Links',
       'plan.cm.title': 'Comments', 'plan.cm.ph': 'Write a comment…', 'plan.cm.send': 'Send', 'plan.cm.none': 'No comments yet.', 'plan.cm.delete': 'Delete comment', 'plan.cm.deleted': 'Comment deleted.', 'plan.cm.failed': 'The comments could not load.', 'plan.cm.first': 'Save the item first, then you can comment.',
       'plan.log.title': 'History', 'plan.log.add': '{name} added this', 'plan.log.status': '{name} set the status to {value}', 'plan.log.priority': '{name} set the priority to {value}', 'plan.log.date': '{name} moved it to {value}', 'plan.log.nodate': '{name} removed the date', 'plan.log.people': '{name} changed the people', 'plan.log.restore': '{name} brought it back', 'plan.log.delete': '{name} deleted it', 'plan.log.comment': '{name} commented', 'plan.gone': 'This item was deleted.', 'plan.deptHint': 'Example: MIRAS Marketing, MIRAS Real Estate.',
       'plan.sort': 'Sort by {name}', 'plan.itemMenu': 'Actions for {name}',
@@ -73,10 +73,43 @@
       'plan.fl.details': 'التفاصيل', 'plan.fl.detailsPh': 'ما المطلوب، ومن نتصل به، وماذا نُحضر…', 'plan.fl.check': 'قائمة الخطوات', 'plan.fl.addStep': 'أضف خطوة', 'plan.fl.step': 'خطوة', 'plan.fl.removeStep': 'إزالة الخطوة', 'plan.checkN': '{done} من {n} منجزة',
       'plan.fl.linksHint': 'الموجزات ولوحات الإلهام ومجلدات Drive وكل ما يجب أن يراه الفريق.', 'plan.fl.openLink': 'افتح الرابط', 'plan.fl.newClient': 'عميل جديد…', 'plan.fl.clientName': 'اسم العميل', 'plan.fl.noClient': 'بدون عميل',
       'plan.clients': 'العملاء', 'plan.clientAdd': 'أضف عميلاً', 'plan.clientRemove': 'إزالة {name}', 'plan.clientsSaved': 'حُفظ العملاء.', 'plan.clientsHint': 'يظهر العملاء المحفوظون في قائمة العميل لكل عنصر. ويظهر أيضاً عملاء صفحة العملاء.', 'plan.listsTip': 'الأقسام والعملاء',
-      'plan.markDone': 'تحديد كمنجز', 'plan.st.by': 'آخر تغيير: {name}، {when}', 'plan.st.when': 'آخر تغيير {when}', 'plan.lg.working': 'قيد العمل', 'plan.lg.label': 'دليل الألوان', 'plan.col.client': 'العميل', 'plan.csv.links': 'الروابط',
+      'plan.markDone': 'تحديد كمنجز', 'plan.st.by': 'آخر تغيير: {name}، {when}', 'plan.st.when': 'آخر تغيير {when}', 'plan.col.client': 'العميل', 'plan.csv.links': 'الروابط',
       'plan.cm.title': 'التعليقات', 'plan.cm.ph': 'اكتب تعليقاً…', 'plan.cm.send': 'أرسل', 'plan.cm.none': 'لا تعليقات بعد.', 'plan.cm.delete': 'حذف التعليق', 'plan.cm.deleted': 'حُذف التعليق.', 'plan.cm.failed': 'تعذّر تحميل التعليقات.', 'plan.cm.first': 'احفظ العنصر أولاً ثم علّق عليه.',
       'plan.log.title': 'السجل', 'plan.log.add': 'أضافه {name}', 'plan.log.status': 'غيّر {name} الحالة إلى {value}', 'plan.log.priority': 'غيّر {name} الأولوية إلى {value}', 'plan.log.date': 'نقله {name} إلى {value}', 'plan.log.nodate': 'أزال {name} التاريخ', 'plan.log.people': 'غيّر {name} المكلّفين', 'plan.log.restore': 'أعاده {name}', 'plan.log.delete': 'حذفه {name}', 'plan.log.comment': 'علّق {name}', 'plan.gone': 'حُذف هذا العنصر.', 'plan.deptHint': 'مثال: ميراس للتسويق، ميراس العقارية.',
       'plan.sort': 'رتّب حسب {name}', 'plan.itemMenu': 'إجراءات {name}',
+    },
+    fa: {
+      'plan.title': 'برنامه', 'plan.add': 'افزودن', 'plan.new': 'کار جدید', 'plan.addTask': 'افزودن کار', 'plan.edit': 'کار', 'plan.view': 'کار', 'plan.open': 'باز کردن',
+      'plan.k.post': 'پست', 'plan.k.shoot': 'تصویربرداری', 'plan.k.task': 'کار', 'plan.k.campaign': 'کمپین',
+      'plan.s.idea': 'ایده', 'plan.s.writing': 'نوشتن', 'plan.s.production': 'تولید', 'plan.s.editing': 'تدوین', 'plan.s.review': 'بازبینی', 'plan.s.scheduled': 'زمان‌بندی‌شده', 'plan.s.published': 'منتشرشده',
+      'plan.s.planned': 'برای انجام', 'plan.s.progress': 'در حال انجام', 'plan.s.done': 'انجام‌شده', 'plan.s.hold': 'متوقف',
+      'plan.v.label': 'نما', 'plan.v.month': 'ماه', 'plan.v.list': 'فهرست', 'plan.prev': 'قبلی', 'plan.next': 'بعدی',
+      'plan.f.mine': 'کارهای من', 'plan.f.overdue': 'عقب‌افتاده', 'plan.f.filter': 'فیلتر', 'plan.f.person': 'شخص', 'plan.f.dept': 'بخش', 'plan.f.status': 'وضعیت', 'plan.f.kind': 'نوع', 'plan.f.clear': 'پاک کردن', 'plan.f.label': 'فیلترها', 'plan.f.remove': 'حذف فیلتر {name}',
+      'plan.search': 'جست‌وجو در برنامه', 'plan.nodate': 'بدون تاریخ', 'plan.overdue': 'عقب‌افتاده', 'plan.tentative': 'غیرقطعی', 'plan.confirmed': 'قطعی',
+      'plan.markConfirmed': 'قطعی شد', 'plan.markTentative': 'هنوز قطعی نیست',
+      'plan.fl.title': 'کار', 'plan.fl.titlePh': 'چه کاری باید انجام شود؟', 'plan.fl.addPerson': 'تیم خود را اضافه کنید', 'plan.fl.date': 'تاریخ', 'plan.fl.time': 'ساعت', 'plan.fl.doha': 'دوحه', 'plan.fl.end': 'تاریخ پایان', 'plan.fl.location': 'محل', 'plan.fl.channel': 'کانال', 'plan.fl.people': 'سپرده به',
+      'plan.fl.dept': 'بخش', 'plan.fl.client': 'مشتری', 'plan.fl.notes': 'یادداشت‌ها', 'plan.fl.links': 'لینک‌ها و نمونه‌ها', 'plan.fl.addLink': 'افزودن لینک', 'plan.fl.status': 'وضعیت', 'plan.fl.kind': 'نوع', 'plan.fl.more': 'گزینه‌های بیشتر',
+      'plan.fl.tentHint': 'هنوز قطعی نشده.', 'plan.fl.cal': 'در تقویم شما: {date}', 'plan.fl.removeLink': 'حذف لینک', 'plan.fl.link': 'لینک',
+      'plan.ch.website': 'وب‌سایت', 'plan.ch.other': 'سایر',
+      'plan.moveTo': 'بردن به تاریخ دیگر', 'plan.moveTitle': 'به کدام تاریخ؟', 'plan.move': 'جابه‌جایی', 'plan.moved': 'به {date} رفت.', 'plan.unscheduled': 'به «بدون تاریخ» رفت.',
+      'plan.saved': 'ذخیره شد.', 'plan.added': 'اضافه شد.', 'plan.deleted': '«{name}» حذف شد.', 'plan.statusSet': 'وضعیت: {status}.',
+      'plan.err.title': 'یک عنوان بنویسید.', 'plan.err.link': 'لینک کامل بنویسید، مثل https://…', 'plan.err.end': 'تاریخ پایان قبل از شروع است.', 'plan.err.denied': 'نقش شما اجازهٔ تغییر این مورد را ندارد.',
+      'plan.csv': 'خروجی CSV', 'plan.exported': 'خروجی {n} مورد گرفته شد.',
+      'plan.depts': 'بخش‌ها', 'plan.deptAdd': 'افزودن بخش', 'plan.deptName': 'نام بخش', 'plan.deptRemove': 'حذف {name}', 'plan.deptSaved': 'بخش‌ها ذخیره شدند.',
+      'plan.empty': 'هنوز برنامه‌ای نیست.', 'plan.emptyText': 'یک پست، تصویربرداری، کار یا کمپین اضافه کنید.', 'plan.noMatch': 'چیزی پیدا نشد.', 'plan.noMatchText': 'فیلترها را کمتر کنید.',
+      'plan.addOn': 'افزودن در {date}', 'plan.moreN': '+{n}', 'plan.moreDay': '{n} مورد دیگر در {date}',
+      'plan.limited': 'می‌توانید وضعیت، جزئیات، چک‌لیست و لینک‌های کارهای خودتان را تغییر دهید و برای هر کاری نظر بنویسید.', 'plan.viewOnly': 'فقط دیدن',
+      'plan.noone': 'هیچ‌کس', 'plan.none': 'هیچ‌کدام', 'plan.badge': '{n} کار عقب‌افتاده',
+      'plan.col.title': 'عنوان', 'plan.col.kind': 'نوع', 'plan.col.date': 'تاریخ', 'plan.col.people': 'افراد', 'plan.col.status': 'وضعیت', 'plan.col.tent': 'غیرقطعی', 'plan.col.actions': 'گزینه‌ها',
+      'plan.csv.time': 'ساعت', 'plan.csv.people': 'مسئولان', 'plan.csv.notes': 'یادداشت‌ها',
+      'plan.fl.priority': 'اولویت', 'plan.p.low': 'کم', 'plan.p.normal': 'معمولی', 'plan.p.high': 'زیاد', 'plan.f.priority': 'اولویت', 'plan.col.priority': 'اولویت', 'plan.prioritySet': 'اولویت: {p}.',
+      'plan.fl.details': 'جزئیات', 'plan.fl.detailsPh': 'چه کاری لازم است، به چه کسی زنگ بزنیم، چه چیزی بیاوریم…', 'plan.fl.check': 'چک‌لیست', 'plan.fl.addStep': 'افزودن مرحله', 'plan.fl.step': 'مرحله', 'plan.fl.removeStep': 'حذف مرحله', 'plan.checkN': '{done} از {n} انجام شد',
+      'plan.fl.linksHint': 'بریف‌ها، مودبوردها، پوشه‌های Drive و هر چیزی که تیم باید ببیند.', 'plan.fl.openLink': 'باز کردن لینک', 'plan.fl.newClient': 'مشتری جدید…', 'plan.fl.clientName': 'نام مشتری', 'plan.fl.noClient': 'بدون مشتری',
+      'plan.clients': 'مشتری‌ها', 'plan.clientAdd': 'افزودن مشتری', 'plan.clientRemove': 'حذف {name}', 'plan.clientsSaved': 'مشتری‌ها ذخیره شدند.', 'plan.clientsHint': 'مشتری‌های ذخیره‌شده در فهرست مشتری هر کار دیده می‌شوند. مشتری‌های صفحهٔ مشتری‌ها هم هستند.', 'plan.listsTip': 'بخش‌ها و مشتری‌ها',
+      'plan.markDone': 'انجام شد', 'plan.st.by': 'آخرین تغییر: {name}، {when}', 'plan.st.when': 'آخرین تغییر: {when}', 'plan.col.client': 'مشتری', 'plan.csv.links': 'لینک‌ها',
+      'plan.cm.title': 'نظرها', 'plan.cm.ph': 'نظری بنویسید…', 'plan.cm.send': 'فرستادن', 'plan.cm.none': 'هنوز نظری نیست.', 'plan.cm.delete': 'حذف نظر', 'plan.cm.deleted': 'نظر حذف شد.', 'plan.cm.failed': 'نظرها بارگذاری نشدند.', 'plan.cm.first': 'اول این مورد را ذخیره کنید، بعد نظر بنویسید.',
+      'plan.log.title': 'تاریخچه', 'plan.log.add': '{name} این را اضافه کرد', 'plan.log.status': '{name} وضعیت را «{value}» کرد', 'plan.log.priority': '{name} اولویت را «{value}» کرد', 'plan.log.date': '{name} آن را به {value} برد', 'plan.log.nodate': '{name} تاریخ را برداشت', 'plan.log.people': '{name} افراد را تغییر داد', 'plan.log.restore': '{name} آن را برگرداند', 'plan.log.delete': '{name} آن را حذف کرد', 'plan.log.comment': '{name} نظر داد', 'plan.gone': 'این مورد حذف شده است.', 'plan.deptHint': 'مثال: بازاریابی میراس، املاک میراس.',
+      'plan.sort': 'مرتب‌سازی بر اساس {name}', 'plan.itemMenu': 'گزینه‌های {name}',
     },
   };
   MA.i18n.add(DICT);
@@ -101,8 +134,8 @@
   const CH_NAME = { instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', x: 'X', youtube: 'YouTube' };
   const KIND_ICON = { post: 'pl-post', shoot: 'pl-shoot', task: 'pl-task', campaign: 'pl-campaign' };
   const DEFAULT_DEPTS = [
-    { id: 'mkt', name: { en: 'MIRAS Marketing', ar: 'ميراس للتسويق' } },
-    { id: 're', name: { en: 'MIRAS Real Estate', ar: 'ميراس العقارية' } },
+    { id: 'mkt', name: { en: 'MIRAS Marketing', ar: 'ميراس للتسويق', fa: 'بازاریابی میراس' } },
+    { id: 're', name: { en: 'MIRAS Real Estate', ar: 'ميراس العقارية', fa: 'املاک میراس' } },
   ];
   const VIEW_KEY = 'schedule.view';
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -368,19 +401,13 @@
     const p = period();
     S.label.textContent = monthYear(p.ms);
     const dated = all.filter(it => it.date && it.date >= p.from && it.date <= p.to), undated = all.filter(it => !it.date);
-    body.append(legend(), calendar(p, dated));
+    body.append(calendar(p, dated));
     body.append(tray(undated));
     if (!any) body.append(h('div.pl-empty-note', h('b', t('empty')), ' ', h('span', t('emptyText'))));
   }
   const emptyState = any => ui.empty({ title: esc(t(any ? 'noMatch' : 'empty')), text: esc(t(any ? 'noMatchText' : 'emptyText')), icon: 'calendar', compact: true,
     actions: !any && canEdit() ? [ui.btn(t('add'), { icon: 'plus', onclick: () => openForm(null, { date: '' }) })] : [] });
 
-  /** What the colours and small icons mean. */
-  function legend() {
-    const st = (s, icon, label) => h('span.pl-lgi', h('span.pl-sti', { dataset: { st: s }, html: MA.icon(icon, 'sm') }), h('span', label));
-    return h('div.pl-legend', { role: 'note', 'aria-label': t('lg.label') }, ...PRIORITIES.map(pr => h('span.pl-lgi', h('span.pl-dot', { dataset: { pri: pr } }), h('span', t('p.' + pr)))),
-      h('span.pl-lgsep'), st('working', 'pl-working', t('lg.working')), st('hold', 'pause', t('s.hold')), st('done', 'check', t('s.done')));
-  }
   /** An item on the calendar: kind icon + title (long: also the time, Late, Tentative and people). Click → its menu. Drag → another day. */
   function chip(it, long = false) {
     const over = isOverdue(it), done = DONE.has(it.status), stg = stageOf(it);
@@ -799,8 +826,8 @@
   Object.assign(P, { shortDate, fmtTime, KIND_ICON, itemMenu, setStatus, finalStatus, DONE_SET: DONE });
   MA.module({
     id: 'schedule', group: 'work', order: 20, icon: 'calendar', perm: 'schedule', shortcut: 'g s',
-    title: { en: 'Schedule', ar: 'الجدول' },
-    keywords: 'schedule plan calendar content posts shoots campaigns month الجدول الخطة تقويم محتوى تصوير حملات',
+    title: { en: 'Schedule', ar: 'الجدول', fa: 'برنامه' },
+    keywords: 'schedule plan calendar content posts shoots campaigns month الجدول الخطة تقويم محتوى تصوير حملات برنامه تقویم تصویربرداری کمپین',
     render,
     update(ctx) { if (!S?.root.isConnected) return false; handleQuery(ctx); return true; },
     search(q) {
@@ -809,5 +836,5 @@
         .map(it => ({ title: it.title, sub: [t('k.' + it.kind), it.date ? shortDate(it.date) : t('nodate'), t('s.' + it.status)].join(' · '), icon: KIND_ICON[it.kind], key: 'plan:' + it.id, run: () => openForm(it) }));
     },
   });
-  MA.commands.add({ id: 'new', title: { en: 'Add an item', ar: 'أضف عنصراً' }, icon: 'plus', shortcut: 'c', keywords: 'new add task post shoot campaign جديد أضف مهمة', when: canEdit, run: () => openForm(null) });
+  MA.commands.add({ id: 'new', title: { en: 'Add an item', ar: 'أضف عنصراً', fa: 'افزودن مورد' }, icon: 'plus', shortcut: 'c', keywords: 'new add task post shoot campaign جديد أضف مهمة کار جدید افزودن', when: canEdit, run: () => openForm(null) });
 })();

@@ -15,6 +15,11 @@
       'tk.all': 'الجميع', 'tk.me': 'أنا', 'tk.who': 'مهام من', 'tk.allClients': 'كل العملاء', 'tk.nobody': 'بلا مكلّف', 'tk.noClient': 'بلا عميل', 'tk.empty': 'لا شيء هنا.', 'tk.more': 'اعرض {n} أخرى',
       'tk.tick': 'تحديد «{name}» كمنجزة', 'tk.untick': 'إعادة فتح «{name}»', 'tk.comments': 'التعليقات: {n}', 'tk.menu': 'إجراءات {name}', 'tk.none': 'لا مهام بعد', 'tk.noneText': 'أضف أول مهمة وكلّف بها أحداً.', 'tk.noMatch': 'لا نتائج مطابقة', 'tk.noMatchText': 'جرّب شخصاً أو عميلاً آخر.', 'tk.priority': 'الأولوية: {name}',
     },
+    fa: {
+      'tk.todo': 'برای انجام', 'tk.working': 'در حال انجام', 'tk.hold': 'متوقف', 'tk.done': 'انجام‌شده', 'tk.view': 'نما', 'tk.board': 'تابلو', 'tk.table': 'جدول', 'tk.group': 'گروه‌بندی', 'tk.g.stage': 'وضعیت', 'tk.g.person': 'شخص', 'tk.g.client': 'مشتری', 'tk.g.priority': 'اولویت',
+      'tk.all': 'همه', 'tk.me': 'من', 'tk.who': 'کارهای چه کسی', 'tk.allClients': 'همهٔ مشتری‌ها', 'tk.nobody': 'بدون مسئول', 'tk.noClient': 'بدون مشتری', 'tk.empty': 'اینجا چیزی نیست.', 'tk.more': 'نمایش {n} مورد دیگر',
+      'tk.tick': '«{name}» انجام شد', 'tk.untick': 'باز کردن دوبارهٔ «{name}»', 'tk.comments': '{n} نظر', 'tk.menu': 'گزینه‌های {name}', 'tk.none': 'هنوز کاری نیست', 'tk.noneText': 'اولین کار را اضافه کنید و به یک نفر بسپارید.', 'tk.noMatch': 'چیزی پیدا نشد', 'tk.noMatchText': 'شخص یا مشتری دیگری را امتحان کنید.', 'tk.priority': 'اولویت: {name}',
+    },
   });
   const t = (k, v) => MA.t('tk.' + k, v);
   const STAGES = ['todo', 'working', 'hold', 'done'], STAGE_ICON = { todo: 'inbox', working: 'pl-working', hold: 'pause', done: 'check' };
@@ -164,7 +169,7 @@
   /** Opens Tasks with a person, or 'none' for tasks nobody has. */
   MA.showTasks = who => { Object.assign(ST, { who: who === 'none' ? NONE : who || '', client: '' }); MA.go('#/tasks'); };
   const mod = {
-    id: 'tasks', group: 'work', order: 30, icon: 'board', perm: 'tasks', shortcut: 'g t', title: { en: 'Tasks', ar: 'المهام' }, keywords: 'tasks board todo working hold done مهام لوحة',
+    id: 'tasks', group: 'work', order: 30, icon: 'board', perm: 'tasks', shortcut: 'g t', title: { en: 'Tasks', ar: 'المهام', fa: 'کارها' }, keywords: 'tasks board todo working hold done مهام لوحة کارها تابلو',
     badge() { const me = MA.team.me()?.id, n = P.overdue().filter(it => it.assignees.includes(me)).length; return n ? { n, label: MA.t('plan.badge', { n: MA.num(n), count: n }) } : null; },
     render,
   };

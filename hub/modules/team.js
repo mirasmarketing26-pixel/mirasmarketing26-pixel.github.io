@@ -22,6 +22,15 @@
       'tm.link': 'رابط {name}', 'tm.linkText': 'أرسل هذا الرابط إلى {name} بنفسك، عبر واتساب مثلاً. يعمل مرة واحدة خلال ٧ أيام، ومنه تُختار كلمة المرور.', 'tm.copy': 'نسخ الرابط', 'tm.copied': 'نُسخ الرابط.', 'tm.newLink': 'رابط جديد', 'tm.newLinkText': 'إنشاء رابط جديد لـ{name}؟ تُختار به كلمة مرور جديدة، وتبقى القديمة صالحة حتى ذلك الحين.', 'tm.make': 'أنشئ الرابط',
       'tm.edit': 'تعديل البيانات', 'tm.remove': 'إزالة من الفريق', 'tm.removeQ': 'إزالة {name}؟', 'tm.removeText': 'لن يمكنه تسجيل الدخول من الآن. يبقى اسمه على الأعمال القديمة، ويمكنك إضافته لاحقاً.', 'tm.removed': 'أُزيل {name}.', 'tm.saved': 'حُفظ.', 'tm.gone': 'هذا الشخص ليس في الفريق', 'tm.back': 'العودة إلى الفريق', 'tm.seen': 'آخر حضور {when}', 'tm.never': 'لم يحضر بعد', 'tm.work': 'العمل المفتوح', 'tm.noWork': 'لا عمل مفتوح.', 'tm.give': 'كلّفه بمهمة', 'tm.finished': 'أُنجز في آخر ٣٠ يوماً: {n}', 'tm.you': 'أنت',
     },
+    fa: {
+      'tm.add': 'افزودن شخص', 'tm.name': 'نام', 'tm.email': 'نام کاربری یا ایمیل', 'tm.title': 'سمت', 'tm.titlePh': 'طراح، تدوینگر…', 'tm.role': 'نقش', 'tm.color': 'رنگ',
+      'tm.r.owner': 'همه‌چیز را می‌بیند و تغییر می‌دهد، و مدیر و مالک اضافه می‌کند.', 'tm.r.manager': 'کارها و مشتری‌هایی را که می‌بیند تغییر می‌دهد، و عضو تیم اضافه می‌کند.', 'tm.r.member': 'فقط آنچه اینجا تیک می‌زنید را می‌بیند. فقط کارهای خودش را تغییر می‌دهد. شماره تلفن و رمز مشتری‌ها را هرگز نمی‌بیند.', 'tm.r.memberM': 'فقط کارهای خودش را تغییر می‌دهد. شماره تلفن و رمز مشتری‌ها را هرگز نمی‌بیند.',
+      'tm.a.pages': 'چه صفحه‌هایی را باز کند؟', 'tm.a.clients': 'کدام مشتری‌ها؟', 'tm.a.all': 'همهٔ مشتری‌ها', 'tm.a.hint': 'با تیک زدن یک دسته، همهٔ مشتری‌های آن اضافه می‌شوند، حتی مشتری‌های جدید. یا مشتری‌ها را تک‌تک تیک بزنید.', 'tm.a.none': 'هنوز دسترسی ندارد. تا چیزی را تیک نزنید، این شخص چیزی نمی‌بیند.', 'tm.a.noPages': 'دست‌کم یک صفحه را تیک بزنید، وگرنه این شخص چیزی نمی‌بیند.', 'tm.a.noClients': 'هیچ مشتری‌ای تیک نخورده. این شخص فقط کارهایی را می‌بیند که به او می‌سپارید.', 'tm.a.owner': 'تا مالک انتخاب نکند چه چیزهایی را باز کند، این شخص چیزی نمی‌بیند.', 'tm.a.noCat': 'بدون دسته', 'tm.a.badge': 'هنوز بدون دسترسی', 'tm.a.sees': 'می‌تواند باز کند: {pages}', 'tm.a.of': 'مشتری‌ها: {clients}', 'tm.a.nobody': 'هیچ‌کدام', 'tm.a.fail': 'مشتری‌ها بارگذاری نشدند. این پنجره را ببندید و دوباره تلاش کنید.',
+      'tm.s.schedule': 'برنامه', 'tm.s.tasks': 'کارها', 'tm.s.clients': 'مشخصات مشتری‌ها', 'tm.s.projects': 'پروژه‌ها', 'tm.s.approvals': 'تأییدهای مشتری', 'tm.s.messages': 'پیام‌های مشتری', 'tm.s.numbers': 'آمار', 'tm.s.bookings': 'رزروها', 'tm.s.team': 'تیم',
+      'tm.open': 'باز', 'tm.week': '۷ روز آینده', 'tm.late': 'عقب‌افتاده', 'tm.now': 'الان مشغول', 'tm.nothing': 'کاری شروع نشده.', 'tm.busy': 'سرش شلوغ است', 'tm.free': 'وقت دارد', 'tm.hint': '«سرش شلوغ است» یعنی کارهای ۷ روز آینده‌اش، همراه با کارهای عقب‌افتاده، خیلی بیشتر از بقیه است.', 'tm.wait': 'هنوز وارد نشده', 'tm.linkOver': 'لینک منقضی شده', 'tm.noOne': 'کارهای بدون مسئول', 'tm.see': 'دیدن آن‌ها',
+      'tm.link': 'لینک {name}', 'tm.linkText': 'این لینک را خودتان برای {name} بفرستید، مثلاً در واتس‌اپ. یک بار و تا ۷ روز کار می‌کند. {name} یک رمز انتخاب می‌کند و وارد می‌شود.', 'tm.copy': 'کپی لینک', 'tm.copied': 'لینک کپی شد.', 'tm.newLink': 'لینک جدید', 'tm.newLinkText': 'برای {name} لینک جدید ساخته شود؟ با آن رمز جدید انتخاب می‌کند. تا آن وقت رمز قبلی کار می‌کند.', 'tm.make': 'ساختن لینک',
+      'tm.edit': 'ویرایش مشخصات', 'tm.remove': 'حذف از تیم', 'tm.removeQ': '{name} حذف شود؟', 'tm.removeText': 'از همین الان دیگر نمی‌تواند وارد شود. نامش روی کارهای قدیمی می‌ماند. بعداً می‌توانید دوباره اضافه‌اش کنید.', 'tm.removed': '{name} حذف شد.', 'tm.saved': 'ذخیره شد.', 'tm.gone': 'این شخص در تیم نیست', 'tm.back': 'بازگشت به تیم', 'tm.seen': 'آخرین حضور: {when}', 'tm.never': 'هنوز نیامده', 'tm.work': 'کارهای باز', 'tm.noWork': 'کار بازی نیست.', 'tm.give': 'سپردن کار', 'tm.finished': 'تمام‌شده در ۳۰ روز گذشته: {n}', 'tm.you': 'شما',
+    },
   });
   const t = (k, v) => MA.t('tm.' + k, v), iso = s => '\u2068' + s + '\u2069';
   const COLORS = ['#2B3BF0', '#B8360A', '#0F7A55', '#7A3FC2', '#0E7490', '#B4235A', '#8A5A00', '#4B5563'];
@@ -121,7 +130,7 @@
     const a = accessOf(u), list = MA.clientsData?.C.clients || [];
     const pages = a.sections.map(s => t('s.' + s)), who = a.categories.includes('*') ? [t('a.all')] : [...cats().filter(x => a.categories.includes(x.id)).map(x => MA.L(x.name)), ...list.filter(c => a.clients.includes(c.id)).map(clientLabel)];
     if (!pages.length) return h('p.tm-none.tm-sees', MA.iconEl('info', 'sm'), h('span', t('a.none')));
-    const join = x => x.map(iso).join(MA.prefs.get('lang') === 'ar' ? '، ' : ', ');
+    const join = x => x.map(iso).join(MA.isRTL() ? '، ' : ', ');
     return h('p.muted.tm-sees', t('a.sees', { pages: join(pages) }), h('br'), t('a.of', { clients: who.length ? join(who) : t('a.nobody') }));
   }
 
@@ -170,7 +179,7 @@
     try { await MA.hub.call('DELETE', '/users/' + u.id); await MA.hub.refresh().catch(() => {}); MA.toast(esc(t('removed', { name: iso(u.name) }))); MA.go('#/team'); } catch (e) { MA.toast(esc(e.message), { tone: 'bad' }); }
   }
 
-  const mod = { id: 'team', group: 'team', order: 60, icon: 'team', perm: 'team', shortcut: 'g m', title: { en: 'Team', ar: 'الفريق' }, keywords: 'team people workload الفريق الأشخاص', render,
+  const mod = { id: 'team', group: 'team', order: 60, icon: 'team', perm: 'team', shortcut: 'g m', title: { en: 'Team', ar: 'الفريق', fa: 'تیم' }, keywords: 'team people workload الفريق الأشخاص تیم افراد', render,
     search: q => MA.team.all().filter(u => MA.fold([u.name, u.title].join(' ')).includes(MA.fold(q))).slice(0, 6).map(u => ({ title: u.name, sub: u.title || MA.t('role.' + u.role), icon: 'user', key: 'person:' + u.id, run: () => MA.go('#/team/' + u.id) })) };
   MA.module(mod);
 })();

@@ -2,12 +2,13 @@
 (() => {
   'use strict';
   const MA = window.MA, h = MA.h, esc = MA.esc, ui = MA.ui, t = MA.t;
-  let again = null; // draws the current page again in the other language
+  let again = null; // draws the current page again in another language
   const frame = (title, sub, ...kids) => {
     MA.signin.hide();
-    const other = MA.LANGS.find(l => l.id !== MA.lang());
+    const langs = ui.seg(MA.LANGS.map(l => ({ value: l.id, label: l.name })), MA.lang(), v => MA.setLang(v), { size: 'sm', label: t('language') });
+    MA.LANGS.forEach((l, i) => { langs.children[i].lang = l.id; });
     document.body.append(h('div.gate#gate', h('main.gate-card',
-      h('div.gate-top', h('span.brandmark', h('span.mono-mask'), h('span.word', h('b', 'MIRAS'), h('span', 'Hub'))), h('button.btn.sm.ghost', { type: 'button', lang: other.id, onclick: () => MA.setLang(other.id) }, other.name)),
+      h('div.gate-top', h('span.brandmark', h('span.mono-mask'), h('span.word', h('b', 'MIRAS'), h('span', 'Hub'))), h('div.gate-set', langs, MA.themeBtn())),
       h('div.gate-hi', h('h1.h1', title), MA.mira()), sub ? h('p.muted', sub) : null, ...kids)));
     document.title = `${title} · MIRAS Hub`;
   };

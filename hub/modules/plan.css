@@ -8,7 +8,6 @@ html[data-theme=dark]{--pl-post:#8098FD;--pl-post-bg:#2B3058;--pl-shoot:#FF8A5E;
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=task]{--plk:var(--pl-task);--plkb:var(--pl-task-bg)}
 :is(.m-plan,.m-tasks,.m-home,.m-team,.pl-drawer,.pop) [data-kind=campaign]{--plk:var(--pl-campaign);--plkb:var(--pl-campaign-bg)}
 
-.m-plan{max-width:1280px;min-width:0}
 .pl-note{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:var(--r2);background:var(--info-bg);color:var(--ink);margin-bottom:var(--gap);font-size:.93rem}
 .pl-note .i{flex:none}
 
@@ -218,10 +217,6 @@ html[data-theme=dark]{--pr-high:#FF6E7E;--pr-high-bg:#4B2028;--pr-normal:#8098FD
 .pl-sti[data-st=done]{color:var(--good)}
 .pl-lk{display:inline-flex;color:var(--ink2);flex:none}
 .pl-lk .i{width:13px;height:13px}
-.pl-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;font-size:var(--fs-min);color:var(--ink2);font-weight:600}
-.pl-lgi{display:inline-flex;align-items:center;gap:6px}
-.pl-lgi .pl-sti span{color:inherit}
-.pl-lgsep{width:1px;height:14px;background:var(--line3)}
 /* priority buttons in the panel: a colour dot each; the chosen one takes its colour */
 .pl-pris button::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--plp);flex:none}
 .pl-pris button[data-value=high]{--plp:var(--pr-high);--plpb:var(--pr-high-bg)}

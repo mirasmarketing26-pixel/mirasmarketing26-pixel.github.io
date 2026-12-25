@@ -15,6 +15,12 @@
       'hm.old': 'في هذا المتصفح عناصر من خطتك القديمة: {n}', 'hm.oldText': 'انسخها إلى هنا ليراها الفريق كله. تبقى الخطة القديمة كما هي.', 'hm.oldGo': 'انسخ إلى المركز', 'hm.oldNo': 'ليس الآن', 'hm.oldDone': 'العناصر المنسوخة: {n}.',
       'hm.start': 'أهلاً بك في المركز', 'hm.start1': 'أضف فريقك', 'hm.start1t': 'يصل كل شخص رابط ويختار كلمة مروره.', 'hm.start2': 'أضف أول مهمة', 'hm.start2t': 'حدّد لها شخصاً وتاريخاً ولوناً.', 'hm.start3': 'أضف عميلاً', 'hm.start3t': 'يرى العميل التقدّم في صفحته الخاصة.',
     },
+    fa: {
+      'hm.hi': 'سلام {name}', 'hm.mine': 'کارهای من', 'hm.team': 'همهٔ تیم', 'hm.whose': 'کار چه کسی', 'hm.today': 'موعد امروز', 'hm.late': 'عقب‌افتاده', 'hm.wait': 'منتظر مشتری', 'hm.none.today': 'امروز موعد کاری نیست.', 'hm.none.late': 'کار عقب‌افتاده‌ای نیست.', 'hm.week': '۷ روز آینده', 'hm.none.week': 'برای ۷ روز آینده برنامه‌ای نیست.', 'hm.nodate': 'هنوز بدون تاریخ', 'hm.none.wait': 'الان منتظر جواب هیچ مشتری‌ای نیستیم.',
+      'hm.changes': 'درخواست اصلاح', 'hm.waiting': 'منتظر', 'hm.progress': 'پیشرفت مشتری‌ها', 'hm.none.progress': 'پروژهٔ بازی برای مشتری‌ها نیست.', 'hm.steps': '{done} از {n} مرحله', 'hm.due': 'موعد {date}', 'hm.log': 'کارهای تیم', 'hm.none.log': 'هنوز چیزی نیست.', 'hm.all': 'دیدن همه', 'hm.failed': 'مشتری‌ها بارگذاری نشدند.', 'hm.nothing': 'هنوز چیزی برای شما باز نیست', 'hm.nothingText': 'از مالک بخواهید انتخاب کند چه چیزهایی را ببینید.',
+      'hm.old': 'برنامهٔ قدیمی شما در این مرورگر {n} مورد دارد', 'hm.oldText': 'آن‌ها را اینجا کپی کنید تا همهٔ تیم ببینند. برنامهٔ قدیمی دست نمی‌خورد.', 'hm.oldGo': 'کپی به هاب', 'hm.oldNo': 'الان نه', 'hm.oldDone': '{n} مورد کپی شد.',
+      'hm.start': 'به هاب خوش آمدید', 'hm.start1': 'تیم خود را اضافه کنید', 'hm.start1t': 'هر نفر یک لینک می‌گیرد و رمز خودش را انتخاب می‌کند.', 'hm.start2': 'اولین کار را اضافه کنید', 'hm.start2t': 'برایش یک نفر، یک تاریخ و یک رنگ بگذارید.', 'hm.start3': 'یک مشتری اضافه کنید', 'hm.start3t': 'مشتری پیشرفت کار را در صفحهٔ خودش می‌بیند.',
+    },
   });
   const t = (k, v) => MA.t('hm.' + k, v);
   let whose = null; // 'mine' | 'team'
@@ -83,5 +89,5 @@
   }
   const start = () => h('section.hm-card.hm-start', h('h2.h3', t('start')), h('div.hm-steps', [['team', 'start1', () => MA.go('#/team?add=1')], ['board', 'start2', () => MA.planForm(null)], ['user', 'start3', () => MA.go('#/clients')]].map(([icon, k, run]) => h('button.hm-step', { type: 'button', onclick: run }, h('span.hm-ti', { html: MA.icon(icon) }), h('b', t(k)), h('span.muted', t(k + 't'))))));
 
-  MA.module({ id: 'home', group: 'work', order: 10, icon: 'grid', shortcut: 'g h', title: { en: 'Home', ar: 'الرئيسية' }, keywords: 'home today late الرئيسية اليوم', render });
+  MA.module({ id: 'home', group: 'work', order: 10, icon: 'grid', shortcut: 'g h', title: { en: 'Home', ar: 'الرئيسية', fa: 'خانه' }, keywords: 'home today late الرئيسية اليوم خانه امروز', render });
 })();
